@@ -2,7 +2,7 @@
 -- Format: L1N1L2N2L3N3 (e.g., A1B2C3)
 
 -- Drop and recreate generate_order_number function with new format
-DROP FUNCTION IF EXISTS public.generate_order_number();
+-- (no se borra: la columna orders.order_number la usa por defecto)
 
 CREATE OR REPLACE FUNCTION public.generate_order_number() RETURNS text
     LANGUAGE plpgsql SECURITY DEFINER
@@ -36,7 +36,7 @@ END;
 $$;
 
 -- Update generate_invoice_number to use the same format as order numbers
-DROP FUNCTION IF EXISTS public.generate_invoice_number();
+-- (no se borra: CREATE OR REPLACE es suficiente)
 
 CREATE OR REPLACE FUNCTION public.generate_invoice_number() RETURNS text
     LANGUAGE plpgsql SECURITY DEFINER

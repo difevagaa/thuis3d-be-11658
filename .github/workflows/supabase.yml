@@ -1,0 +1,73 @@
+# Despliega la base de datos (migraciones) y las Edge Functions en Supabase.
+# Requiere en GitHub → Settings → Secrets and variables → Actions → Secrets:
+#   SUPABASE_ACCESS_TOKEN  (supabase.com → Account → Access Tokens)
+#   SUPABASE_DB_PASSWORD   (la contraseña que pusiste al crear el proyecto)
+#   SUPABASE_PROJECT_REF   (el código del proyecto, p. ej. abcdefghijklmnop)
+name: Deploy Supabase
+
+on:
+  push:
+    branches: ["main"]
+    paths: ["supabase/**"]
+  workflow_dispatch:
+
+concurrency:
+  group: supabase
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    env:
+      SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
+      SUPABASE_DB_PASSWORD: ${{ secrets.SUPABASE_DB_PASSWORD }}
+      PROJECT_REF: ${{ secrets.SUPABASE_PROJECT_REF }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Check secrets
+        id: check
+        run: |
+          if [ -z "$SUPABASE_ACCESS_TOKEN" ] || [ -z "$SUPABASE_DB_PASSWORD" ] || [ -z "$PROJECT_REF" ]; then
+            echo "Faltan secretos de Supabase: no se despliega nada." >> "$GITHUB_STEP_SUMMARY"
+            echo "ok=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "ok=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - uses: supabase/setup-cli@v1
+        if: steps.check.outputs.ok == 'true'
+        with:
+          version: latest
+
+      - name: Link project
+        if: steps.check.outputs.ok == 'true'
+        run: supabase link --project-ref "$PROJECT_REF" --password "$SUPABASE_DB_PASSWORD"
+
+      - name: Point database email triggers to this project
+        if: steps.check.outputs.ok == 'true'
+        run: |
+          ANON=$(supabase projects api-keys --project-ref "$PROJECT_REF" -o json | python3 -c "import json,sys;k=json.load(sys.stdin);print(next(x['api_key'] for x in k if x['name']=='anon'))")
+          cat > supabase/migrations/20991231000000_project_urls.sql <<SQL
+          -- Generado en el despliegue: los triggers de email apuntan a este proyecto
+          DO \$\$
+          DECLARE r record; def text;
+          BEGIN
+            FOR r IN SELECT p.oid FROM pg_proc p JOIN pg_namespace n ON n.oid = p.pronamespace
+                     WHERE n.nspname = 'public' AND p.prosrc LIKE '%.supabase.co/functions/v1/%' LOOP
+              def := pg_get_functiondef(r.oid);
+              def := regexp_replace(def, 'https://[a-z0-9]{20}\.supabase\.co', 'https://${PROJECT_REF}.supabase.co', 'g');
+              def := regexp_replace(def, 'eyJ[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+', '${ANON}', 'g');
+              EXECUTE def;
+            END LOOP;
+          END \$\$;
+          SQL
+          sed -i 's/^          //' supabase/migrations/20991231000000_project_urls.sql
+
+      - name: Apply database migrations
+        if: steps.check.outputs.ok == 'true'
+        run: supabase db push --password "$SUPABASE_DB_PASSWORD" --include-all
+
+      - name: Deploy Edge Functions
+        if: steps.check.outputs.ok == 'true'
+        run: supabase functions deploy --project-ref "$PROJECT_REF"

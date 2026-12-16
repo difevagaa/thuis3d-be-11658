@@ -1,12 +1,14 @@
 
 -- 1. Otorgar rol de admin a difevaga@outlook.com
 INSERT INTO public.user_roles (user_id, role)
-VALUES ('f16df0ba-da47-4f4b-9366-e11830ba688b', 'admin')
+SELECT 'f16df0ba-da47-4f4b-9366-e11830ba688b', 'admin'
+WHERE EXISTS (SELECT 1 FROM auth.users WHERE id = 'f16df0ba-da47-4f4b-9366-e11830ba688b')
 ON CONFLICT (user_id, role) DO NOTHING;
 
 -- 2. Agregar también rol 'client' por defecto
 INSERT INTO public.user_roles (user_id, role)
-VALUES ('f16df0ba-da47-4f4b-9366-e11830ba688b', 'client')
+SELECT 'f16df0ba-da47-4f4b-9366-e11830ba688b', 'client'
+WHERE EXISTS (SELECT 1 FROM auth.users WHERE id = 'f16df0ba-da47-4f4b-9366-e11830ba688b')
 ON CONFLICT (user_id, role) DO NOTHING;
 
 -- 3. Eliminar políticas RLS antiguas de gift_cards
@@ -120,16 +122,14 @@ WITH CHECK (public.has_role(auth.uid(), 'admin'));
 
 -- 7. Crear perfil si no existe
 INSERT INTO public.profiles (id, email, full_name)
-VALUES (
-  'f16df0ba-da47-4f4b-9366-e11830ba688b',
-  'difevaga@outlook.com',
-  'Diego Valdes'
-)
+SELECT 'f16df0ba-da47-4f4b-9366-e11830ba688b', 'difevaga@outlook.com', 'Diego Valdes'
+WHERE EXISTS (SELECT 1 FROM auth.users WHERE id = 'f16df0ba-da47-4f4b-9366-e11830ba688b')
 ON CONFLICT (id) DO UPDATE
 SET email = EXCLUDED.email,
     full_name = EXCLUDED.full_name;
 
 -- 8. Inicializar puntos de lealtad si no existe
 INSERT INTO public.loyalty_points (user_id, points_balance, lifetime_points)
-VALUES ('f16df0ba-da47-4f4b-9366-e11830ba688b', 0, 0)
+SELECT 'f16df0ba-da47-4f4b-9366-e11830ba688b', 0, 0
+WHERE EXISTS (SELECT 1 FROM auth.users WHERE id = 'f16df0ba-da47-4f4b-9366-e11830ba688b')
 ON CONFLICT (user_id) DO NOTHING;

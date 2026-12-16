@@ -49,7 +49,7 @@ ALTER TABLE public.orders REPLICA IDENTITY FULL;
 ALTER TABLE public.quotes REPLICA IDENTITY FULL;
 
 -- Chat messages - para notificaciones de chat
-ALTER TABLE public.chat_messages REPLICA IDENTITY FULL;
+DO $$ BEGIN IF to_regclass('public.chat_messages') IS NOT NULL THEN ALTER TABLE public.chat_messages REPLICA IDENTITY FULL; END IF; END $$;
 
 -- 4. Agregar estas tablas a la publicación también
 DO $$
