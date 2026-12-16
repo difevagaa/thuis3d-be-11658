@@ -1,3 +1,4 @@
+import { lazyRetry } from "@/lib/lazyRetry";
 import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { useTranslation } from "react-i18next";
@@ -30,7 +31,7 @@ import { exportParts } from "@/lib/lithophane/export";
 import { DEFAULT_PRICING, priceLithophane, pricingFromSettings } from "@/lib/lithophane/pricing";
 import type { ImageAdjustments, LithophaneSettings, MeshPart, RgbImage, ShapeDefinition } from "@/lib/lithophane/types";
 
-const LithophaneViewer3D = lazy(() => import("./LithophaneViewer3D"));
+const LithophaneViewer3D = lazyRetry(() => import("./LithophaneViewer3D"));
 
 type Step = "image" | "adjust" | "shape" | "text" | "color" | "preview";
 

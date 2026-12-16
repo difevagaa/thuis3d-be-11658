@@ -1,3 +1,4 @@
+import { lazyRetry } from "@/lib/lazyRetry";
 import { lazy, Suspense } from "react";
 import { Link } from "react-router-dom";
 import { useTranslation } from "react-i18next";
@@ -18,7 +19,7 @@ interface FeaturedProduct {
 }
 
 // Portada alternativa hecha con el Constructor de páginas (Admin → Contenido → Portada)
-const HomeBuilder = lazy(() => import("@/components/HomeBuilder"));
+const HomeBuilder = lazyRetry(() => import("@/components/HomeBuilder"));
 
 const Home = () => {
   const { data: layout } = useQuery({

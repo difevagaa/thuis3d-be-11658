@@ -1,3 +1,4 @@
+import { lazyRetry } from "@/lib/lazyRetry";
 import { useState, useEffect, lazy, Suspense, startTransition, useRef, useCallback, useMemo } from "react";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -21,9 +22,9 @@ import { cn } from "@/lib/utils";
 import { useTaxSettings } from "@/hooks/useTaxSettings";
 
 // Lazy-loaded heavy components
-const RandomModelPreview = lazy(() => import('@/components/RandomModelPreview').then(m => ({ default: m.RandomModelPreview })));
-const STLViewer3D = lazy(() => import('@/components/STLViewer3D').then(m => ({ default: m.STLViewer3D })));
-const RichTextEditor = lazy(() => import('@/components/RichTextEditor').then(m => ({ default: m.RichTextEditor })));
+const RandomModelPreview = lazyRetry(() => import('@/components/RandomModelPreview').then(m => ({ default: m.RandomModelPreview })));
+const STLViewer3D = lazyRetry(() => import('@/components/STLViewer3D').then(m => ({ default: m.STLViewer3D })));
+const RichTextEditor = lazyRetry(() => import('@/components/RichTextEditor').then(m => ({ default: m.RichTextEditor })));
 
 interface Material {
   id: string;
