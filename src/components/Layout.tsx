@@ -67,8 +67,8 @@ export const Layout = ({ children }: LayoutProps) => {
         .from("user_roles")
         .select("role")
         .eq("user_id", user.id)
-        .in("role", ["admin", "superadmin"]);
-      
+        .neq("role", "client");
+      // admin, superadmin o un rol personalizado (el panel decide qué secciones ve)
       setIsAdmin((data || []).length > 0);
     }
   };

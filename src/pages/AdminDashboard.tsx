@@ -46,7 +46,7 @@ export default function AdminDashboard() {
       
       const [ordersRes, quotesRes, usersRes, recentOrdersRes, expensesRes, visitorsRes, todayVisitorsRes, messagesRes, productsRes] = await Promise.all([
         supabase.from("orders").select("id, total, payment_status, created_at, order_number").is("deleted_at", null),
-        supabase.from("quotes").select("id, status_id, created_at").is("deleted_at", null),
+        supabase.from("quotes").select("id, status_id, created_at, quote_statuses(slug)").is("deleted_at", null),
         supabase.from("profiles").select("created_at").order("created_at", { ascending: false }),
         supabase.from("orders").select("*, profiles(full_name, email)").is("deleted_at", null).order("created_at", { ascending: false }).limit(5),
         supabase.from("expenses").select("amount, created_at"),
@@ -80,7 +80,8 @@ export default function AdminDashboard() {
       const pendingOrders = allOrders.filter(o => o.payment_status === 'pending').length;
       const totalRevenue = paidOrders.reduce((sum, order) => sum + Number(order.total), 0);
       const totalExpenses = (expensesRes.data || []).reduce((sum, exp) => sum + Number(exp.amount), 0);
-      const pendingQuotes = (quotesRes.data || []).filter(q => !q.status_id).length;
+      // Pendientes = sin estado o en estado Pendiente / En revisión
+      const pendingQuotes = (quotesRes.data || []).filter((q: any) => !q.status_id || ['pending', 'in_review'].includes(q.quote_statuses?.slug)).length;
       
       const lastMonth = new Date();
       lastMonth.setMonth(lastMonth.getMonth() - 1);
