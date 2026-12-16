@@ -86,7 +86,7 @@ export function SEOHead({
     return Array.from(combined);
   }, [keywords, seoData?.keywords, topKeywords, globalSettings?.site_keywords]);
   
-  const finalImage = image || seoData?.og_image || globalSettings?.og_image || `${BASE_URL}/og-image.png`;
+  const finalImage = image || seoData?.og_image || globalSettings?.og_image || `${BASE_URL}/og-image.jpg`;
   const canonicalUrl = seoData?.canonical_url || `${globalSettings?.canonical_domain || BASE_URL}${location.pathname}`;
 
   // Only render page-specific structured data (LocalBusiness + WebSite are in index.html)

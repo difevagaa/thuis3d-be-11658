@@ -1,13 +1,15 @@
 # Imágenes del sitio
 
-Coloca aquí las fotos (JPG/WebP, máx. ~300 KB, 1600–2000 px de ancho). Si un archivo
-no existe, la web muestra un fondo elegante en su lugar (nunca una imagen rota).
+Fotos ilustrativas generadas con Canva (IA). En la web se marcan como "ilustrativas".
+Si falta un archivo, la web muestra un fondo elegante con icono (nunca una imagen rota).
 
 | Archivo | Dónde se usa |
 |---|---|
-| hero.jpg | Portada (16:9) |
-| lithophane.jpg | Bloque de litofanías (4:3) |
-| materials.jpg | Materiales (4:3) |
-| fdm.jpg, sla.jpg, prototype.jpg, technical.jpg, spare.jpg, gifts.jpg, architecture.jpg, design.jpg, series.jpg | Servicios (4:3) |
+| hero.jpg | Portada y servicio FDM |
+| lithophane.jpg | Litofanías |
+| materials.jpg | Materiales y pequeñas series |
+| technical.jpg | Piezas técnicas |
+| decor.jpg | Diseño a medida |
 
-Las imágenes generadas con IA se marcan como "ilustrativas" en la web.
+Para añadir una foto a otro servicio (SLA, prototipos, recambios, arquitectura, diseño 3D),
+súbela aquí y cambia `image:` en `src/content/siteContent.ts`. Tamaño ideal: 1600 px, ≤ 200 KB.

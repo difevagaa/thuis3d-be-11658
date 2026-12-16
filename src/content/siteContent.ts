@@ -28,7 +28,7 @@ export interface Service {
 
 export const SERVICES: Service[] = [
   {
-    slug: "fdm-printen", icon: "Layers", image: "fdm.jpg",
+    slug: "fdm-printen", icon: "Layers", image: "hero.jpg",
     title: { nl: "FDM 3D-printen", es: "Impresión 3D FDM", en: "FDM 3D printing" },
     short: { nl: "Sterke, betaalbare onderdelen in tientallen kunststoffen en kleuren.", es: "Piezas resistentes y asequibles en decenas de plásticos y colores.", en: "Strong, affordable parts in dozens of plastics and colours." },
     intro: { nl: "Bij FDM (Fused Deposition Modeling) wordt kunststof laag voor laag gesmolten en opgebouwd. Het is de meest veelzijdige techniek voor functionele onderdelen, decoratie en grotere stukken.", es: "En FDM (modelado por deposición fundida) el plástico se funde y se construye capa a capa. Es la técnica más versátil para piezas funcionales, decoración y piezas grandes.", en: "FDM (Fused Deposition Modeling) melts and deposits plastic layer by layer. It is the most versatile technique for functional parts, decor and larger pieces." },
@@ -126,7 +126,7 @@ export const SERVICES: Service[] = [
     ],
   },
   {
-    slug: "op-maat", icon: "Sparkles", image: "gifts.jpg",
+    slug: "op-maat", icon: "Sparkles", image: "decor.jpg",
     title: { nl: "Gepersonaliseerde prints", es: "Impresión personalizada", en: "Personalised prints" },
     short: { nl: "Naamhangers, cadeaus en unieke objecten met jouw tekst of ontwerp.", es: "Llaveros con nombre, regalos y objetos únicos con tu texto o diseño.", en: "Name tags, gifts and unique objects with your text or design." },
     intro: { nl: "Maak iets dat alleen van jou is: met naam, datum, logo of een eigen idee, in de kleuren die je kiest.", es: "Crea algo único: con nombre, fecha, logo o tu propia idea, en los colores que elijas.", en: "Create something truly yours: with a name, date, logo or your own idea, in the colours you choose." },
@@ -182,7 +182,7 @@ export const SERVICES: Service[] = [
     ],
   },
   {
-    slug: "kleine-series", icon: "Boxes", image: "series.jpg",
+    slug: "kleine-series", icon: "Boxes", image: "materials.jpg",
     title: { nl: "Kleine series", es: "Series pequeñas", en: "Small batches" },
     short: { nl: "Van 10 tot enkele honderden stuks, zonder dure matrijzen.", es: "De 10 a unos cientos de piezas, sin moldes caros.", en: "From 10 to a few hundred pieces, without expensive moulds." },
     intro: { nl: "Ideaal voor startende merken, evenementen en vervangstukken: we plannen je serie en houden kwaliteit en kleur constant.", es: "Ideal para marcas nuevas, eventos y recambios: planificamos tu serie con calidad y color constantes.", en: "Ideal for new brands, events and spares: we plan your batch with consistent quality and colour." },
