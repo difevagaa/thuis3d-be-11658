@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { isSupportedModel, toSTLFile } from "@/lib/modelConvert";
 import { analyzeSTLFile, detectSupportsNeeded, AnalysisResult } from '@/lib/stlAnalyzer';
 import { toast } from 'sonner';
 import { Button } from '@/components/ui/button';
@@ -64,7 +65,7 @@ export const STLUploader = ({ materialId, colorId, onAnalysisComplete, onSupport
   const handleFileSelect = async (file: File) => {
     if (!file) return;
 
-    if (!file.name.toLowerCase().endsWith('.stl')) {
+    if (!isSupportedModel(file.name)) {
       toast.error(translations.errorInvalidFile);
       return;
     }
@@ -72,6 +73,16 @@ export const STLUploader = ({ materialId, colorId, onAnalysisComplete, onSupport
     if (file.size > 50 * 1024 * 1024) {
       toast.error(translations.errorFileTooLarge);
       return;
+    }
+
+    // OBJ y 3MF se convierten a STL en el navegador (la calculadora trabaja con STL)
+    if (!file.name.toLowerCase().endsWith('.stl')) {
+      try {
+        file = await toSTLFile(file);
+      } catch (e: any) {
+        toast.error(e?.message || translations.errorInvalidFile);
+        return;
+      }
     }
 
     setSelectedFile(file);
@@ -208,7 +219,7 @@ export const STLUploader = ({ materialId, colorId, onAnalysisComplete, onSupport
       >
         <input
           type="file"
-          accept=".stl"
+          accept=".stl,.obj,.3mf"
           onChange={(e) => e.target.files?.[0] && handleFileSelect(e.target.files[0])}
           disabled={analyzing}
           className="absolute inset-0 w-full h-full opacity-0 cursor-pointer disabled:cursor-not-allowed"
