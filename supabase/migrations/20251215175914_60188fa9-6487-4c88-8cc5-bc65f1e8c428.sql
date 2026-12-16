@@ -3,7 +3,7 @@
 -- =============================================
 
 -- 1. Tabla para reservas de stock (cuando producto está en carrito)
-CREATE TABLE public.stock_reservations (
+CREATE TABLE IF NOT EXISTS public.stock_reservations (
   id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
   product_id UUID NOT NULL REFERENCES public.products(id) ON DELETE CASCADE,
   user_id UUID REFERENCES auth.users(id) ON DELETE CASCADE,
@@ -16,7 +16,7 @@ CREATE TABLE public.stock_reservations (
 );
 
 -- 2. Tabla para lista de espera cuando no hay stock
-CREATE TABLE public.stock_waitlist (
+CREATE TABLE IF NOT EXISTS public.stock_waitlist (
   id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
   product_id UUID NOT NULL REFERENCES public.products(id) ON DELETE CASCADE,
   user_id UUID NOT NULL REFERENCES auth.users(id) ON DELETE CASCADE,
@@ -35,25 +35,25 @@ BEGIN
     SELECT 1 FROM information_schema.columns 
     WHERE table_name = 'products' AND column_name = 'stock_quantity'
   ) THEN
-    ALTER TABLE public.products ADD COLUMN stock_quantity INTEGER DEFAULT NULL;
+    ALTER TABLE public.products ADD COLUMN IF NOT EXISTS stock_quantity INTEGER DEFAULT NULL;
   END IF;
   
   IF NOT EXISTS (
     SELECT 1 FROM information_schema.columns 
     WHERE table_name = 'products' AND column_name = 'track_stock'
   ) THEN
-    ALTER TABLE public.products ADD COLUMN track_stock BOOLEAN DEFAULT false;
+    ALTER TABLE public.products ADD COLUMN IF NOT EXISTS track_stock BOOLEAN DEFAULT false;
   END IF;
 END $$;
 
 -- =============================================
 -- ÍNDICES
 -- =============================================
-CREATE INDEX idx_stock_reservations_product_status ON public.stock_reservations(product_id, status);
-CREATE INDEX idx_stock_reservations_expires ON public.stock_reservations(expires_at) WHERE status = 'active';
-CREATE INDEX idx_stock_reservations_user ON public.stock_reservations(user_id) WHERE user_id IS NOT NULL;
-CREATE INDEX idx_stock_reservations_session ON public.stock_reservations(session_id) WHERE session_id IS NOT NULL;
-CREATE INDEX idx_stock_waitlist_product ON public.stock_waitlist(product_id, status);
+CREATE INDEX IF NOT EXISTS idx_stock_reservations_product_status ON public.stock_reservations(product_id, status);
+CREATE INDEX IF NOT EXISTS idx_stock_reservations_expires ON public.stock_reservations(expires_at) WHERE status = 'active';
+CREATE INDEX IF NOT EXISTS idx_stock_reservations_user ON public.stock_reservations(user_id) WHERE user_id IS NOT NULL;
+CREATE INDEX IF NOT EXISTS idx_stock_reservations_session ON public.stock_reservations(session_id) WHERE session_id IS NOT NULL;
+CREATE INDEX IF NOT EXISTS idx_stock_waitlist_product ON public.stock_waitlist(product_id, status);
 
 -- =============================================
 -- FUNCIONES
@@ -352,6 +352,7 @@ ALTER TABLE public.stock_reservations ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.stock_waitlist ENABLE ROW LEVEL SECURITY;
 
 -- Reservaciones: usuarios pueden ver/gestionar las suyas, admins todas
+DROP POLICY IF EXISTS "Users can view own reservations" ON public.stock_reservations;
 CREATE POLICY "Users can view own reservations"
   ON public.stock_reservations FOR SELECT
   USING (
@@ -359,32 +360,39 @@ CREATE POLICY "Users can view own reservations"
     OR is_admin_or_superadmin(auth.uid())
   );
 
+DROP POLICY IF EXISTS "Anyone can create reservations" ON public.stock_reservations;
 CREATE POLICY "Anyone can create reservations"
   ON public.stock_reservations FOR INSERT
   WITH CHECK (true);
 
+DROP POLICY IF EXISTS "Admins can manage all reservations" ON public.stock_reservations;
 CREATE POLICY "Admins can manage all reservations"
   ON public.stock_reservations FOR ALL
   USING (is_admin_or_superadmin(auth.uid()))
   WITH CHECK (is_admin_or_superadmin(auth.uid()));
 
 -- Lista de espera: usuarios pueden gestionar la suya
+DROP POLICY IF EXISTS "Users can view own waitlist entries" ON public.stock_waitlist;
 CREATE POLICY "Users can view own waitlist entries"
   ON public.stock_waitlist FOR SELECT
   USING (user_id = auth.uid() OR is_admin_or_superadmin(auth.uid()));
 
+DROP POLICY IF EXISTS "Users can join waitlist" ON public.stock_waitlist;
 CREATE POLICY "Users can join waitlist"
   ON public.stock_waitlist FOR INSERT
   WITH CHECK (user_id = auth.uid());
 
+DROP POLICY IF EXISTS "Users can manage own waitlist" ON public.stock_waitlist;
 CREATE POLICY "Users can manage own waitlist"
   ON public.stock_waitlist FOR UPDATE
   USING (user_id = auth.uid());
 
+DROP POLICY IF EXISTS "Users can leave waitlist" ON public.stock_waitlist;
 CREATE POLICY "Users can leave waitlist"
   ON public.stock_waitlist FOR DELETE
   USING (user_id = auth.uid());
 
+DROP POLICY IF EXISTS "Admins can manage all waitlist" ON public.stock_waitlist;
 CREATE POLICY "Admins can manage all waitlist"
   ON public.stock_waitlist FOR ALL
   USING (is_admin_or_superadmin(auth.uid()))

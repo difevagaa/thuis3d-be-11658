@@ -12,6 +12,7 @@ BEGIN
   END IF;
 
   -- Recreate trigger using existing function queue_page_builder_section_translation()
+  DROP TRIGGER IF EXISTS trigger_queue_page_builder_section_translation ON public.page_builder_sections;
   CREATE TRIGGER trigger_queue_page_builder_section_translation
   AFTER INSERT OR UPDATE ON public.page_builder_sections
   FOR EACH ROW

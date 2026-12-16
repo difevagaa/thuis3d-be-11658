@@ -74,7 +74,7 @@ BEGIN
     SELECT 1 FROM information_schema.columns 
     WHERE table_name = 'seo_keywords' AND column_name = 'language'
   ) THEN
-    ALTER TABLE seo_keywords ADD COLUMN language TEXT DEFAULT 'es';
+    ALTER TABLE seo_keywords ADD COLUMN IF NOT EXISTS language TEXT DEFAULT 'es';
   END IF;
 END $$;
 

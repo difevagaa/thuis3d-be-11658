@@ -31,15 +31,17 @@ CREATE TABLE IF NOT EXISTS public.site_mascot_settings (
 
 ALTER TABLE public.site_mascot_settings ENABLE ROW LEVEL SECURITY;
 
+DROP POLICY IF EXISTS "Anyone can read mascot settings" ON public.site_mascot_settings;
 CREATE POLICY "Anyone can read mascot settings"
   ON public.site_mascot_settings FOR SELECT USING (true);
 
+DROP POLICY IF EXISTS "Admins can manage mascot settings" ON public.site_mascot_settings;
 CREATE POLICY "Admins can manage mascot settings"
   ON public.site_mascot_settings FOR ALL
   TO authenticated
   USING (public.has_role(auth.uid(), 'admin'))
   WITH CHECK (public.has_role(auth.uid(), 'admin'));
 
-INSERT INTO public.site_mascot_settings (enabled, mascot_type) VALUES (false, 'robot');
+INSERT INTO public.site_mascot_settings (enabled, mascot_type) SELECT false, 'robot' WHERE NOT EXISTS (SELECT 1 FROM public.site_mascot_settings);
 
 CREATE UNIQUE INDEX IF NOT EXISTS site_mascot_settings_singleton ON public.site_mascot_settings ((true));

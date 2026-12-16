@@ -18,6 +18,7 @@ USING (has_role(auth.uid(), 'admin'::text));
 -- 1.2 Limpiar y recrear política de quotes
 DROP POLICY IF EXISTS "Authenticated users can insert their own quotes" ON quotes;
 
+DROP POLICY IF EXISTS "Authenticated users can insert quotes" ON quotes;
 CREATE POLICY "Authenticated users can insert quotes"
 ON quotes FOR INSERT
 WITH CHECK (
@@ -28,6 +29,7 @@ WITH CHECK (
 -- 1.3 Limpiar y recrear política de checkout_sessions
 DROP POLICY IF EXISTS "Users can manage their own checkout sessions" ON checkout_sessions;
 
+DROP POLICY IF EXISTS "Users can manage own checkout sessions" ON checkout_sessions;
 CREATE POLICY "Users can manage own checkout sessions"
 ON checkout_sessions FOR ALL
 USING (

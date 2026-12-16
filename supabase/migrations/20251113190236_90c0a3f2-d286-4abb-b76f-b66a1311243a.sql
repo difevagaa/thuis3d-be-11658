@@ -24,6 +24,7 @@ BEGIN
     -- Drop existing to avoid duplicate
     DROP TRIGGER trg_translation_queue_updated_at ON public.translation_queue;
   END IF;
+  DROP TRIGGER IF EXISTS trg_translation_queue_updated_at ON public.translation_queue;
   CREATE TRIGGER trg_translation_queue_updated_at
   BEFORE UPDATE ON public.translation_queue
   FOR EACH ROW EXECUTE FUNCTION public.update_updated_at_column();

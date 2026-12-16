@@ -9,6 +9,7 @@ DROP POLICY IF EXISTS "Admins can update all orders" ON public.orders;
 
 -- CREAR políticas nuevas que requieren autenticación
 -- Solo usuarios autenticados pueden crear pedidos
+DROP POLICY IF EXISTS "authenticated_users_create_orders" ON public.orders;
 CREATE POLICY "authenticated_users_create_orders"
 ON public.orders
 FOR INSERT
@@ -18,6 +19,7 @@ WITH CHECK (
 );
 
 -- Los usuarios pueden ver solo sus propios pedidos
+DROP POLICY IF EXISTS "users_view_own_orders" ON public.orders;
 CREATE POLICY "users_view_own_orders"
 ON public.orders
 FOR SELECT
@@ -27,6 +29,7 @@ USING (
 );
 
 -- Admins pueden ver todos los pedidos
+DROP POLICY IF EXISTS "admins_view_all_orders" ON public.orders;
 CREATE POLICY "admins_view_all_orders"
 ON public.orders
 FOR SELECT
@@ -36,6 +39,7 @@ USING (
 );
 
 -- Admins pueden actualizar todos los pedidos
+DROP POLICY IF EXISTS "admins_update_orders" ON public.orders;
 CREATE POLICY "admins_update_orders"
 ON public.orders
 FOR UPDATE

@@ -3,6 +3,7 @@ DROP POLICY IF EXISTS "Users and guests can create orders" ON public.orders;
 DROP POLICY IF EXISTS "Authenticated users can insert orders" ON public.orders;
 
 -- Crear política unificada que permite tanto usuarios autenticados como no autenticados
+DROP POLICY IF EXISTS "Allow order creation for authenticated and guest users" ON public.orders;
 CREATE POLICY "Allow order creation for authenticated and guest users"
 ON public.orders
 FOR INSERT

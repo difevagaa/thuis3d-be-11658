@@ -25,11 +25,13 @@ DROP POLICY IF EXISTS "Admins can view all profiles" ON profiles;
 DROP POLICY IF EXISTS "Admins can update all profiles" ON profiles;
 
 -- Create new policies that include superadmin
+DROP POLICY IF EXISTS "Admins and superadmins can view all profiles" ON profiles;
 CREATE POLICY "Admins and superadmins can view all profiles"
 ON profiles FOR SELECT
 TO authenticated
 USING (public.is_admin_or_superadmin(auth.uid()));
 
+DROP POLICY IF EXISTS "Admins and superadmins can update all profiles" ON profiles;
 CREATE POLICY "Admins and superadmins can update all profiles"
 ON profiles FOR UPDATE
 TO authenticated
@@ -42,6 +44,7 @@ USING (public.is_admin_or_superadmin(auth.uid()));
 DROP POLICY IF EXISTS "Admins can manage all roles" ON user_roles;
 
 -- Create new policy that includes superadmin
+DROP POLICY IF EXISTS "Admins and superadmins can manage all roles" ON user_roles;
 CREATE POLICY "Admins and superadmins can manage all roles"
 ON user_roles FOR ALL
 TO authenticated

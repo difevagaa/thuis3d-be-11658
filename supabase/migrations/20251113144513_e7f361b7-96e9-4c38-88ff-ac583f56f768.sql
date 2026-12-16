@@ -28,6 +28,7 @@ DROP POLICY IF EXISTS "Users can view their own quote files" ON storage.objects;
 DROP POLICY IF EXISTS "Admins can delete quote files" ON storage.objects;
 
 -- Policy: Authenticated users can upload files to quote-files bucket
+DROP POLICY IF EXISTS "Authenticated users can upload quote files" ON storage.objects;
 CREATE POLICY "Authenticated users can upload quote files"
 ON storage.objects
 FOR INSERT
@@ -37,6 +38,7 @@ WITH CHECK (
 );
 
 -- Policy: Admins can view all quote files
+DROP POLICY IF EXISTS "Admins can view all quote files" ON storage.objects;
 CREATE POLICY "Admins can view all quote files"
 ON storage.objects
 FOR SELECT
@@ -47,6 +49,7 @@ USING (
 );
 
 -- Policy: Users can view their own quote files (files uploaded by them)
+DROP POLICY IF EXISTS "Users can view their own quote files" ON storage.objects;
 CREATE POLICY "Users can view their own quote files"
 ON storage.objects
 FOR SELECT
@@ -57,6 +60,7 @@ USING (
 );
 
 -- Policy: Admins can delete quote files
+DROP POLICY IF EXISTS "Admins can delete quote files" ON storage.objects;
 CREATE POLICY "Admins can delete quote files"
 ON storage.objects
 FOR DELETE

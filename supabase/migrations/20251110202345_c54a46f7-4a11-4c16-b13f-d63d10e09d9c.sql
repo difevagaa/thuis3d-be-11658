@@ -49,6 +49,7 @@ DROP POLICY IF EXISTS "Authenticated users can upload product videos" ON storage
 DROP POLICY IF EXISTS "Admins can delete product videos" ON storage.objects;
 
 -- 4. CREAR POLÍTICAS RLS PARA quote-files (PRIVADO, POR USUARIO)
+DROP POLICY IF EXISTS "Users can upload to their own folder in quote-files" ON storage.objects;
 CREATE POLICY "Users can upload to their own folder in quote-files"
 ON storage.objects FOR INSERT
 TO authenticated
@@ -57,6 +58,7 @@ WITH CHECK (
   AND (storage.foldername(name))[1] = auth.uid()::text
 );
 
+DROP POLICY IF EXISTS "Users can view their own files in quote-files" ON storage.objects;
 CREATE POLICY "Users can view their own files in quote-files"
 ON storage.objects FOR SELECT
 TO authenticated
@@ -65,6 +67,7 @@ USING (
   AND (storage.foldername(name))[1] = auth.uid()::text
 );
 
+DROP POLICY IF EXISTS "Users can delete their own files in quote-files" ON storage.objects;
 CREATE POLICY "Users can delete their own files in quote-files"
 ON storage.objects FOR DELETE
 TO authenticated
@@ -73,6 +76,7 @@ USING (
   AND (storage.foldername(name))[1] = auth.uid()::text
 );
 
+DROP POLICY IF EXISTS "Users can update their own files in quote-files" ON storage.objects;
 CREATE POLICY "Users can update their own files in quote-files"
 ON storage.objects FOR UPDATE
 TO authenticated
@@ -81,6 +85,7 @@ USING (
   AND (storage.foldername(name))[1] = auth.uid()::text
 );
 
+DROP POLICY IF EXISTS "Admins have full access to quote-files" ON storage.objects;
 CREATE POLICY "Admins have full access to quote-files"
 ON storage.objects FOR ALL
 TO authenticated
@@ -94,6 +99,7 @@ WITH CHECK (
 );
 
 -- 5. CREAR POLÍTICAS RLS PARA message-attachments (PRIVADO, POR USUARIO)
+DROP POLICY IF EXISTS "Users can upload to their own folder in message-attachments" ON storage.objects;
 CREATE POLICY "Users can upload to their own folder in message-attachments"
 ON storage.objects FOR INSERT
 TO authenticated
@@ -102,6 +108,7 @@ WITH CHECK (
   AND (storage.foldername(name))[1] = auth.uid()::text
 );
 
+DROP POLICY IF EXISTS "Users can view their own files in message-attachments" ON storage.objects;
 CREATE POLICY "Users can view their own files in message-attachments"
 ON storage.objects FOR SELECT
 TO authenticated
@@ -110,6 +117,7 @@ USING (
   AND (storage.foldername(name))[1] = auth.uid()::text
 );
 
+DROP POLICY IF EXISTS "Users can delete their own files in message-attachments" ON storage.objects;
 CREATE POLICY "Users can delete their own files in message-attachments"
 ON storage.objects FOR DELETE
 TO authenticated
@@ -118,6 +126,7 @@ USING (
   AND (storage.foldername(name))[1] = auth.uid()::text
 );
 
+DROP POLICY IF EXISTS "Admins have full access to message-attachments" ON storage.objects;
 CREATE POLICY "Admins have full access to message-attachments"
 ON storage.objects FOR ALL
 TO authenticated
@@ -131,15 +140,18 @@ WITH CHECK (
 );
 
 -- 6. CREAR POLÍTICAS RLS PARA product-images (PÚBLICO lectura, AUTENTICADO escritura)
+DROP POLICY IF EXISTS "Anyone can view product images" ON storage.objects;
 CREATE POLICY "Anyone can view product images"
 ON storage.objects FOR SELECT
 USING (bucket_id = 'product-images');
 
+DROP POLICY IF EXISTS "Authenticated users can upload product images" ON storage.objects;
 CREATE POLICY "Authenticated users can upload product images"
 ON storage.objects FOR INSERT
 TO authenticated
 WITH CHECK (bucket_id = 'product-images');
 
+DROP POLICY IF EXISTS "Admins can delete product images" ON storage.objects;
 CREATE POLICY "Admins can delete product images"
 ON storage.objects FOR DELETE
 TO authenticated
@@ -149,15 +161,18 @@ USING (
 );
 
 -- 7. CREAR POLÍTICAS RLS PARA product-videos (PÚBLICO lectura, AUTENTICADO escritura)
+DROP POLICY IF EXISTS "Anyone can view product videos" ON storage.objects;
 CREATE POLICY "Anyone can view product videos"
 ON storage.objects FOR SELECT
 USING (bucket_id = 'product-videos');
 
+DROP POLICY IF EXISTS "Authenticated users can upload product videos" ON storage.objects;
 CREATE POLICY "Authenticated users can upload product videos"
 ON storage.objects FOR INSERT
 TO authenticated
 WITH CHECK (bucket_id = 'product-videos');
 
+DROP POLICY IF EXISTS "Admins can delete product videos" ON storage.objects;
 CREATE POLICY "Admins can delete product videos"
 ON storage.objects FOR DELETE
 TO authenticated

@@ -2,6 +2,7 @@
 DROP POLICY IF EXISTS "Users can view their own quotes" ON public.quotes;
 
 -- Crear nueva política que permita ver cotizaciones por user_id O por email
+DROP POLICY IF EXISTS "Users can view their quotes by ID or email" ON public.quotes;
 CREATE POLICY "Users can view their quotes by ID or email"
 ON public.quotes
 FOR SELECT

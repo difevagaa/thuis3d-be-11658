@@ -6,6 +6,7 @@ DO $$ BEGIN
     SELECT 1 FROM pg_policies 
     WHERE schemaname = 'public' AND tablename = 'blog_post_roles' AND policyname = 'Admins can insert blog post roles'
   ) THEN
+    DROP POLICY IF EXISTS "Admins can insert blog post roles" ON public.blog_post_roles;
     CREATE POLICY "Admins can insert blog post roles"
     ON public.blog_post_roles
     FOR INSERT
@@ -18,6 +19,7 @@ DO $$ BEGIN
     SELECT 1 FROM pg_policies 
     WHERE schemaname = 'public' AND tablename = 'blog_post_roles' AND policyname = 'Admins can update blog post roles'
   ) THEN
+    DROP POLICY IF EXISTS "Admins can update blog post roles" ON public.blog_post_roles;
     CREATE POLICY "Admins can update blog post roles"
     ON public.blog_post_roles
     FOR UPDATE
@@ -31,6 +33,7 @@ DO $$ BEGIN
     SELECT 1 FROM pg_policies 
     WHERE schemaname = 'public' AND tablename = 'blog_post_roles' AND policyname = 'Admins can delete blog post roles'
   ) THEN
+    DROP POLICY IF EXISTS "Admins can delete blog post roles" ON public.blog_post_roles;
     CREATE POLICY "Admins can delete blog post roles"
     ON public.blog_post_roles
     FOR DELETE

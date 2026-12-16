@@ -38,7 +38,7 @@ CREATE TYPE public.app_role AS ENUM (
 -- Name: activate_gift_card_on_payment(); Type: FUNCTION; Schema: public; Owner: -
 --
 
-CREATE FUNCTION public.activate_gift_card_on_payment() RETURNS trigger
+CREATE OR REPLACE FUNCTION public.activate_gift_card_on_payment() RETURNS trigger
     LANGUAGE plpgsql SECURITY DEFINER
     SET search_path TO 'public'
     AS $$
@@ -74,7 +74,7 @@ $$;
 -- Name: adjust_loyalty_points_manual(uuid, integer, text, uuid); Type: FUNCTION; Schema: public; Owner: -
 --
 
-CREATE FUNCTION public.adjust_loyalty_points_manual(p_user_id uuid, p_points_change integer, p_reason text, p_admin_id uuid) RETURNS void
+CREATE OR REPLACE FUNCTION public.adjust_loyalty_points_manual(p_user_id uuid, p_points_change integer, p_reason text, p_admin_id uuid) RETURNS void
     LANGUAGE plpgsql SECURITY DEFINER
     SET search_path TO 'public'
     AS $$
@@ -114,7 +114,7 @@ $$;
 -- Name: auto_generate_invoice_from_quote(); Type: FUNCTION; Schema: public; Owner: -
 --
 
-CREATE FUNCTION public.auto_generate_invoice_from_quote() RETURNS trigger
+CREATE OR REPLACE FUNCTION public.auto_generate_invoice_from_quote() RETURNS trigger
     LANGUAGE plpgsql SECURITY DEFINER
     SET search_path TO 'public'
     AS $$
@@ -286,7 +286,7 @@ $$;
 -- Name: auto_generate_invoice_on_payment(); Type: FUNCTION; Schema: public; Owner: -
 --
 
-CREATE FUNCTION public.auto_generate_invoice_on_payment() RETURNS trigger
+CREATE OR REPLACE FUNCTION public.auto_generate_invoice_on_payment() RETURNS trigger
     LANGUAGE plpgsql SECURITY DEFINER
     SET search_path TO 'public'
     AS $$
@@ -388,7 +388,7 @@ $$;
 -- Name: award_loyalty_points(uuid, numeric, uuid); Type: FUNCTION; Schema: public; Owner: -
 --
 
-CREATE FUNCTION public.award_loyalty_points(p_user_id uuid, p_order_amount numeric, p_order_id uuid) RETURNS void
+CREATE OR REPLACE FUNCTION public.award_loyalty_points(p_user_id uuid, p_order_amount numeric, p_order_id uuid) RETURNS void
     LANGUAGE plpgsql SECURITY DEFINER
     SET search_path TO 'public'
     AS $$
@@ -433,7 +433,7 @@ $$;
 -- Name: calculate_backup_expiration(text, numeric); Type: FUNCTION; Schema: public; Owner: -
 --
 
-CREATE FUNCTION public.calculate_backup_expiration(p_table_name text, p_estimated_size_mb numeric DEFAULT 0) RETURNS timestamp with time zone
+CREATE OR REPLACE FUNCTION public.calculate_backup_expiration(p_table_name text, p_estimated_size_mb numeric DEFAULT 0) RETURNS timestamp with time zone
     LANGUAGE plpgsql STABLE SECURITY DEFINER
     SET search_path TO 'public'
     AS $$
@@ -474,7 +474,7 @@ $$;
 -- Name: check_rate_limit(uuid, text, integer, integer); Type: FUNCTION; Schema: public; Owner: -
 --
 
-CREATE FUNCTION public.check_rate_limit(p_user_id uuid, p_endpoint text, p_max_requests integer, p_window_minutes integer) RETURNS boolean
+CREATE OR REPLACE FUNCTION public.check_rate_limit(p_user_id uuid, p_endpoint text, p_max_requests integer, p_window_minutes integer) RETURNS boolean
     LANGUAGE plpgsql SECURITY DEFINER
     SET search_path TO 'public'
     AS $$
@@ -516,7 +516,7 @@ $$;
 -- Name: cleanup_expired_backups(); Type: FUNCTION; Schema: public; Owner: -
 --
 
-CREATE FUNCTION public.cleanup_expired_backups() RETURNS TABLE(deleted_count integer, table_name text)
+CREATE OR REPLACE FUNCTION public.cleanup_expired_backups() RETURNS TABLE(deleted_count integer, table_name text)
     LANGUAGE plpgsql SECURITY DEFINER
     SET search_path TO 'public'
     AS $$
@@ -567,7 +567,7 @@ $$;
 -- Name: cleanup_expired_checkout_sessions(); Type: FUNCTION; Schema: public; Owner: -
 --
 
-CREATE FUNCTION public.cleanup_expired_checkout_sessions() RETURNS void
+CREATE OR REPLACE FUNCTION public.cleanup_expired_checkout_sessions() RETURNS void
     LANGUAGE plpgsql SECURITY DEFINER
     SET search_path TO 'public'
     AS $$
@@ -582,7 +582,7 @@ $$;
 -- Name: cleanup_inactive_sessions(); Type: FUNCTION; Schema: public; Owner: -
 --
 
-CREATE FUNCTION public.cleanup_inactive_sessions() RETURNS void
+CREATE OR REPLACE FUNCTION public.cleanup_inactive_sessions() RETURNS void
     LANGUAGE plpgsql SECURITY DEFINER
     SET search_path TO 'public'
     AS $$
@@ -599,7 +599,7 @@ $$;
 -- Name: cleanup_inactive_visitor_sessions(); Type: FUNCTION; Schema: public; Owner: -
 --
 
-CREATE FUNCTION public.cleanup_inactive_visitor_sessions() RETURNS void
+CREATE OR REPLACE FUNCTION public.cleanup_inactive_visitor_sessions() RETURNS void
     LANGUAGE plpgsql SECURITY DEFINER
     SET search_path TO 'public'
     AS $$
@@ -625,7 +625,7 @@ $$;
 -- Name: create_backup_metadata(); Type: FUNCTION; Schema: public; Owner: -
 --
 
-CREATE FUNCTION public.create_backup_metadata() RETURNS trigger
+CREATE OR REPLACE FUNCTION public.create_backup_metadata() RETURNS trigger
     LANGUAGE plpgsql SECURITY DEFINER
     SET search_path TO 'public'
     AS $$
@@ -674,7 +674,7 @@ $$;
 -- Name: detect_device_type(text); Type: FUNCTION; Schema: public; Owner: -
 --
 
-CREATE FUNCTION public.detect_device_type(user_agent text) RETURNS text
+CREATE OR REPLACE FUNCTION public.detect_device_type(user_agent text) RETURNS text
     LANGUAGE plpgsql IMMUTABLE
     AS $$
 BEGIN
@@ -701,7 +701,7 @@ $$;
 -- Name: find_best_calibration_profile(uuid, text, text, boolean, numeric); Type: FUNCTION; Schema: public; Owner: -
 --
 
-CREATE FUNCTION public.find_best_calibration_profile(p_material_id uuid, p_geometry_class text, p_size_category text, p_supports_enabled boolean, p_layer_height numeric) RETURNS TABLE(profile_id uuid, time_factor numeric, material_factor numeric, confidence text)
+CREATE OR REPLACE FUNCTION public.find_best_calibration_profile(p_material_id uuid, p_geometry_class text, p_size_category text, p_supports_enabled boolean, p_layer_height numeric) RETURNS TABLE(profile_id uuid, time_factor numeric, material_factor numeric, confidence text)
     LANGUAGE plpgsql STABLE SECURITY DEFINER
     SET search_path TO 'public'
     AS $$
@@ -781,7 +781,7 @@ $$;
 -- Name: generate_gift_card_code(); Type: FUNCTION; Schema: public; Owner: -
 --
 
-CREATE FUNCTION public.generate_gift_card_code() RETURNS text
+CREATE OR REPLACE FUNCTION public.generate_gift_card_code() RETURNS text
     LANGUAGE plpgsql SECURITY DEFINER
     SET search_path TO 'public'
     AS $$
@@ -811,7 +811,7 @@ $$;
 -- Name: generate_invoice_number(); Type: FUNCTION; Schema: public; Owner: -
 --
 
-CREATE FUNCTION public.generate_invoice_number() RETURNS text
+CREATE OR REPLACE FUNCTION public.generate_invoice_number() RETURNS text
     LANGUAGE plpgsql SECURITY DEFINER
     SET search_path TO 'public'
     AS $$
@@ -828,7 +828,7 @@ $$;
 -- Name: generate_next_invoice_number(); Type: FUNCTION; Schema: public; Owner: -
 --
 
-CREATE FUNCTION public.generate_next_invoice_number() RETURNS text
+CREATE OR REPLACE FUNCTION public.generate_next_invoice_number() RETURNS text
     LANGUAGE plpgsql SECURITY DEFINER
     SET search_path TO 'public'
     AS $_$
@@ -856,7 +856,7 @@ $_$;
 -- Name: generate_order_number(); Type: FUNCTION; Schema: public; Owner: -
 --
 
-CREATE FUNCTION public.generate_order_number() RETURNS text
+CREATE OR REPLACE FUNCTION public.generate_order_number() RETURNS text
     LANGUAGE plpgsql SECURITY DEFINER
     SET search_path TO 'public'
     AS $$
@@ -894,7 +894,7 @@ $$;
 -- Name: handle_invoice_loyalty_points(); Type: FUNCTION; Schema: public; Owner: -
 --
 
-CREATE FUNCTION public.handle_invoice_loyalty_points() RETURNS trigger
+CREATE OR REPLACE FUNCTION public.handle_invoice_loyalty_points() RETURNS trigger
     LANGUAGE plpgsql SECURITY DEFINER
     SET search_path TO 'public'
     AS $$
@@ -950,7 +950,7 @@ $$;
 -- Name: handle_new_user(); Type: FUNCTION; Schema: public; Owner: -
 --
 
-CREATE FUNCTION public.handle_new_user() RETURNS trigger
+CREATE OR REPLACE FUNCTION public.handle_new_user() RETURNS trigger
     LANGUAGE plpgsql SECURITY DEFINER
     SET search_path TO 'public'
     AS $$
@@ -983,7 +983,7 @@ $$;
 -- Name: handle_order_loyalty_points(); Type: FUNCTION; Schema: public; Owner: -
 --
 
-CREATE FUNCTION public.handle_order_loyalty_points() RETURNS trigger
+CREATE OR REPLACE FUNCTION public.handle_order_loyalty_points() RETURNS trigger
     LANGUAGE plpgsql SECURITY DEFINER
     SET search_path TO 'public'
     AS $$
@@ -1038,7 +1038,7 @@ $$;
 -- Name: has_role(uuid, text); Type: FUNCTION; Schema: public; Owner: -
 --
 
-CREATE FUNCTION public.has_role(_user_id uuid, _role text) RETURNS boolean
+CREATE OR REPLACE FUNCTION public.has_role(_user_id uuid, _role text) RETURNS boolean
     LANGUAGE sql STABLE SECURITY DEFINER
     SET search_path TO 'public'
     AS $$
@@ -1054,7 +1054,7 @@ $$;
 -- Name: hash_admin_pin(); Type: FUNCTION; Schema: public; Owner: -
 --
 
-CREATE FUNCTION public.hash_admin_pin() RETURNS trigger
+CREATE OR REPLACE FUNCTION public.hash_admin_pin() RETURNS trigger
     LANGUAGE plpgsql SECURITY DEFINER
     SET search_path TO 'public', 'extensions'
     AS $_$
@@ -1072,7 +1072,7 @@ $_$;
 -- Name: initialize_loyalty_points(); Type: FUNCTION; Schema: public; Owner: -
 --
 
-CREATE FUNCTION public.initialize_loyalty_points() RETURNS trigger
+CREATE OR REPLACE FUNCTION public.initialize_loyalty_points() RETURNS trigger
     LANGUAGE plpgsql SECURITY DEFINER
     SET search_path TO 'public'
     AS $$
@@ -1095,7 +1095,7 @@ $$;
 -- Name: notify_admins_async(text, text, text, text, text, text, text); Type: FUNCTION; Schema: public; Owner: -
 --
 
-CREATE FUNCTION public.notify_admins_async(p_type text, p_subject text, p_message text, p_link text DEFAULT '/admin/pedidos'::text, p_order_number text DEFAULT NULL::text, p_customer_name text DEFAULT NULL::text, p_customer_email text DEFAULT NULL::text) RETURNS void
+CREATE OR REPLACE FUNCTION public.notify_admins_async(p_type text, p_subject text, p_message text, p_link text DEFAULT '/admin/pedidos'::text, p_order_number text DEFAULT NULL::text, p_customer_name text DEFAULT NULL::text, p_customer_email text DEFAULT NULL::text) RETURNS void
     LANGUAGE plpgsql SECURITY DEFINER
     SET search_path TO 'public'
     AS $$
@@ -1144,7 +1144,7 @@ $$;
 -- Name: notify_all_admins(text, text, text, text); Type: FUNCTION; Schema: public; Owner: -
 --
 
-CREATE FUNCTION public.notify_all_admins(p_type text, p_title text, p_message text, p_link text DEFAULT NULL::text) RETURNS void
+CREATE OR REPLACE FUNCTION public.notify_all_admins(p_type text, p_title text, p_message text, p_link text DEFAULT NULL::text) RETURNS void
     LANGUAGE plpgsql SECURITY DEFINER
     SET search_path TO 'public'
     AS $$
@@ -1183,7 +1183,7 @@ $$;
 -- Name: notify_available_loyalty_coupons(); Type: FUNCTION; Schema: public; Owner: -
 --
 
-CREATE FUNCTION public.notify_available_loyalty_coupons() RETURNS trigger
+CREATE OR REPLACE FUNCTION public.notify_available_loyalty_coupons() RETURNS trigger
     LANGUAGE plpgsql SECURITY DEFINER
     SET search_path TO 'public'
     AS $$
@@ -1299,7 +1299,7 @@ $$;
 -- Name: notify_available_rewards(); Type: FUNCTION; Schema: public; Owner: -
 --
 
-CREATE FUNCTION public.notify_available_rewards() RETURNS trigger
+CREATE OR REPLACE FUNCTION public.notify_available_rewards() RETURNS trigger
     LANGUAGE plpgsql SECURITY DEFINER
     SET search_path TO 'public'
     AS $$
@@ -1357,7 +1357,7 @@ $$;
 -- Name: notify_invoice_payment_status_change(); Type: FUNCTION; Schema: public; Owner: -
 --
 
-CREATE FUNCTION public.notify_invoice_payment_status_change() RETURNS trigger
+CREATE OR REPLACE FUNCTION public.notify_invoice_payment_status_change() RETURNS trigger
     LANGUAGE plpgsql SECURITY DEFINER
     SET search_path TO 'public'
     AS $$
@@ -1394,7 +1394,7 @@ $$;
 -- Name: notify_message_received(); Type: FUNCTION; Schema: public; Owner: -
 --
 
-CREATE FUNCTION public.notify_message_received() RETURNS trigger
+CREATE OR REPLACE FUNCTION public.notify_message_received() RETURNS trigger
     LANGUAGE plpgsql SECURITY DEFINER
     SET search_path TO 'public', 'auth'
     AS $$
@@ -1509,7 +1509,7 @@ $$;
 -- Name: notify_new_invoice(); Type: FUNCTION; Schema: public; Owner: -
 --
 
-CREATE FUNCTION public.notify_new_invoice() RETURNS trigger
+CREATE OR REPLACE FUNCTION public.notify_new_invoice() RETURNS trigger
     LANGUAGE plpgsql SECURITY DEFINER
     SET search_path TO 'public'
     AS $$
@@ -1534,7 +1534,7 @@ $$;
 -- Name: notify_new_invoice_single(); Type: FUNCTION; Schema: public; Owner: -
 --
 
-CREATE FUNCTION public.notify_new_invoice_single() RETURNS trigger
+CREATE OR REPLACE FUNCTION public.notify_new_invoice_single() RETURNS trigger
     LANGUAGE plpgsql SECURITY DEFINER
     SET search_path TO 'public'
     AS $$
@@ -1559,7 +1559,7 @@ $$;
 -- Name: notify_new_order(); Type: FUNCTION; Schema: public; Owner: -
 --
 
-CREATE FUNCTION public.notify_new_order() RETURNS trigger
+CREATE OR REPLACE FUNCTION public.notify_new_order() RETURNS trigger
     LANGUAGE plpgsql SECURITY DEFINER
     SET search_path TO 'public'
     AS $$
@@ -1599,7 +1599,7 @@ $$;
 -- Name: notify_new_order_once(); Type: FUNCTION; Schema: public; Owner: -
 --
 
-CREATE FUNCTION public.notify_new_order_once() RETURNS trigger
+CREATE OR REPLACE FUNCTION public.notify_new_order_once() RETURNS trigger
     LANGUAGE plpgsql SECURITY DEFINER
     SET search_path TO 'public'
     AS $$
@@ -1639,7 +1639,7 @@ $$;
 -- Name: notify_new_order_single(); Type: FUNCTION; Schema: public; Owner: -
 --
 
-CREATE FUNCTION public.notify_new_order_single() RETURNS trigger
+CREATE OR REPLACE FUNCTION public.notify_new_order_single() RETURNS trigger
     LANGUAGE plpgsql SECURITY DEFINER
     SET search_path TO 'public'
     AS $$
@@ -1679,7 +1679,7 @@ $$;
 -- Name: notify_new_quote(); Type: FUNCTION; Schema: public; Owner: -
 --
 
-CREATE FUNCTION public.notify_new_quote() RETURNS trigger
+CREATE OR REPLACE FUNCTION public.notify_new_quote() RETURNS trigger
     LANGUAGE plpgsql SECURITY DEFINER
     SET search_path TO 'public'
     AS $$
@@ -1712,7 +1712,7 @@ $$;
 -- Name: notify_order_changes(); Type: FUNCTION; Schema: public; Owner: -
 --
 
-CREATE FUNCTION public.notify_order_changes() RETURNS trigger
+CREATE OR REPLACE FUNCTION public.notify_order_changes() RETURNS trigger
     LANGUAGE plpgsql SECURITY DEFINER
     SET search_path TO 'public'
     AS $$
@@ -1756,7 +1756,7 @@ $$;
 -- Name: notify_order_status_change(); Type: FUNCTION; Schema: public; Owner: -
 --
 
-CREATE FUNCTION public.notify_order_status_change() RETURNS trigger
+CREATE OR REPLACE FUNCTION public.notify_order_status_change() RETURNS trigger
     LANGUAGE plpgsql SECURITY DEFINER
     SET search_path TO 'public'
     AS $$
@@ -1844,7 +1844,7 @@ $$;
 -- Name: notify_order_status_change_only(); Type: FUNCTION; Schema: public; Owner: -
 --
 
-CREATE FUNCTION public.notify_order_status_change_only() RETURNS trigger
+CREATE OR REPLACE FUNCTION public.notify_order_status_change_only() RETURNS trigger
     LANGUAGE plpgsql SECURITY DEFINER
     SET search_path TO 'public'
     AS $$
@@ -1888,7 +1888,7 @@ $$;
 -- Name: notify_points_change_with_email(); Type: FUNCTION; Schema: public; Owner: -
 --
 
-CREATE FUNCTION public.notify_points_change_with_email() RETURNS trigger
+CREATE OR REPLACE FUNCTION public.notify_points_change_with_email() RETURNS trigger
     LANGUAGE plpgsql SECURITY DEFINER
     SET search_path TO 'public'
     AS $$
@@ -1960,7 +1960,7 @@ $$;
 -- Name: notify_quote_update(); Type: FUNCTION; Schema: public; Owner: -
 --
 
-CREATE FUNCTION public.notify_quote_update() RETURNS trigger
+CREATE OR REPLACE FUNCTION public.notify_quote_update() RETURNS trigger
     LANGUAGE plpgsql SECURITY DEFINER
     SET search_path TO 'public'
     AS $$
@@ -2000,7 +2000,7 @@ $$;
 -- Name: redeem_loyalty_reward(uuid, uuid); Type: FUNCTION; Schema: public; Owner: -
 --
 
-CREATE FUNCTION public.redeem_loyalty_reward(p_user_id uuid, p_reward_id uuid) RETURNS text
+CREATE OR REPLACE FUNCTION public.redeem_loyalty_reward(p_user_id uuid, p_reward_id uuid) RETURNS text
     LANGUAGE plpgsql SECURITY DEFINER
     SET search_path TO 'public'
     AS $$
@@ -2101,7 +2101,7 @@ $$;
 -- Name: remove_loyalty_points(uuid, numeric, uuid); Type: FUNCTION; Schema: public; Owner: -
 --
 
-CREATE FUNCTION public.remove_loyalty_points(p_user_id uuid, p_order_amount numeric, p_order_id uuid) RETURNS void
+CREATE OR REPLACE FUNCTION public.remove_loyalty_points(p_user_id uuid, p_order_amount numeric, p_order_id uuid) RETURNS void
     LANGUAGE plpgsql SECURITY DEFINER
     SET search_path TO 'public'
     AS $$
@@ -2138,7 +2138,7 @@ $$;
 -- Name: restore_with_metadata(text, uuid); Type: FUNCTION; Schema: public; Owner: -
 --
 
-CREATE FUNCTION public.restore_with_metadata(p_table_name text, p_record_id uuid) RETURNS boolean
+CREATE OR REPLACE FUNCTION public.restore_with_metadata(p_table_name text, p_record_id uuid) RETURNS boolean
     LANGUAGE plpgsql SECURITY DEFINER
     SET search_path TO 'public'
     AS $$
@@ -2169,7 +2169,7 @@ $$;
 -- Name: send_invoice_email_async(uuid); Type: FUNCTION; Schema: public; Owner: -
 --
 
-CREATE FUNCTION public.send_invoice_email_async(p_invoice_id uuid) RETURNS void
+CREATE OR REPLACE FUNCTION public.send_invoice_email_async(p_invoice_id uuid) RETURNS void
     LANGUAGE plpgsql SECURITY DEFINER
     SET search_path TO 'public'
     AS $$
@@ -2214,7 +2214,7 @@ $$;
 -- Name: send_loyalty_points_email_async(uuid, text, text, integer, integer, jsonb); Type: FUNCTION; Schema: public; Owner: -
 --
 
-CREATE FUNCTION public.send_loyalty_points_email_async(p_user_id uuid, p_email text, p_name text, p_points_earned integer, p_total_points integer, p_available_coupons jsonb) RETURNS void
+CREATE OR REPLACE FUNCTION public.send_loyalty_points_email_async(p_user_id uuid, p_email text, p_name text, p_points_earned integer, p_total_points integer, p_available_coupons jsonb) RETURNS void
     LANGUAGE plpgsql SECURITY DEFINER
     SET search_path TO 'public'
     AS $$
@@ -2249,7 +2249,7 @@ $$;
 -- Name: send_notification(uuid, text, text, text, text); Type: FUNCTION; Schema: public; Owner: -
 --
 
-CREATE FUNCTION public.send_notification(p_user_id uuid, p_type text, p_title text, p_message text, p_link text DEFAULT NULL::text) RETURNS uuid
+CREATE OR REPLACE FUNCTION public.send_notification(p_user_id uuid, p_type text, p_title text, p_message text, p_link text DEFAULT NULL::text) RETURNS uuid
     LANGUAGE plpgsql SECURITY DEFINER
     SET search_path TO 'public'
     AS $$
@@ -2282,7 +2282,7 @@ $$;
 -- Name: send_notification_email_http(text, text, text, text); Type: FUNCTION; Schema: public; Owner: -
 --
 
-CREATE FUNCTION public.send_notification_email_http(p_to text, p_subject text, p_message text, p_link text DEFAULT NULL::text) RETURNS void
+CREATE OR REPLACE FUNCTION public.send_notification_email_http(p_to text, p_subject text, p_message text, p_link text DEFAULT NULL::text) RETURNS void
     LANGUAGE plpgsql SECURITY DEFINER
     SET search_path TO 'public'
     AS $$
@@ -2315,7 +2315,7 @@ $$;
 -- Name: send_order_email_async(uuid); Type: FUNCTION; Schema: public; Owner: -
 --
 
-CREATE FUNCTION public.send_order_email_async(p_order_id uuid) RETURNS void
+CREATE OR REPLACE FUNCTION public.send_order_email_async(p_order_id uuid) RETURNS void
     LANGUAGE plpgsql SECURITY DEFINER
     SET search_path TO 'public'
     AS $$
@@ -2370,7 +2370,7 @@ $$;
 -- Name: send_order_status_email_async(uuid, text, text); Type: FUNCTION; Schema: public; Owner: -
 --
 
-CREATE FUNCTION public.send_order_status_email_async(p_order_id uuid, p_old_status text, p_new_status text) RETURNS void
+CREATE OR REPLACE FUNCTION public.send_order_status_email_async(p_order_id uuid, p_old_status text, p_new_status text) RETURNS void
     LANGUAGE plpgsql SECURITY DEFINER
     SET search_path TO 'public'
     AS $$
@@ -2412,7 +2412,7 @@ $$;
 -- Name: send_quote_confirmation_http(uuid); Type: FUNCTION; Schema: public; Owner: -
 --
 
-CREATE FUNCTION public.send_quote_confirmation_http(p_quote_id uuid) RETURNS void
+CREATE OR REPLACE FUNCTION public.send_quote_confirmation_http(p_quote_id uuid) RETURNS void
     LANGUAGE plpgsql SECURITY DEFINER
     SET search_path TO 'public'
     AS $$
@@ -2455,7 +2455,7 @@ $$;
 -- Name: send_quote_update_email_async(uuid); Type: FUNCTION; Schema: public; Owner: -
 --
 
-CREATE FUNCTION public.send_quote_update_email_async(p_quote_id uuid) RETURNS void
+CREATE OR REPLACE FUNCTION public.send_quote_update_email_async(p_quote_id uuid) RETURNS void
     LANGUAGE plpgsql SECURITY DEFINER
     SET search_path TO 'public'
     AS $$
@@ -2499,7 +2499,7 @@ $$;
 -- Name: send_welcome_email_http(text, text); Type: FUNCTION; Schema: public; Owner: -
 --
 
-CREATE FUNCTION public.send_welcome_email_http(user_email text, user_name text DEFAULT NULL::text) RETURNS void
+CREATE OR REPLACE FUNCTION public.send_welcome_email_http(user_email text, user_name text DEFAULT NULL::text) RETURNS void
     LANGUAGE plpgsql SECURITY DEFINER
     SET search_path TO 'public'
     AS $$
@@ -2530,7 +2530,7 @@ $$;
 -- Name: set_visitor_device_type(); Type: FUNCTION; Schema: public; Owner: -
 --
 
-CREATE FUNCTION public.set_visitor_device_type() RETURNS trigger
+CREATE OR REPLACE FUNCTION public.set_visitor_device_type() RETURNS trigger
     LANGUAGE plpgsql
     AS $$
 BEGIN
@@ -2548,7 +2548,7 @@ $$;
 -- Name: soft_delete_item(); Type: FUNCTION; Schema: public; Owner: -
 --
 
-CREATE FUNCTION public.soft_delete_item() RETURNS trigger
+CREATE OR REPLACE FUNCTION public.soft_delete_item() RETURNS trigger
     LANGUAGE plpgsql SECURITY DEFINER
     SET search_path TO 'public'
     AS $$
@@ -2564,7 +2564,7 @@ $$;
 -- Name: soft_delete_order(); Type: FUNCTION; Schema: public; Owner: -
 --
 
-CREATE FUNCTION public.soft_delete_order() RETURNS trigger
+CREATE OR REPLACE FUNCTION public.soft_delete_order() RETURNS trigger
     LANGUAGE plpgsql SECURITY DEFINER
     SET search_path TO 'public'
     AS $$
@@ -2582,7 +2582,7 @@ $$;
 -- Name: sync_invoice_payment_status(); Type: FUNCTION; Schema: public; Owner: -
 --
 
-CREATE FUNCTION public.sync_invoice_payment_status() RETURNS trigger
+CREATE OR REPLACE FUNCTION public.sync_invoice_payment_status() RETURNS trigger
     LANGUAGE plpgsql SECURITY DEFINER
     SET search_path TO 'public'
     AS $$
@@ -2618,7 +2618,7 @@ $$;
 -- Name: trigger_message_received_with_email(); Type: FUNCTION; Schema: public; Owner: -
 --
 
-CREATE FUNCTION public.trigger_message_received_with_email() RETURNS trigger
+CREATE OR REPLACE FUNCTION public.trigger_message_received_with_email() RETURNS trigger
     LANGUAGE plpgsql SECURITY DEFINER
     SET search_path TO 'public'
     AS $$
@@ -2654,7 +2654,7 @@ $$;
 -- Name: trigger_new_invoice_with_email(); Type: FUNCTION; Schema: public; Owner: -
 --
 
-CREATE FUNCTION public.trigger_new_invoice_with_email() RETURNS trigger
+CREATE OR REPLACE FUNCTION public.trigger_new_invoice_with_email() RETURNS trigger
     LANGUAGE plpgsql SECURITY DEFINER
     SET search_path TO 'public'
     AS $$
@@ -2680,7 +2680,7 @@ $$;
 -- Name: trigger_new_order_email(); Type: FUNCTION; Schema: public; Owner: -
 --
 
-CREATE FUNCTION public.trigger_new_order_email() RETURNS trigger
+CREATE OR REPLACE FUNCTION public.trigger_new_order_email() RETURNS trigger
     LANGUAGE plpgsql SECURITY DEFINER
     SET search_path TO 'public'
     AS $$
@@ -2723,7 +2723,7 @@ $$;
 -- Name: trigger_new_quote_with_email(); Type: FUNCTION; Schema: public; Owner: -
 --
 
-CREATE FUNCTION public.trigger_new_quote_with_email() RETURNS trigger
+CREATE OR REPLACE FUNCTION public.trigger_new_quote_with_email() RETURNS trigger
     LANGUAGE plpgsql SECURITY DEFINER
     SET search_path TO 'public'
     AS $$
@@ -2759,7 +2759,7 @@ $$;
 -- Name: trigger_order_changes_with_email(); Type: FUNCTION; Schema: public; Owner: -
 --
 
-CREATE FUNCTION public.trigger_order_changes_with_email() RETURNS trigger
+CREATE OR REPLACE FUNCTION public.trigger_order_changes_with_email() RETURNS trigger
     LANGUAGE plpgsql SECURITY DEFINER
     SET search_path TO 'public'
     AS $$
@@ -2848,7 +2848,7 @@ $$;
 -- Name: trigger_quote_update_with_email(); Type: FUNCTION; Schema: public; Owner: -
 --
 
-CREATE FUNCTION public.trigger_quote_update_with_email() RETURNS trigger
+CREATE OR REPLACE FUNCTION public.trigger_quote_update_with_email() RETURNS trigger
     LANGUAGE plpgsql SECURITY DEFINER
     SET search_path TO 'public'
     AS $$
@@ -2876,7 +2876,7 @@ $$;
 -- Name: update_calculator_settings_updated_at(); Type: FUNCTION; Schema: public; Owner: -
 --
 
-CREATE FUNCTION public.update_calculator_settings_updated_at() RETURNS trigger
+CREATE OR REPLACE FUNCTION public.update_calculator_settings_updated_at() RETURNS trigger
     LANGUAGE plpgsql SECURITY DEFINER
     SET search_path TO 'public'
     AS $$
@@ -2891,7 +2891,7 @@ $$;
 -- Name: update_calibration_profile_updated_at(); Type: FUNCTION; Schema: public; Owner: -
 --
 
-CREATE FUNCTION public.update_calibration_profile_updated_at() RETURNS trigger
+CREATE OR REPLACE FUNCTION public.update_calibration_profile_updated_at() RETURNS trigger
     LANGUAGE plpgsql SECURITY DEFINER
     SET search_path TO 'public'
     AS $$
@@ -2906,7 +2906,7 @@ $$;
 -- Name: update_invoice_updated_at(); Type: FUNCTION; Schema: public; Owner: -
 --
 
-CREATE FUNCTION public.update_invoice_updated_at() RETURNS trigger
+CREATE OR REPLACE FUNCTION public.update_invoice_updated_at() RETURNS trigger
     LANGUAGE plpgsql SECURITY DEFINER
     SET search_path TO 'public'
     AS $$
@@ -2921,7 +2921,7 @@ $$;
 -- Name: update_shipping_zone_updated_at(); Type: FUNCTION; Schema: public; Owner: -
 --
 
-CREATE FUNCTION public.update_shipping_zone_updated_at() RETURNS trigger
+CREATE OR REPLACE FUNCTION public.update_shipping_zone_updated_at() RETURNS trigger
     LANGUAGE plpgsql SECURITY DEFINER
     SET search_path TO 'public'
     AS $$
@@ -2936,7 +2936,7 @@ $$;
 -- Name: update_site_customization_updated_at(); Type: FUNCTION; Schema: public; Owner: -
 --
 
-CREATE FUNCTION public.update_site_customization_updated_at() RETURNS trigger
+CREATE OR REPLACE FUNCTION public.update_site_customization_updated_at() RETURNS trigger
     LANGUAGE plpgsql SECURITY DEFINER
     SET search_path TO 'public'
     AS $$
@@ -2951,7 +2951,7 @@ $$;
 -- Name: update_support_detection_settings_updated_at(); Type: FUNCTION; Schema: public; Owner: -
 --
 
-CREATE FUNCTION public.update_support_detection_settings_updated_at() RETURNS trigger
+CREATE OR REPLACE FUNCTION public.update_support_detection_settings_updated_at() RETURNS trigger
     LANGUAGE plpgsql SECURITY DEFINER
     SET search_path TO 'public'
     AS $$
@@ -2966,7 +2966,7 @@ $$;
 -- Name: update_updated_at_column(); Type: FUNCTION; Schema: public; Owner: -
 --
 
-CREATE FUNCTION public.update_updated_at_column() RETURNS trigger
+CREATE OR REPLACE FUNCTION public.update_updated_at_column() RETURNS trigger
     LANGUAGE plpgsql SECURITY DEFINER
     SET search_path TO 'public'
     AS $$
@@ -2981,7 +2981,7 @@ $$;
 -- Name: verify_admin_pin(text); Type: FUNCTION; Schema: public; Owner: -
 --
 
-CREATE FUNCTION public.verify_admin_pin(pin_input text) RETURNS boolean
+CREATE OR REPLACE FUNCTION public.verify_admin_pin(pin_input text) RETURNS boolean
     LANGUAGE plpgsql SECURITY DEFINER
     SET search_path TO 'public', 'extensions'
     AS $$
@@ -3002,7 +3002,7 @@ SET default_table_access_method = heap;
 -- Name: api_rate_limits; Type: TABLE; Schema: public; Owner: -
 --
 
-CREATE TABLE public.api_rate_limits (
+CREATE TABLE IF NOT EXISTS public.api_rate_limits (
     user_id uuid NOT NULL,
     endpoint text NOT NULL,
     request_count integer DEFAULT 0,
@@ -3014,7 +3014,7 @@ CREATE TABLE public.api_rate_limits (
 -- Name: backup_metadata; Type: TABLE; Schema: public; Owner: -
 --
 
-CREATE TABLE public.backup_metadata (
+CREATE TABLE IF NOT EXISTS public.backup_metadata (
     id uuid DEFAULT gen_random_uuid() NOT NULL,
     table_name text NOT NULL,
     record_id uuid NOT NULL,
@@ -3035,7 +3035,7 @@ CREATE TABLE public.backup_metadata (
 -- Name: backup_retention_settings; Type: TABLE; Schema: public; Owner: -
 --
 
-CREATE TABLE public.backup_retention_settings (
+CREATE TABLE IF NOT EXISTS public.backup_retention_settings (
     id uuid DEFAULT gen_random_uuid() NOT NULL,
     table_name text NOT NULL,
     retention_days integer DEFAULT 180 NOT NULL,
@@ -3051,7 +3051,7 @@ CREATE TABLE public.backup_retention_settings (
 -- Name: blog_categories; Type: TABLE; Schema: public; Owner: -
 --
 
-CREATE TABLE public.blog_categories (
+CREATE TABLE IF NOT EXISTS public.blog_categories (
     id uuid DEFAULT gen_random_uuid() NOT NULL,
     name text NOT NULL,
     slug text NOT NULL,
@@ -3063,7 +3063,7 @@ CREATE TABLE public.blog_categories (
 -- Name: blog_post_roles; Type: TABLE; Schema: public; Owner: -
 --
 
-CREATE TABLE public.blog_post_roles (
+CREATE TABLE IF NOT EXISTS public.blog_post_roles (
     id uuid DEFAULT gen_random_uuid() NOT NULL,
     post_id uuid NOT NULL,
     role text NOT NULL,
@@ -3075,7 +3075,7 @@ CREATE TABLE public.blog_post_roles (
 -- Name: blog_posts; Type: TABLE; Schema: public; Owner: -
 --
 
-CREATE TABLE public.blog_posts (
+CREATE TABLE IF NOT EXISTS public.blog_posts (
     id uuid DEFAULT gen_random_uuid() NOT NULL,
     title text NOT NULL,
     slug text NOT NULL,
@@ -3096,7 +3096,7 @@ CREATE TABLE public.blog_posts (
 -- Name: calculator_calibrations; Type: TABLE; Schema: public; Owner: -
 --
 
-CREATE TABLE public.calculator_calibrations (
+CREATE TABLE IF NOT EXISTS public.calculator_calibrations (
     id uuid DEFAULT gen_random_uuid() NOT NULL,
     created_at timestamp with time zone DEFAULT now(),
     updated_at timestamp with time zone DEFAULT now(),
@@ -3129,7 +3129,7 @@ CREATE TABLE public.calculator_calibrations (
 -- Name: calibration_materials; Type: TABLE; Schema: public; Owner: -
 --
 
-CREATE TABLE public.calibration_materials (
+CREATE TABLE IF NOT EXISTS public.calibration_materials (
     id uuid DEFAULT gen_random_uuid() NOT NULL,
     calibration_test_id uuid NOT NULL,
     material_id uuid,
@@ -3153,7 +3153,7 @@ CREATE TABLE public.calibration_materials (
 -- Name: calibration_profiles; Type: TABLE; Schema: public; Owner: -
 --
 
-CREATE TABLE public.calibration_profiles (
+CREATE TABLE IF NOT EXISTS public.calibration_profiles (
     id uuid DEFAULT gen_random_uuid() NOT NULL,
     profile_name text NOT NULL,
     material_id uuid,
@@ -3176,7 +3176,7 @@ CREATE TABLE public.calibration_profiles (
 -- Name: calibration_tests; Type: TABLE; Schema: public; Owner: -
 --
 
-CREATE TABLE public.calibration_tests (
+CREATE TABLE IF NOT EXISTS public.calibration_tests (
     id uuid DEFAULT gen_random_uuid() NOT NULL,
     test_name text NOT NULL,
     stl_file_path text NOT NULL,
@@ -3194,7 +3194,7 @@ CREATE TABLE public.calibration_tests (
 -- Name: cart_items; Type: TABLE; Schema: public; Owner: -
 --
 
-CREATE TABLE public.cart_items (
+CREATE TABLE IF NOT EXISTS public.cart_items (
     id uuid DEFAULT gen_random_uuid() NOT NULL,
     user_id uuid,
     session_id text,
@@ -3212,7 +3212,7 @@ CREATE TABLE public.cart_items (
 -- Name: categories; Type: TABLE; Schema: public; Owner: -
 --
 
-CREATE TABLE public.categories (
+CREATE TABLE IF NOT EXISTS public.categories (
     id uuid DEFAULT gen_random_uuid() NOT NULL,
     name text NOT NULL,
     description text,
@@ -3225,7 +3225,7 @@ CREATE TABLE public.categories (
 -- Name: checkout_sessions; Type: TABLE; Schema: public; Owner: -
 --
 
-CREATE TABLE public.checkout_sessions (
+CREATE TABLE IF NOT EXISTS public.checkout_sessions (
     id uuid DEFAULT gen_random_uuid() NOT NULL,
     user_id uuid,
     shipping_info jsonb NOT NULL,
@@ -3238,7 +3238,7 @@ CREATE TABLE public.checkout_sessions (
 -- Name: colors; Type: TABLE; Schema: public; Owner: -
 --
 
-CREATE TABLE public.colors (
+CREATE TABLE IF NOT EXISTS public.colors (
     id uuid DEFAULT gen_random_uuid() NOT NULL,
     name text NOT NULL,
     hex_code text NOT NULL,
@@ -3251,7 +3251,7 @@ CREATE TABLE public.colors (
 -- Name: coupons; Type: TABLE; Schema: public; Owner: -
 --
 
-CREATE TABLE public.coupons (
+CREATE TABLE IF NOT EXISTS public.coupons (
     id uuid DEFAULT gen_random_uuid() NOT NULL,
     code text NOT NULL,
     discount_type text NOT NULL,
@@ -3274,7 +3274,7 @@ CREATE TABLE public.coupons (
 -- Name: custom_roles; Type: TABLE; Schema: public; Owner: -
 --
 
-CREATE TABLE public.custom_roles (
+CREATE TABLE IF NOT EXISTS public.custom_roles (
     id uuid DEFAULT gen_random_uuid() NOT NULL,
     name text NOT NULL,
     display_name text NOT NULL,
@@ -3289,7 +3289,7 @@ CREATE TABLE public.custom_roles (
 -- Name: expenses; Type: TABLE; Schema: public; Owner: -
 --
 
-CREATE TABLE public.expenses (
+CREATE TABLE IF NOT EXISTS public.expenses (
     id uuid DEFAULT gen_random_uuid() NOT NULL,
     concept text NOT NULL,
     amount numeric NOT NULL,
@@ -3303,7 +3303,7 @@ CREATE TABLE public.expenses (
 -- Name: footer_links; Type: TABLE; Schema: public; Owner: -
 --
 
-CREATE TABLE public.footer_links (
+CREATE TABLE IF NOT EXISTS public.footer_links (
     id uuid DEFAULT gen_random_uuid() NOT NULL,
     title text NOT NULL,
     url text NOT NULL,
@@ -3318,7 +3318,7 @@ CREATE TABLE public.footer_links (
 -- Name: gift_cards; Type: TABLE; Schema: public; Owner: -
 --
 
-CREATE TABLE public.gift_cards (
+CREATE TABLE IF NOT EXISTS public.gift_cards (
     id uuid DEFAULT gen_random_uuid() NOT NULL,
     code text NOT NULL,
     initial_amount numeric NOT NULL,
@@ -3340,7 +3340,7 @@ ALTER TABLE ONLY public.gift_cards REPLICA IDENTITY FULL;
 -- Name: homepage_banners; Type: TABLE; Schema: public; Owner: -
 --
 
-CREATE TABLE public.homepage_banners (
+CREATE TABLE IF NOT EXISTS public.homepage_banners (
     id uuid DEFAULT gen_random_uuid() NOT NULL,
     image_url text NOT NULL,
     title text NOT NULL,
@@ -3358,7 +3358,7 @@ CREATE TABLE public.homepage_banners (
 -- Name: invoice_items; Type: TABLE; Schema: public; Owner: -
 --
 
-CREATE TABLE public.invoice_items (
+CREATE TABLE IF NOT EXISTS public.invoice_items (
     id uuid DEFAULT gen_random_uuid() NOT NULL,
     invoice_id uuid NOT NULL,
     product_id uuid,
@@ -3376,7 +3376,7 @@ CREATE TABLE public.invoice_items (
 -- Name: invoices; Type: TABLE; Schema: public; Owner: -
 --
 
-CREATE TABLE public.invoices (
+CREATE TABLE IF NOT EXISTS public.invoices (
     id uuid DEFAULT gen_random_uuid() NOT NULL,
     invoice_number text NOT NULL,
     order_id uuid,
@@ -3406,7 +3406,7 @@ CREATE TABLE public.invoices (
 -- Name: legal_pages; Type: TABLE; Schema: public; Owner: -
 --
 
-CREATE TABLE public.legal_pages (
+CREATE TABLE IF NOT EXISTS public.legal_pages (
     id uuid DEFAULT gen_random_uuid() NOT NULL,
     page_type text NOT NULL,
     title text NOT NULL,
@@ -3422,7 +3422,7 @@ CREATE TABLE public.legal_pages (
 -- Name: loyalty_adjustments; Type: TABLE; Schema: public; Owner: -
 --
 
-CREATE TABLE public.loyalty_adjustments (
+CREATE TABLE IF NOT EXISTS public.loyalty_adjustments (
     id uuid DEFAULT gen_random_uuid() NOT NULL,
     user_id uuid NOT NULL,
     points_change integer NOT NULL,
@@ -3436,7 +3436,7 @@ CREATE TABLE public.loyalty_adjustments (
 -- Name: loyalty_points; Type: TABLE; Schema: public; Owner: -
 --
 
-CREATE TABLE public.loyalty_points (
+CREATE TABLE IF NOT EXISTS public.loyalty_points (
     id uuid DEFAULT gen_random_uuid() NOT NULL,
     user_id uuid NOT NULL,
     points_balance integer DEFAULT 0 NOT NULL,
@@ -3450,7 +3450,7 @@ CREATE TABLE public.loyalty_points (
 -- Name: loyalty_redemptions; Type: TABLE; Schema: public; Owner: -
 --
 
-CREATE TABLE public.loyalty_redemptions (
+CREATE TABLE IF NOT EXISTS public.loyalty_redemptions (
     id uuid DEFAULT gen_random_uuid() NOT NULL,
     user_id uuid NOT NULL,
     reward_id uuid NOT NULL,
@@ -3467,7 +3467,7 @@ CREATE TABLE public.loyalty_redemptions (
 -- Name: loyalty_rewards; Type: TABLE; Schema: public; Owner: -
 --
 
-CREATE TABLE public.loyalty_rewards (
+CREATE TABLE IF NOT EXISTS public.loyalty_rewards (
     id uuid DEFAULT gen_random_uuid() NOT NULL,
     name text NOT NULL,
     points_required integer NOT NULL,
@@ -3484,7 +3484,7 @@ CREATE TABLE public.loyalty_rewards (
 -- Name: loyalty_settings; Type: TABLE; Schema: public; Owner: -
 --
 
-CREATE TABLE public.loyalty_settings (
+CREATE TABLE IF NOT EXISTS public.loyalty_settings (
     id uuid DEFAULT gen_random_uuid() NOT NULL,
     points_per_dollar numeric DEFAULT 1 NOT NULL,
     is_enabled boolean DEFAULT true NOT NULL,
@@ -3497,7 +3497,7 @@ CREATE TABLE public.loyalty_settings (
 -- Name: material_colors; Type: TABLE; Schema: public; Owner: -
 --
 
-CREATE TABLE public.material_colors (
+CREATE TABLE IF NOT EXISTS public.material_colors (
     id uuid DEFAULT gen_random_uuid() NOT NULL,
     material_id uuid NOT NULL,
     color_id uuid NOT NULL,
@@ -3509,7 +3509,7 @@ CREATE TABLE public.material_colors (
 -- Name: materials; Type: TABLE; Schema: public; Owner: -
 --
 
-CREATE TABLE public.materials (
+CREATE TABLE IF NOT EXISTS public.materials (
     id uuid DEFAULT gen_random_uuid() NOT NULL,
     name text NOT NULL,
     description text,
@@ -3523,7 +3523,7 @@ CREATE TABLE public.materials (
 -- Name: messages; Type: TABLE; Schema: public; Owner: -
 --
 
-CREATE TABLE public.messages (
+CREATE TABLE IF NOT EXISTS public.messages (
     id uuid DEFAULT gen_random_uuid() NOT NULL,
     user_id uuid,
     sender_name text NOT NULL,
@@ -3543,7 +3543,7 @@ CREATE TABLE public.messages (
 -- Name: notifications; Type: TABLE; Schema: public; Owner: -
 --
 
-CREATE TABLE public.notifications (
+CREATE TABLE IF NOT EXISTS public.notifications (
     id uuid DEFAULT gen_random_uuid() NOT NULL,
     user_id uuid,
     type text NOT NULL,
@@ -3560,7 +3560,7 @@ CREATE TABLE public.notifications (
 -- Name: order_items; Type: TABLE; Schema: public; Owner: -
 --
 
-CREATE TABLE public.order_items (
+CREATE TABLE IF NOT EXISTS public.order_items (
     id uuid DEFAULT gen_random_uuid() NOT NULL,
     order_id uuid NOT NULL,
     product_id uuid,
@@ -3580,7 +3580,7 @@ CREATE TABLE public.order_items (
 -- Name: order_statuses; Type: TABLE; Schema: public; Owner: -
 --
 
-CREATE TABLE public.order_statuses (
+CREATE TABLE IF NOT EXISTS public.order_statuses (
     id uuid DEFAULT gen_random_uuid() NOT NULL,
     name text NOT NULL,
     color text DEFAULT '#3b82f6'::text,
@@ -3593,7 +3593,7 @@ CREATE TABLE public.order_statuses (
 -- Name: orders; Type: TABLE; Schema: public; Owner: -
 --
 
-CREATE TABLE public.orders (
+CREATE TABLE IF NOT EXISTS public.orders (
     id uuid DEFAULT gen_random_uuid() NOT NULL,
     order_number text DEFAULT public.generate_order_number() NOT NULL,
     user_id uuid,
@@ -3618,7 +3618,7 @@ CREATE TABLE public.orders (
 -- Name: pages; Type: TABLE; Schema: public; Owner: -
 --
 
-CREATE TABLE public.pages (
+CREATE TABLE IF NOT EXISTS public.pages (
     id uuid DEFAULT gen_random_uuid() NOT NULL,
     title text NOT NULL,
     slug text NOT NULL,
@@ -3635,7 +3635,7 @@ CREATE TABLE public.pages (
 -- Name: printing_calculator_settings; Type: TABLE; Schema: public; Owner: -
 --
 
-CREATE TABLE public.printing_calculator_settings (
+CREATE TABLE IF NOT EXISTS public.printing_calculator_settings (
     id uuid DEFAULT gen_random_uuid() NOT NULL,
     setting_key text NOT NULL,
     setting_value jsonb NOT NULL,
@@ -3648,7 +3648,7 @@ CREATE TABLE public.printing_calculator_settings (
 -- Name: product_colors; Type: TABLE; Schema: public; Owner: -
 --
 
-CREATE TABLE public.product_colors (
+CREATE TABLE IF NOT EXISTS public.product_colors (
     id uuid DEFAULT gen_random_uuid() NOT NULL,
     product_id uuid NOT NULL,
     color_id uuid NOT NULL
@@ -3659,7 +3659,7 @@ CREATE TABLE public.product_colors (
 -- Name: product_images; Type: TABLE; Schema: public; Owner: -
 --
 
-CREATE TABLE public.product_images (
+CREATE TABLE IF NOT EXISTS public.product_images (
     id uuid DEFAULT gen_random_uuid() NOT NULL,
     product_id uuid NOT NULL,
     image_url text NOT NULL,
@@ -3672,7 +3672,7 @@ CREATE TABLE public.product_images (
 -- Name: product_materials; Type: TABLE; Schema: public; Owner: -
 --
 
-CREATE TABLE public.product_materials (
+CREATE TABLE IF NOT EXISTS public.product_materials (
     id uuid DEFAULT gen_random_uuid() NOT NULL,
     product_id uuid NOT NULL,
     material_id uuid NOT NULL
@@ -3683,7 +3683,7 @@ CREATE TABLE public.product_materials (
 -- Name: product_roles; Type: TABLE; Schema: public; Owner: -
 --
 
-CREATE TABLE public.product_roles (
+CREATE TABLE IF NOT EXISTS public.product_roles (
     id uuid DEFAULT gen_random_uuid() NOT NULL,
     product_id uuid NOT NULL,
     role text NOT NULL,
@@ -3695,7 +3695,7 @@ CREATE TABLE public.product_roles (
 -- Name: product_shipping_rates; Type: TABLE; Schema: public; Owner: -
 --
 
-CREATE TABLE public.product_shipping_rates (
+CREATE TABLE IF NOT EXISTS public.product_shipping_rates (
     id uuid DEFAULT gen_random_uuid() NOT NULL,
     product_id uuid,
     country_code text,
@@ -3709,7 +3709,7 @@ CREATE TABLE public.product_shipping_rates (
 -- Name: products; Type: TABLE; Schema: public; Owner: -
 --
 
-CREATE TABLE public.products (
+CREATE TABLE IF NOT EXISTS public.products (
     id uuid DEFAULT gen_random_uuid() NOT NULL,
     name text NOT NULL,
     description text,
@@ -3740,7 +3740,7 @@ CREATE TABLE public.products (
 -- Name: profiles; Type: TABLE; Schema: public; Owner: -
 --
 
-CREATE TABLE public.profiles (
+CREATE TABLE IF NOT EXISTS public.profiles (
     id uuid NOT NULL,
     full_name text,
     email text,
@@ -3763,7 +3763,7 @@ CREATE TABLE public.profiles (
 -- Name: quote_statuses; Type: TABLE; Schema: public; Owner: -
 --
 
-CREATE TABLE public.quote_statuses (
+CREATE TABLE IF NOT EXISTS public.quote_statuses (
     id uuid DEFAULT gen_random_uuid() NOT NULL,
     name text NOT NULL,
     color text DEFAULT '#3b82f6'::text,
@@ -3776,7 +3776,7 @@ CREATE TABLE public.quote_statuses (
 -- Name: quotes; Type: TABLE; Schema: public; Owner: -
 --
 
-CREATE TABLE public.quotes (
+CREATE TABLE IF NOT EXISTS public.quotes (
     id uuid DEFAULT gen_random_uuid() NOT NULL,
     user_id uuid,
     customer_name text NOT NULL,
@@ -3817,7 +3817,7 @@ CREATE TABLE public.quotes (
 -- Name: reviews; Type: TABLE; Schema: public; Owner: -
 --
 
-CREATE TABLE public.reviews (
+CREATE TABLE IF NOT EXISTS public.reviews (
     id uuid DEFAULT gen_random_uuid() NOT NULL,
     product_id uuid NOT NULL,
     user_id uuid NOT NULL,
@@ -3835,7 +3835,7 @@ CREATE TABLE public.reviews (
 -- Name: shipping_countries; Type: TABLE; Schema: public; Owner: -
 --
 
-CREATE TABLE public.shipping_countries (
+CREATE TABLE IF NOT EXISTS public.shipping_countries (
     id uuid DEFAULT gen_random_uuid() NOT NULL,
     country_code text NOT NULL,
     country_name text NOT NULL,
@@ -3849,7 +3849,7 @@ CREATE TABLE public.shipping_countries (
 -- Name: shipping_postal_codes; Type: TABLE; Schema: public; Owner: -
 --
 
-CREATE TABLE public.shipping_postal_codes (
+CREATE TABLE IF NOT EXISTS public.shipping_postal_codes (
     id uuid DEFAULT gen_random_uuid() NOT NULL,
     country_code text NOT NULL,
     postal_code text NOT NULL,
@@ -3863,7 +3863,7 @@ CREATE TABLE public.shipping_postal_codes (
 -- Name: shipping_settings; Type: TABLE; Schema: public; Owner: -
 --
 
-CREATE TABLE public.shipping_settings (
+CREATE TABLE IF NOT EXISTS public.shipping_settings (
     id uuid DEFAULT gen_random_uuid() NOT NULL,
     free_shipping_threshold numeric DEFAULT 0,
     default_shipping_cost numeric DEFAULT 5,
@@ -3877,7 +3877,7 @@ CREATE TABLE public.shipping_settings (
 -- Name: shipping_zones; Type: TABLE; Schema: public; Owner: -
 --
 
-CREATE TABLE public.shipping_zones (
+CREATE TABLE IF NOT EXISTS public.shipping_zones (
     id uuid DEFAULT gen_random_uuid() NOT NULL,
     zone_name text NOT NULL,
     country text DEFAULT 'Bélgica'::text NOT NULL,
@@ -3896,7 +3896,7 @@ CREATE TABLE public.shipping_zones (
 -- Name: site_customization; Type: TABLE; Schema: public; Owner: -
 --
 
-CREATE TABLE public.site_customization (
+CREATE TABLE IF NOT EXISTS public.site_customization (
     id uuid DEFAULT gen_random_uuid() NOT NULL,
     primary_color text DEFAULT '#3b82f6'::text NOT NULL,
     secondary_color text DEFAULT '#8b5cf6'::text NOT NULL,
@@ -3945,7 +3945,7 @@ CREATE TABLE public.site_customization (
 -- Name: site_settings; Type: TABLE; Schema: public; Owner: -
 --
 
-CREATE TABLE public.site_settings (
+CREATE TABLE IF NOT EXISTS public.site_settings (
     id uuid DEFAULT gen_random_uuid() NOT NULL,
     setting_key text NOT NULL,
     setting_value text NOT NULL,
@@ -3959,7 +3959,7 @@ CREATE TABLE public.site_settings (
 -- Name: support_detection_settings; Type: TABLE; Schema: public; Owner: -
 --
 
-CREATE TABLE public.support_detection_settings (
+CREATE TABLE IF NOT EXISTS public.support_detection_settings (
     id uuid DEFAULT gen_random_uuid() NOT NULL,
     overhang_angle_threshold integer DEFAULT 45 NOT NULL,
     min_support_area_percent numeric DEFAULT 15.0 NOT NULL,
@@ -3982,7 +3982,7 @@ CREATE TABLE public.support_detection_settings (
 -- Name: tax_settings; Type: TABLE; Schema: public; Owner: -
 --
 
-CREATE TABLE public.tax_settings (
+CREATE TABLE IF NOT EXISTS public.tax_settings (
     id uuid DEFAULT gen_random_uuid() NOT NULL,
     is_enabled boolean DEFAULT true NOT NULL,
     tax_rate numeric DEFAULT 21.0 NOT NULL,
@@ -3996,7 +3996,7 @@ CREATE TABLE public.tax_settings (
 -- Name: user_roles; Type: TABLE; Schema: public; Owner: -
 --
 
-CREATE TABLE public.user_roles (
+CREATE TABLE IF NOT EXISTS public.user_roles (
     id uuid DEFAULT gen_random_uuid() NOT NULL,
     user_id uuid NOT NULL,
     role text DEFAULT 'client'::public.app_role NOT NULL,
@@ -4008,7 +4008,7 @@ CREATE TABLE public.user_roles (
 -- Name: visitor_sessions; Type: TABLE; Schema: public; Owner: -
 --
 
-CREATE TABLE public.visitor_sessions (
+CREATE TABLE IF NOT EXISTS public.visitor_sessions (
     id uuid DEFAULT gen_random_uuid() NOT NULL,
     user_id uuid,
     session_id text NOT NULL,
@@ -4719,496 +4719,497 @@ ALTER TABLE ONLY public.visitor_sessions
 -- Name: idx_adjustments_user; Type: INDEX; Schema: public; Owner: -
 --
 
-CREATE INDEX idx_adjustments_user ON public.loyalty_adjustments USING btree (user_id, created_at DESC);
+CREATE INDEX IF NOT EXISTS idx_adjustments_user ON public.loyalty_adjustments USING btree (user_id, created_at DESC);
 
 
 --
 -- Name: idx_backup_metadata_deleted_at; Type: INDEX; Schema: public; Owner: -
 --
 
-CREATE INDEX idx_backup_metadata_deleted_at ON public.backup_metadata USING btree (deleted_at);
+CREATE INDEX IF NOT EXISTS idx_backup_metadata_deleted_at ON public.backup_metadata USING btree (deleted_at);
 
 
 --
 -- Name: idx_backup_metadata_expiration; Type: INDEX; Schema: public; Owner: -
 --
 
-CREATE INDEX idx_backup_metadata_expiration ON public.backup_metadata USING btree (expiration_date) WHERE (permanently_deleted_at IS NULL);
+CREATE INDEX IF NOT EXISTS idx_backup_metadata_expiration ON public.backup_metadata USING btree (expiration_date) WHERE (permanently_deleted_at IS NULL);
 
 
 --
 -- Name: idx_backup_metadata_table_record; Type: INDEX; Schema: public; Owner: -
 --
 
-CREATE INDEX idx_backup_metadata_table_record ON public.backup_metadata USING btree (table_name, record_id);
+CREATE INDEX IF NOT EXISTS idx_backup_metadata_table_record ON public.backup_metadata USING btree (table_name, record_id);
 
 
 --
 -- Name: idx_blog_post_roles_post_id; Type: INDEX; Schema: public; Owner: -
 --
 
-CREATE INDEX idx_blog_post_roles_post_id ON public.blog_post_roles USING btree (post_id);
+CREATE INDEX IF NOT EXISTS idx_blog_post_roles_post_id ON public.blog_post_roles USING btree (post_id);
 
 
 --
 -- Name: idx_blog_post_roles_role; Type: INDEX; Schema: public; Owner: -
 --
 
-CREATE INDEX idx_blog_post_roles_role ON public.blog_post_roles USING btree (role);
+CREATE INDEX IF NOT EXISTS idx_blog_post_roles_role ON public.blog_post_roles USING btree (role);
 
 
 --
 -- Name: idx_blog_posts_deleted_at; Type: INDEX; Schema: public; Owner: -
 --
 
-CREATE INDEX idx_blog_posts_deleted_at ON public.blog_posts USING btree (deleted_at);
+CREATE INDEX IF NOT EXISTS idx_blog_posts_deleted_at ON public.blog_posts USING btree (deleted_at);
 
 
 --
 -- Name: idx_calculator_calibrations_is_active; Type: INDEX; Schema: public; Owner: -
 --
 
-CREATE INDEX idx_calculator_calibrations_is_active ON public.calculator_calibrations USING btree (is_active);
+CREATE INDEX IF NOT EXISTS idx_calculator_calibrations_is_active ON public.calculator_calibrations USING btree (is_active);
 
 
 --
 -- Name: idx_calculator_calibrations_test_type; Type: INDEX; Schema: public; Owner: -
 --
 
-CREATE INDEX idx_calculator_calibrations_test_type ON public.calculator_calibrations USING btree (test_type);
+CREATE INDEX IF NOT EXISTS idx_calculator_calibrations_test_type ON public.calculator_calibrations USING btree (test_type);
 
 
 --
 -- Name: idx_calibration_materials_active; Type: INDEX; Schema: public; Owner: -
 --
 
-CREATE INDEX idx_calibration_materials_active ON public.calibration_materials USING btree (is_active);
+CREATE INDEX IF NOT EXISTS idx_calibration_materials_active ON public.calibration_materials USING btree (is_active);
 
 
 --
 -- Name: idx_calibration_materials_material; Type: INDEX; Schema: public; Owner: -
 --
 
-CREATE INDEX idx_calibration_materials_material ON public.calibration_materials USING btree (material_id);
+CREATE INDEX IF NOT EXISTS idx_calibration_materials_material ON public.calibration_materials USING btree (material_id);
 
 
 --
 -- Name: idx_calibration_materials_test; Type: INDEX; Schema: public; Owner: -
 --
 
-CREATE INDEX idx_calibration_materials_test ON public.calibration_materials USING btree (calibration_test_id);
+CREATE INDEX IF NOT EXISTS idx_calibration_materials_test ON public.calibration_materials USING btree (calibration_test_id);
 
 
 --
 -- Name: idx_calibration_profiles_active; Type: INDEX; Schema: public; Owner: -
 --
 
-CREATE INDEX idx_calibration_profiles_active ON public.calibration_profiles USING btree (is_active);
+CREATE INDEX IF NOT EXISTS idx_calibration_profiles_active ON public.calibration_profiles USING btree (is_active);
 
 
 --
 -- Name: idx_calibration_profiles_material; Type: INDEX; Schema: public; Owner: -
 --
 
-CREATE INDEX idx_calibration_profiles_material ON public.calibration_profiles USING btree (material_id);
+CREATE INDEX IF NOT EXISTS idx_calibration_profiles_material ON public.calibration_profiles USING btree (material_id);
 
 
 --
 -- Name: idx_cart_items_user_session; Type: INDEX; Schema: public; Owner: -
 --
 
-CREATE INDEX idx_cart_items_user_session ON public.cart_items USING btree (user_id, session_id);
+CREATE INDEX IF NOT EXISTS idx_cart_items_user_session ON public.cart_items USING btree (user_id, session_id);
 
 
 --
 -- Name: idx_categories_deleted_at; Type: INDEX; Schema: public; Owner: -
 --
 
-CREATE INDEX idx_categories_deleted_at ON public.categories USING btree (deleted_at);
+CREATE INDEX IF NOT EXISTS idx_categories_deleted_at ON public.categories USING btree (deleted_at);
 
 
 --
 -- Name: idx_checkout_sessions_expires_at; Type: INDEX; Schema: public; Owner: -
 --
 
-CREATE INDEX idx_checkout_sessions_expires_at ON public.checkout_sessions USING btree (expires_at);
+CREATE INDEX IF NOT EXISTS idx_checkout_sessions_expires_at ON public.checkout_sessions USING btree (expires_at);
 
 
 --
 -- Name: idx_colors_deleted_at; Type: INDEX; Schema: public; Owner: -
 --
 
-CREATE INDEX idx_colors_deleted_at ON public.colors USING btree (deleted_at);
+CREATE INDEX IF NOT EXISTS idx_colors_deleted_at ON public.colors USING btree (deleted_at);
 
 
 --
 -- Name: idx_coupons_deleted_at; Type: INDEX; Schema: public; Owner: -
 --
 
-CREATE INDEX idx_coupons_deleted_at ON public.coupons USING btree (deleted_at);
+CREATE INDEX IF NOT EXISTS idx_coupons_deleted_at ON public.coupons USING btree (deleted_at);
 
 
 --
 -- Name: idx_coupons_loyalty_reward; Type: INDEX; Schema: public; Owner: -
 --
 
-CREATE INDEX idx_coupons_loyalty_reward ON public.coupons USING btree (is_loyalty_reward) WHERE (is_loyalty_reward = true);
+CREATE INDEX IF NOT EXISTS idx_coupons_loyalty_reward ON public.coupons USING btree (is_loyalty_reward) WHERE (is_loyalty_reward = true);
 
 
 --
 -- Name: idx_coupons_points_required; Type: INDEX; Schema: public; Owner: -
 --
 
-CREATE INDEX idx_coupons_points_required ON public.coupons USING btree (points_required) WHERE (points_required IS NOT NULL);
+CREATE INDEX IF NOT EXISTS idx_coupons_points_required ON public.coupons USING btree (points_required) WHERE (points_required IS NOT NULL);
 
 
 --
 -- Name: idx_coupons_product_id; Type: INDEX; Schema: public; Owner: -
 --
 
-CREATE INDEX idx_coupons_product_id ON public.coupons USING btree (product_id) WHERE (product_id IS NOT NULL);
+CREATE INDEX IF NOT EXISTS idx_coupons_product_id ON public.coupons USING btree (product_id) WHERE (product_id IS NOT NULL);
 
 
 --
 -- Name: idx_gift_cards_deleted_at; Type: INDEX; Schema: public; Owner: -
 --
 
-CREATE INDEX idx_gift_cards_deleted_at ON public.gift_cards USING btree (deleted_at);
+CREATE INDEX IF NOT EXISTS idx_gift_cards_deleted_at ON public.gift_cards USING btree (deleted_at);
 
 
 --
 -- Name: idx_invoice_items_invoice_id; Type: INDEX; Schema: public; Owner: -
 --
 
-CREATE INDEX idx_invoice_items_invoice_id ON public.invoice_items USING btree (invoice_id);
+CREATE INDEX IF NOT EXISTS idx_invoice_items_invoice_id ON public.invoice_items USING btree (invoice_id);
 
 
 --
 -- Name: idx_invoice_items_product_id; Type: INDEX; Schema: public; Owner: -
 --
 
-CREATE INDEX idx_invoice_items_product_id ON public.invoice_items USING btree (product_id);
+CREATE INDEX IF NOT EXISTS idx_invoice_items_product_id ON public.invoice_items USING btree (product_id);
 
 
 --
 -- Name: idx_invoices_deleted_at; Type: INDEX; Schema: public; Owner: -
 --
 
-CREATE INDEX idx_invoices_deleted_at ON public.invoices USING btree (deleted_at);
+CREATE INDEX IF NOT EXISTS idx_invoices_deleted_at ON public.invoices USING btree (deleted_at);
 
 
 --
 -- Name: idx_invoices_payment_status; Type: INDEX; Schema: public; Owner: -
 --
 
-CREATE INDEX idx_invoices_payment_status ON public.invoices USING btree (payment_status);
+CREATE INDEX IF NOT EXISTS idx_invoices_payment_status ON public.invoices USING btree (payment_status);
 
 
 --
 -- Name: idx_invoices_payment_status_user; Type: INDEX; Schema: public; Owner: -
 --
 
-CREATE INDEX idx_invoices_payment_status_user ON public.invoices USING btree (payment_status, user_id) WHERE (deleted_at IS NULL);
+CREATE INDEX IF NOT EXISTS idx_invoices_payment_status_user ON public.invoices USING btree (payment_status, user_id) WHERE (deleted_at IS NULL);
 
 
 --
 -- Name: idx_invoices_quote_id; Type: INDEX; Schema: public; Owner: -
 --
 
-CREATE INDEX idx_invoices_quote_id ON public.invoices USING btree (quote_id);
+CREATE INDEX IF NOT EXISTS idx_invoices_quote_id ON public.invoices USING btree (quote_id);
 
 
 --
 -- Name: idx_invoices_updated_at; Type: INDEX; Schema: public; Owner: -
 --
 
-CREATE INDEX idx_invoices_updated_at ON public.invoices USING btree (updated_at);
+CREATE INDEX IF NOT EXISTS idx_invoices_updated_at ON public.invoices USING btree (updated_at);
 
 
 --
 -- Name: idx_loyalty_points_user_id; Type: INDEX; Schema: public; Owner: -
 --
 
-CREATE INDEX idx_loyalty_points_user_id ON public.loyalty_points USING btree (user_id);
+CREATE INDEX IF NOT EXISTS idx_loyalty_points_user_id ON public.loyalty_points USING btree (user_id);
 
 
 --
 -- Name: idx_material_colors_color_id; Type: INDEX; Schema: public; Owner: -
 --
 
-CREATE INDEX idx_material_colors_color_id ON public.material_colors USING btree (color_id);
+CREATE INDEX IF NOT EXISTS idx_material_colors_color_id ON public.material_colors USING btree (color_id);
 
 
 --
 -- Name: idx_material_colors_material_id; Type: INDEX; Schema: public; Owner: -
 --
 
-CREATE INDEX idx_material_colors_material_id ON public.material_colors USING btree (material_id);
+CREATE INDEX IF NOT EXISTS idx_material_colors_material_id ON public.material_colors USING btree (material_id);
 
 
 --
 -- Name: idx_materials_deleted_at; Type: INDEX; Schema: public; Owner: -
 --
 
-CREATE INDEX idx_materials_deleted_at ON public.materials USING btree (deleted_at);
+CREATE INDEX IF NOT EXISTS idx_materials_deleted_at ON public.materials USING btree (deleted_at);
 
 
 --
 -- Name: idx_messages_created_at; Type: INDEX; Schema: public; Owner: -
 --
 
-CREATE INDEX idx_messages_created_at ON public.messages USING btree (created_at DESC);
+CREATE INDEX IF NOT EXISTS idx_messages_created_at ON public.messages USING btree (created_at DESC);
 
 
 --
 -- Name: idx_messages_user_id; Type: INDEX; Schema: public; Owner: -
 --
 
-CREATE INDEX idx_messages_user_id ON public.messages USING btree (user_id);
+CREATE INDEX IF NOT EXISTS idx_messages_user_id ON public.messages USING btree (user_id);
 
 
 --
 -- Name: idx_notifications_created_at; Type: INDEX; Schema: public; Owner: -
 --
 
-CREATE INDEX idx_notifications_created_at ON public.notifications USING btree (created_at DESC);
+CREATE INDEX IF NOT EXISTS idx_notifications_created_at ON public.notifications USING btree (created_at DESC);
 
 
 --
 -- Name: idx_notifications_unique_recent; Type: INDEX; Schema: public; Owner: -
 --
 
-CREATE INDEX idx_notifications_unique_recent ON public.notifications USING btree (user_id, type, title, created_at DESC);
+CREATE INDEX IF NOT EXISTS idx_notifications_unique_recent ON public.notifications USING btree (user_id, type, title, created_at DESC);
 
 
 --
 -- Name: idx_notifications_user_read; Type: INDEX; Schema: public; Owner: -
 --
 
-CREATE INDEX idx_notifications_user_read ON public.notifications USING btree (user_id, is_read);
+CREATE INDEX IF NOT EXISTS idx_notifications_user_read ON public.notifications USING btree (user_id, is_read);
 
 
 --
 -- Name: idx_notifications_user_unread; Type: INDEX; Schema: public; Owner: -
 --
 
-CREATE INDEX idx_notifications_user_unread ON public.notifications USING btree (user_id, is_read) WHERE (is_read = false);
+CREATE INDEX IF NOT EXISTS idx_notifications_user_unread ON public.notifications USING btree (user_id, is_read) WHERE (is_read = false);
 
 
 --
 -- Name: idx_order_items_order_id; Type: INDEX; Schema: public; Owner: -
 --
 
-CREATE INDEX idx_order_items_order_id ON public.order_items USING btree (order_id);
+CREATE INDEX IF NOT EXISTS idx_order_items_order_id ON public.order_items USING btree (order_id);
 
 
 --
 -- Name: idx_order_items_product_id; Type: INDEX; Schema: public; Owner: -
 --
 
-CREATE INDEX idx_order_items_product_id ON public.order_items USING btree (product_id) WHERE (product_id IS NOT NULL);
+CREATE INDEX IF NOT EXISTS idx_order_items_product_id ON public.order_items USING btree (product_id) WHERE (product_id IS NOT NULL);
 
 
 --
 -- Name: idx_order_statuses_deleted_at; Type: INDEX; Schema: public; Owner: -
 --
 
-CREATE INDEX idx_order_statuses_deleted_at ON public.order_statuses USING btree (deleted_at);
+CREATE INDEX IF NOT EXISTS idx_order_statuses_deleted_at ON public.order_statuses USING btree (deleted_at);
 
 
 --
 -- Name: idx_orders_deleted_at; Type: INDEX; Schema: public; Owner: -
 --
 
-CREATE INDEX idx_orders_deleted_at ON public.orders USING btree (deleted_at) WHERE (deleted_at IS NULL);
+CREATE INDEX IF NOT EXISTS idx_orders_deleted_at ON public.orders USING btree (deleted_at) WHERE (deleted_at IS NULL);
 
 
 --
 -- Name: idx_orders_payment_status_user; Type: INDEX; Schema: public; Owner: -
 --
 
-CREATE INDEX idx_orders_payment_status_user ON public.orders USING btree (payment_status, user_id) WHERE (deleted_at IS NULL);
+CREATE INDEX IF NOT EXISTS idx_orders_payment_status_user ON public.orders USING btree (payment_status, user_id) WHERE (deleted_at IS NULL);
 
 
 --
 -- Name: idx_orders_user_status; Type: INDEX; Schema: public; Owner: -
 --
 
-CREATE INDEX idx_orders_user_status ON public.orders USING btree (user_id, status_id) WHERE (payment_status <> 'cancelled'::text);
+CREATE INDEX IF NOT EXISTS idx_orders_user_status ON public.orders USING btree (user_id, status_id) WHERE (payment_status <> 'cancelled'::text);
 
 
 --
 -- Name: idx_pages_deleted_at; Type: INDEX; Schema: public; Owner: -
 --
 
-CREATE INDEX idx_pages_deleted_at ON public.pages USING btree (deleted_at);
+CREATE INDEX IF NOT EXISTS idx_pages_deleted_at ON public.pages USING btree (deleted_at);
 
 
 --
 -- Name: idx_product_images_product_order; Type: INDEX; Schema: public; Owner: -
 --
 
-CREATE INDEX idx_product_images_product_order ON public.product_images USING btree (product_id, display_order);
+CREATE INDEX IF NOT EXISTS idx_product_images_product_order ON public.product_images USING btree (product_id, display_order);
 
 
 --
 -- Name: idx_product_roles_product_id; Type: INDEX; Schema: public; Owner: -
 --
 
-CREATE INDEX idx_product_roles_product_id ON public.product_roles USING btree (product_id);
+CREATE INDEX IF NOT EXISTS idx_product_roles_product_id ON public.product_roles USING btree (product_id);
 
 
 --
 -- Name: idx_product_roles_role; Type: INDEX; Schema: public; Owner: -
 --
 
-CREATE INDEX idx_product_roles_role ON public.product_roles USING btree (role);
+CREATE INDEX IF NOT EXISTS idx_product_roles_role ON public.product_roles USING btree (role);
 
 
 --
 -- Name: idx_products_category_visible; Type: INDEX; Schema: public; Owner: -
 --
 
-CREATE INDEX idx_products_category_visible ON public.products USING btree (category_id, visible_to_all) WHERE (deleted_at IS NULL);
+CREATE INDEX IF NOT EXISTS idx_products_category_visible ON public.products USING btree (category_id, visible_to_all) WHERE (deleted_at IS NULL);
 
 
 --
 -- Name: idx_products_deleted_at; Type: INDEX; Schema: public; Owner: -
 --
 
-CREATE INDEX idx_products_deleted_at ON public.products USING btree (deleted_at);
+CREATE INDEX IF NOT EXISTS idx_products_deleted_at ON public.products USING btree (deleted_at);
 
 
 --
 -- Name: idx_profiles_is_blocked; Type: INDEX; Schema: public; Owner: -
 --
 
-CREATE INDEX idx_profiles_is_blocked ON public.profiles USING btree (is_blocked);
+CREATE INDEX IF NOT EXISTS idx_profiles_is_blocked ON public.profiles USING btree (is_blocked);
 
 
 --
 -- Name: idx_profiles_reviews_blocked; Type: INDEX; Schema: public; Owner: -
 --
 
-CREATE INDEX idx_profiles_reviews_blocked ON public.profiles USING btree (reviews_blocked);
+CREATE INDEX IF NOT EXISTS idx_profiles_reviews_blocked ON public.profiles USING btree (reviews_blocked);
 
 
 --
 -- Name: idx_quote_statuses_deleted_at; Type: INDEX; Schema: public; Owner: -
 --
 
-CREATE INDEX idx_quote_statuses_deleted_at ON public.quote_statuses USING btree (deleted_at);
+CREATE INDEX IF NOT EXISTS idx_quote_statuses_deleted_at ON public.quote_statuses USING btree (deleted_at);
 
 
 --
 -- Name: idx_quotes_deleted_at; Type: INDEX; Schema: public; Owner: -
 --
 
-CREATE INDEX idx_quotes_deleted_at ON public.quotes USING btree (deleted_at);
+CREATE INDEX IF NOT EXISTS idx_quotes_deleted_at ON public.quotes USING btree (deleted_at);
 
 
 --
 -- Name: idx_quotes_status_created; Type: INDEX; Schema: public; Owner: -
 --
 
-CREATE INDEX idx_quotes_status_created ON public.quotes USING btree (status_id, created_at DESC);
+CREATE INDEX IF NOT EXISTS idx_quotes_status_created ON public.quotes USING btree (status_id, created_at DESC);
 
 
 --
 -- Name: idx_redemptions_status; Type: INDEX; Schema: public; Owner: -
 --
 
-CREATE INDEX idx_redemptions_status ON public.loyalty_redemptions USING btree (status);
+CREATE INDEX IF NOT EXISTS idx_redemptions_status ON public.loyalty_redemptions USING btree (status);
 
 
 --
 -- Name: idx_redemptions_user; Type: INDEX; Schema: public; Owner: -
 --
 
-CREATE INDEX idx_redemptions_user ON public.loyalty_redemptions USING btree (user_id, created_at DESC);
+CREATE INDEX IF NOT EXISTS idx_redemptions_user ON public.loyalty_redemptions USING btree (user_id, created_at DESC);
 
 
 --
 -- Name: idx_support_detection_settings_mode; Type: INDEX; Schema: public; Owner: -
 --
 
-CREATE INDEX idx_support_detection_settings_mode ON public.support_detection_settings USING btree (detection_mode);
+CREATE INDEX IF NOT EXISTS idx_support_detection_settings_mode ON public.support_detection_settings USING btree (detection_mode);
 
 
 --
 -- Name: idx_user_roles_role; Type: INDEX; Schema: public; Owner: -
 --
 
-CREATE INDEX idx_user_roles_role ON public.user_roles USING btree (role);
+CREATE INDEX IF NOT EXISTS idx_user_roles_role ON public.user_roles USING btree (role);
 
 
 --
 -- Name: idx_user_roles_user_id; Type: INDEX; Schema: public; Owner: -
 --
 
-CREATE INDEX idx_user_roles_user_id ON public.user_roles USING btree (user_id);
+CREATE INDEX IF NOT EXISTS idx_user_roles_user_id ON public.user_roles USING btree (user_id);
 
 
 --
 -- Name: idx_visitor_sessions_active; Type: INDEX; Schema: public; Owner: -
 --
 
-CREATE INDEX idx_visitor_sessions_active ON public.visitor_sessions USING btree (is_active);
+CREATE INDEX IF NOT EXISTS idx_visitor_sessions_active ON public.visitor_sessions USING btree (is_active);
 
 
 --
 -- Name: idx_visitor_sessions_created; Type: INDEX; Schema: public; Owner: -
 --
 
-CREATE INDEX idx_visitor_sessions_created ON public.visitor_sessions USING btree (created_at DESC);
+CREATE INDEX IF NOT EXISTS idx_visitor_sessions_created ON public.visitor_sessions USING btree (created_at DESC);
 
 
 --
 -- Name: idx_visitor_sessions_created_at; Type: INDEX; Schema: public; Owner: -
 --
 
-CREATE INDEX idx_visitor_sessions_created_at ON public.visitor_sessions USING btree (created_at DESC) WHERE (deleted_at IS NULL);
+CREATE INDEX IF NOT EXISTS idx_visitor_sessions_created_at ON public.visitor_sessions USING btree (created_at DESC) WHERE (deleted_at IS NULL);
 
 
 --
 -- Name: idx_visitor_sessions_device_type; Type: INDEX; Schema: public; Owner: -
 --
 
-CREATE INDEX idx_visitor_sessions_device_type ON public.visitor_sessions USING btree (device_type) WHERE (deleted_at IS NULL);
+CREATE INDEX IF NOT EXISTS idx_visitor_sessions_device_type ON public.visitor_sessions USING btree (device_type) WHERE (deleted_at IS NULL);
 
 
 --
 -- Name: idx_visitor_sessions_is_active; Type: INDEX; Schema: public; Owner: -
 --
 
-CREATE INDEX idx_visitor_sessions_is_active ON public.visitor_sessions USING btree (is_active) WHERE (deleted_at IS NULL);
+CREATE INDEX IF NOT EXISTS idx_visitor_sessions_is_active ON public.visitor_sessions USING btree (is_active) WHERE (deleted_at IS NULL);
 
 
 --
 -- Name: idx_visitor_sessions_last_seen; Type: INDEX; Schema: public; Owner: -
 --
 
-CREATE INDEX idx_visitor_sessions_last_seen ON public.visitor_sessions USING btree (last_seen_at);
+CREATE INDEX IF NOT EXISTS idx_visitor_sessions_last_seen ON public.visitor_sessions USING btree (last_seen_at);
 
 
 --
 -- Name: idx_visitor_sessions_session_id; Type: INDEX; Schema: public; Owner: -
 --
 
-CREATE INDEX idx_visitor_sessions_session_id ON public.visitor_sessions USING btree (session_id);
+CREATE INDEX IF NOT EXISTS idx_visitor_sessions_session_id ON public.visitor_sessions USING btree (session_id);
 
 
 --
 -- Name: idx_visitor_sessions_user_id; Type: INDEX; Schema: public; Owner: -
 --
 
-CREATE INDEX idx_visitor_sessions_user_id ON public.visitor_sessions USING btree (user_id);
+CREATE INDEX IF NOT EXISTS idx_visitor_sessions_user_id ON public.visitor_sessions USING btree (user_id);
 
 
 --
 -- Name: orders activate_gift_card_trigger; Type: TRIGGER; Schema: public; Owner: -
 --
 
+DROP TRIGGER IF EXISTS activate_gift_card_trigger ON public.orders;
 CREATE TRIGGER activate_gift_card_trigger AFTER UPDATE OF payment_status ON public.orders FOR EACH ROW WHEN (((new.payment_status = 'paid'::text) AND ((old.payment_status IS NULL) OR (old.payment_status <> 'paid'::text)))) EXECUTE FUNCTION public.activate_gift_card_on_payment();
 
 
@@ -5216,6 +5217,7 @@ CREATE TRIGGER activate_gift_card_trigger AFTER UPDATE OF payment_status ON publ
 -- Name: blog_posts backup_metadata_trigger; Type: TRIGGER; Schema: public; Owner: -
 --
 
+DROP TRIGGER IF EXISTS backup_metadata_trigger ON public.blog_posts;
 CREATE TRIGGER backup_metadata_trigger AFTER UPDATE ON public.blog_posts FOR EACH ROW EXECUTE FUNCTION public.create_backup_metadata();
 
 
@@ -5223,6 +5225,7 @@ CREATE TRIGGER backup_metadata_trigger AFTER UPDATE ON public.blog_posts FOR EAC
 -- Name: categories backup_metadata_trigger; Type: TRIGGER; Schema: public; Owner: -
 --
 
+DROP TRIGGER IF EXISTS backup_metadata_trigger ON public.categories;
 CREATE TRIGGER backup_metadata_trigger AFTER UPDATE ON public.categories FOR EACH ROW EXECUTE FUNCTION public.create_backup_metadata();
 
 
@@ -5230,6 +5233,7 @@ CREATE TRIGGER backup_metadata_trigger AFTER UPDATE ON public.categories FOR EAC
 -- Name: colors backup_metadata_trigger; Type: TRIGGER; Schema: public; Owner: -
 --
 
+DROP TRIGGER IF EXISTS backup_metadata_trigger ON public.colors;
 CREATE TRIGGER backup_metadata_trigger AFTER UPDATE ON public.colors FOR EACH ROW EXECUTE FUNCTION public.create_backup_metadata();
 
 
@@ -5237,6 +5241,7 @@ CREATE TRIGGER backup_metadata_trigger AFTER UPDATE ON public.colors FOR EACH RO
 -- Name: coupons backup_metadata_trigger; Type: TRIGGER; Schema: public; Owner: -
 --
 
+DROP TRIGGER IF EXISTS backup_metadata_trigger ON public.coupons;
 CREATE TRIGGER backup_metadata_trigger AFTER UPDATE ON public.coupons FOR EACH ROW EXECUTE FUNCTION public.create_backup_metadata();
 
 
@@ -5244,6 +5249,7 @@ CREATE TRIGGER backup_metadata_trigger AFTER UPDATE ON public.coupons FOR EACH R
 -- Name: gift_cards backup_metadata_trigger; Type: TRIGGER; Schema: public; Owner: -
 --
 
+DROP TRIGGER IF EXISTS backup_metadata_trigger ON public.gift_cards;
 CREATE TRIGGER backup_metadata_trigger AFTER UPDATE ON public.gift_cards FOR EACH ROW EXECUTE FUNCTION public.create_backup_metadata();
 
 
@@ -5251,6 +5257,7 @@ CREATE TRIGGER backup_metadata_trigger AFTER UPDATE ON public.gift_cards FOR EAC
 -- Name: invoices backup_metadata_trigger; Type: TRIGGER; Schema: public; Owner: -
 --
 
+DROP TRIGGER IF EXISTS backup_metadata_trigger ON public.invoices;
 CREATE TRIGGER backup_metadata_trigger AFTER UPDATE ON public.invoices FOR EACH ROW EXECUTE FUNCTION public.create_backup_metadata();
 
 
@@ -5258,6 +5265,7 @@ CREATE TRIGGER backup_metadata_trigger AFTER UPDATE ON public.invoices FOR EACH 
 -- Name: legal_pages backup_metadata_trigger; Type: TRIGGER; Schema: public; Owner: -
 --
 
+DROP TRIGGER IF EXISTS backup_metadata_trigger ON public.legal_pages;
 CREATE TRIGGER backup_metadata_trigger AFTER UPDATE ON public.legal_pages FOR EACH ROW EXECUTE FUNCTION public.create_backup_metadata();
 
 
@@ -5265,6 +5273,7 @@ CREATE TRIGGER backup_metadata_trigger AFTER UPDATE ON public.legal_pages FOR EA
 -- Name: materials backup_metadata_trigger; Type: TRIGGER; Schema: public; Owner: -
 --
 
+DROP TRIGGER IF EXISTS backup_metadata_trigger ON public.materials;
 CREATE TRIGGER backup_metadata_trigger AFTER UPDATE ON public.materials FOR EACH ROW EXECUTE FUNCTION public.create_backup_metadata();
 
 
@@ -5272,6 +5281,7 @@ CREATE TRIGGER backup_metadata_trigger AFTER UPDATE ON public.materials FOR EACH
 -- Name: notifications backup_metadata_trigger; Type: TRIGGER; Schema: public; Owner: -
 --
 
+DROP TRIGGER IF EXISTS backup_metadata_trigger ON public.notifications;
 CREATE TRIGGER backup_metadata_trigger AFTER UPDATE ON public.notifications FOR EACH ROW EXECUTE FUNCTION public.create_backup_metadata();
 
 
@@ -5279,6 +5289,7 @@ CREATE TRIGGER backup_metadata_trigger AFTER UPDATE ON public.notifications FOR 
 -- Name: order_statuses backup_metadata_trigger; Type: TRIGGER; Schema: public; Owner: -
 --
 
+DROP TRIGGER IF EXISTS backup_metadata_trigger ON public.order_statuses;
 CREATE TRIGGER backup_metadata_trigger AFTER UPDATE ON public.order_statuses FOR EACH ROW EXECUTE FUNCTION public.create_backup_metadata();
 
 
@@ -5286,6 +5297,7 @@ CREATE TRIGGER backup_metadata_trigger AFTER UPDATE ON public.order_statuses FOR
 -- Name: orders backup_metadata_trigger; Type: TRIGGER; Schema: public; Owner: -
 --
 
+DROP TRIGGER IF EXISTS backup_metadata_trigger ON public.orders;
 CREATE TRIGGER backup_metadata_trigger AFTER UPDATE ON public.orders FOR EACH ROW EXECUTE FUNCTION public.create_backup_metadata();
 
 
@@ -5293,6 +5305,7 @@ CREATE TRIGGER backup_metadata_trigger AFTER UPDATE ON public.orders FOR EACH RO
 -- Name: pages backup_metadata_trigger; Type: TRIGGER; Schema: public; Owner: -
 --
 
+DROP TRIGGER IF EXISTS backup_metadata_trigger ON public.pages;
 CREATE TRIGGER backup_metadata_trigger AFTER UPDATE ON public.pages FOR EACH ROW EXECUTE FUNCTION public.create_backup_metadata();
 
 
@@ -5300,6 +5313,7 @@ CREATE TRIGGER backup_metadata_trigger AFTER UPDATE ON public.pages FOR EACH ROW
 -- Name: products backup_metadata_trigger; Type: TRIGGER; Schema: public; Owner: -
 --
 
+DROP TRIGGER IF EXISTS backup_metadata_trigger ON public.products;
 CREATE TRIGGER backup_metadata_trigger AFTER UPDATE ON public.products FOR EACH ROW EXECUTE FUNCTION public.create_backup_metadata();
 
 
@@ -5307,6 +5321,7 @@ CREATE TRIGGER backup_metadata_trigger AFTER UPDATE ON public.products FOR EACH 
 -- Name: quote_statuses backup_metadata_trigger; Type: TRIGGER; Schema: public; Owner: -
 --
 
+DROP TRIGGER IF EXISTS backup_metadata_trigger ON public.quote_statuses;
 CREATE TRIGGER backup_metadata_trigger AFTER UPDATE ON public.quote_statuses FOR EACH ROW EXECUTE FUNCTION public.create_backup_metadata();
 
 
@@ -5314,6 +5329,7 @@ CREATE TRIGGER backup_metadata_trigger AFTER UPDATE ON public.quote_statuses FOR
 -- Name: quotes backup_metadata_trigger; Type: TRIGGER; Schema: public; Owner: -
 --
 
+DROP TRIGGER IF EXISTS backup_metadata_trigger ON public.quotes;
 CREATE TRIGGER backup_metadata_trigger AFTER UPDATE ON public.quotes FOR EACH ROW EXECUTE FUNCTION public.create_backup_metadata();
 
 
@@ -5321,6 +5337,7 @@ CREATE TRIGGER backup_metadata_trigger AFTER UPDATE ON public.quotes FOR EACH RO
 -- Name: profiles hash_pin_trigger; Type: TRIGGER; Schema: public; Owner: -
 --
 
+DROP TRIGGER IF EXISTS hash_pin_trigger ON public.profiles;
 CREATE TRIGGER hash_pin_trigger BEFORE INSERT OR UPDATE OF admin_pin ON public.profiles FOR EACH ROW EXECUTE FUNCTION public.hash_admin_pin();
 
 
@@ -5328,6 +5345,7 @@ CREATE TRIGGER hash_pin_trigger BEFORE INSERT OR UPDATE OF admin_pin ON public.p
 -- Name: invoices notify_invoice_payment_status_trigger; Type: TRIGGER; Schema: public; Owner: -
 --
 
+DROP TRIGGER IF EXISTS notify_invoice_payment_status_trigger ON public.invoices;
 CREATE TRIGGER notify_invoice_payment_status_trigger AFTER UPDATE OF payment_status ON public.invoices FOR EACH ROW WHEN ((old.payment_status IS DISTINCT FROM new.payment_status)) EXECUTE FUNCTION public.notify_invoice_payment_status_change();
 
 
@@ -5335,6 +5353,7 @@ CREATE TRIGGER notify_invoice_payment_status_trigger AFTER UPDATE OF payment_sta
 -- Name: invoices on_invoice_created; Type: TRIGGER; Schema: public; Owner: -
 --
 
+DROP TRIGGER IF EXISTS on_invoice_created ON public.invoices;
 CREATE TRIGGER on_invoice_created AFTER INSERT ON public.invoices FOR EACH ROW EXECUTE FUNCTION public.notify_new_invoice();
 
 
@@ -5342,6 +5361,7 @@ CREATE TRIGGER on_invoice_created AFTER INSERT ON public.invoices FOR EACH ROW E
 -- Name: invoices on_invoice_payment_status_changed; Type: TRIGGER; Schema: public; Owner: -
 --
 
+DROP TRIGGER IF EXISTS on_invoice_payment_status_changed ON public.invoices;
 CREATE TRIGGER on_invoice_payment_status_changed AFTER UPDATE OF payment_status ON public.invoices FOR EACH ROW WHEN ((old.payment_status IS DISTINCT FROM new.payment_status)) EXECUTE FUNCTION public.notify_invoice_payment_status_change();
 
 
@@ -5349,6 +5369,7 @@ CREATE TRIGGER on_invoice_payment_status_changed AFTER UPDATE OF payment_status 
 -- Name: messages on_message_received; Type: TRIGGER; Schema: public; Owner: -
 --
 
+DROP TRIGGER IF EXISTS on_message_received ON public.messages;
 CREATE TRIGGER on_message_received AFTER INSERT ON public.messages FOR EACH ROW EXECUTE FUNCTION public.notify_message_received();
 
 
@@ -5356,6 +5377,7 @@ CREATE TRIGGER on_message_received AFTER INSERT ON public.messages FOR EACH ROW 
 -- Name: orders on_order_created; Type: TRIGGER; Schema: public; Owner: -
 --
 
+DROP TRIGGER IF EXISTS on_order_created ON public.orders;
 CREATE TRIGGER on_order_created AFTER INSERT ON public.orders FOR EACH ROW EXECUTE FUNCTION public.trigger_new_order_email();
 
 
@@ -5363,6 +5385,7 @@ CREATE TRIGGER on_order_created AFTER INSERT ON public.orders FOR EACH ROW EXECU
 -- Name: orders on_order_payment_status_changed; Type: TRIGGER; Schema: public; Owner: -
 --
 
+DROP TRIGGER IF EXISTS on_order_payment_status_changed ON public.orders;
 CREATE TRIGGER on_order_payment_status_changed AFTER UPDATE OF payment_status ON public.orders FOR EACH ROW WHEN ((old.payment_status IS DISTINCT FROM new.payment_status)) EXECUTE FUNCTION public.activate_gift_card_on_payment();
 
 
@@ -5370,6 +5393,7 @@ CREATE TRIGGER on_order_payment_status_changed AFTER UPDATE OF payment_status ON
 -- Name: orders on_order_status_changed; Type: TRIGGER; Schema: public; Owner: -
 --
 
+DROP TRIGGER IF EXISTS on_order_status_changed ON public.orders;
 CREATE TRIGGER on_order_status_changed AFTER UPDATE OF status_id ON public.orders FOR EACH ROW WHEN ((old.status_id IS DISTINCT FROM new.status_id)) EXECUTE FUNCTION public.notify_order_status_change();
 
 
@@ -5377,6 +5401,7 @@ CREATE TRIGGER on_order_status_changed AFTER UPDATE OF status_id ON public.order
 -- Name: quotes on_quote_created; Type: TRIGGER; Schema: public; Owner: -
 --
 
+DROP TRIGGER IF EXISTS on_quote_created ON public.quotes;
 CREATE TRIGGER on_quote_created AFTER INSERT ON public.quotes FOR EACH ROW EXECUTE FUNCTION public.notify_new_quote();
 
 
@@ -5384,6 +5409,7 @@ CREATE TRIGGER on_quote_created AFTER INSERT ON public.quotes FOR EACH ROW EXECU
 -- Name: quotes on_quote_updated; Type: TRIGGER; Schema: public; Owner: -
 --
 
+DROP TRIGGER IF EXISTS on_quote_updated ON public.quotes;
 CREATE TRIGGER on_quote_updated AFTER UPDATE OF estimated_price ON public.quotes FOR EACH ROW WHEN (((old.estimated_price IS NULL) AND (new.estimated_price IS NOT NULL))) EXECUTE FUNCTION public.notify_quote_update();
 
 
@@ -5391,6 +5417,7 @@ CREATE TRIGGER on_quote_updated AFTER UPDATE OF estimated_price ON public.quotes
 -- Name: orders trigger_activate_gift_card; Type: TRIGGER; Schema: public; Owner: -
 --
 
+DROP TRIGGER IF EXISTS trigger_activate_gift_card ON public.orders;
 CREATE TRIGGER trigger_activate_gift_card AFTER UPDATE ON public.orders FOR EACH ROW EXECUTE FUNCTION public.activate_gift_card_on_payment();
 
 
@@ -5398,6 +5425,7 @@ CREATE TRIGGER trigger_activate_gift_card AFTER UPDATE ON public.orders FOR EACH
 -- Name: orders trigger_activate_gift_card_on_payment; Type: TRIGGER; Schema: public; Owner: -
 --
 
+DROP TRIGGER IF EXISTS trigger_activate_gift_card_on_payment ON public.orders;
 CREATE TRIGGER trigger_activate_gift_card_on_payment AFTER UPDATE ON public.orders FOR EACH ROW EXECUTE FUNCTION public.activate_gift_card_on_payment();
 
 
@@ -5405,6 +5433,7 @@ CREATE TRIGGER trigger_activate_gift_card_on_payment AFTER UPDATE ON public.orde
 -- Name: orders trigger_auto_generate_invoice; Type: TRIGGER; Schema: public; Owner: -
 --
 
+DROP TRIGGER IF EXISTS trigger_auto_generate_invoice ON public.orders;
 CREATE TRIGGER trigger_auto_generate_invoice AFTER UPDATE OF payment_status ON public.orders FOR EACH ROW EXECUTE FUNCTION public.auto_generate_invoice_on_payment();
 
 
@@ -5412,6 +5441,7 @@ CREATE TRIGGER trigger_auto_generate_invoice AFTER UPDATE OF payment_status ON p
 -- Name: quotes trigger_auto_generate_invoice_from_quote; Type: TRIGGER; Schema: public; Owner: -
 --
 
+DROP TRIGGER IF EXISTS trigger_auto_generate_invoice_from_quote ON public.quotes;
 CREATE TRIGGER trigger_auto_generate_invoice_from_quote AFTER UPDATE ON public.quotes FOR EACH ROW EXECUTE FUNCTION public.auto_generate_invoice_from_quote();
 
 
@@ -5419,6 +5449,7 @@ CREATE TRIGGER trigger_auto_generate_invoice_from_quote AFTER UPDATE ON public.q
 -- Name: profiles trigger_initialize_loyalty_points; Type: TRIGGER; Schema: public; Owner: -
 --
 
+DROP TRIGGER IF EXISTS trigger_initialize_loyalty_points ON public.profiles;
 CREATE TRIGGER trigger_initialize_loyalty_points AFTER INSERT ON public.profiles FOR EACH ROW EXECUTE FUNCTION public.initialize_loyalty_points();
 
 
@@ -5426,6 +5457,7 @@ CREATE TRIGGER trigger_initialize_loyalty_points AFTER INSERT ON public.profiles
 -- Name: invoices trigger_invoice_loyalty_points; Type: TRIGGER; Schema: public; Owner: -
 --
 
+DROP TRIGGER IF EXISTS trigger_invoice_loyalty_points ON public.invoices;
 CREATE TRIGGER trigger_invoice_loyalty_points AFTER INSERT OR UPDATE ON public.invoices FOR EACH ROW EXECUTE FUNCTION public.handle_invoice_loyalty_points();
 
 
@@ -5433,6 +5465,7 @@ CREATE TRIGGER trigger_invoice_loyalty_points AFTER INSERT OR UPDATE ON public.i
 -- Name: invoices trigger_new_invoice_with_email; Type: TRIGGER; Schema: public; Owner: -
 --
 
+DROP TRIGGER IF EXISTS trigger_new_invoice_with_email ON public.invoices;
 CREATE TRIGGER trigger_new_invoice_with_email AFTER INSERT ON public.invoices FOR EACH ROW EXECUTE FUNCTION public.trigger_new_invoice_with_email();
 
 
@@ -5440,6 +5473,7 @@ CREATE TRIGGER trigger_new_invoice_with_email AFTER INSERT ON public.invoices FO
 -- Name: quotes trigger_new_quote_with_email; Type: TRIGGER; Schema: public; Owner: -
 --
 
+DROP TRIGGER IF EXISTS trigger_new_quote_with_email ON public.quotes;
 CREATE TRIGGER trigger_new_quote_with_email AFTER INSERT ON public.quotes FOR EACH ROW EXECUTE FUNCTION public.trigger_new_quote_with_email();
 
 
@@ -5447,6 +5481,7 @@ CREATE TRIGGER trigger_new_quote_with_email AFTER INSERT ON public.quotes FOR EA
 -- Name: loyalty_points trigger_notify_available_coupons; Type: TRIGGER; Schema: public; Owner: -
 --
 
+DROP TRIGGER IF EXISTS trigger_notify_available_coupons ON public.loyalty_points;
 CREATE TRIGGER trigger_notify_available_coupons AFTER UPDATE ON public.loyalty_points FOR EACH ROW EXECUTE FUNCTION public.notify_available_loyalty_coupons();
 
 
@@ -5454,6 +5489,7 @@ CREATE TRIGGER trigger_notify_available_coupons AFTER UPDATE ON public.loyalty_p
 -- Name: loyalty_points trigger_notify_points_change; Type: TRIGGER; Schema: public; Owner: -
 --
 
+DROP TRIGGER IF EXISTS trigger_notify_points_change ON public.loyalty_points;
 CREATE TRIGGER trigger_notify_points_change AFTER UPDATE ON public.loyalty_points FOR EACH ROW EXECUTE FUNCTION public.notify_points_change_with_email();
 
 
@@ -5461,6 +5497,7 @@ CREATE TRIGGER trigger_notify_points_change AFTER UPDATE ON public.loyalty_point
 -- Name: loyalty_points trigger_notify_rewards; Type: TRIGGER; Schema: public; Owner: -
 --
 
+DROP TRIGGER IF EXISTS trigger_notify_rewards ON public.loyalty_points;
 CREATE TRIGGER trigger_notify_rewards AFTER UPDATE ON public.loyalty_points FOR EACH ROW EXECUTE FUNCTION public.notify_available_rewards();
 
 
@@ -5468,6 +5505,7 @@ CREATE TRIGGER trigger_notify_rewards AFTER UPDATE ON public.loyalty_points FOR 
 -- Name: orders trigger_order_changes_with_email; Type: TRIGGER; Schema: public; Owner: -
 --
 
+DROP TRIGGER IF EXISTS trigger_order_changes_with_email ON public.orders;
 CREATE TRIGGER trigger_order_changes_with_email AFTER UPDATE ON public.orders FOR EACH ROW WHEN (((old.status_id IS DISTINCT FROM new.status_id) OR (old.payment_status IS DISTINCT FROM new.payment_status))) EXECUTE FUNCTION public.trigger_order_changes_with_email();
 
 
@@ -5475,6 +5513,7 @@ CREATE TRIGGER trigger_order_changes_with_email AFTER UPDATE ON public.orders FO
 -- Name: orders trigger_order_loyalty_points; Type: TRIGGER; Schema: public; Owner: -
 --
 
+DROP TRIGGER IF EXISTS trigger_order_loyalty_points ON public.orders;
 CREATE TRIGGER trigger_order_loyalty_points AFTER INSERT OR UPDATE ON public.orders FOR EACH ROW EXECUTE FUNCTION public.handle_order_loyalty_points();
 
 
@@ -5482,6 +5521,7 @@ CREATE TRIGGER trigger_order_loyalty_points AFTER INSERT OR UPDATE ON public.ord
 -- Name: quotes trigger_quote_update_with_email; Type: TRIGGER; Schema: public; Owner: -
 --
 
+DROP TRIGGER IF EXISTS trigger_quote_update_with_email ON public.quotes;
 CREATE TRIGGER trigger_quote_update_with_email AFTER UPDATE OF estimated_price ON public.quotes FOR EACH ROW WHEN (((old.estimated_price IS NULL) AND (new.estimated_price IS NOT NULL))) EXECUTE FUNCTION public.trigger_quote_update_with_email();
 
 
@@ -5489,6 +5529,7 @@ CREATE TRIGGER trigger_quote_update_with_email AFTER UPDATE OF estimated_price O
 -- Name: visitor_sessions trigger_set_visitor_device_type; Type: TRIGGER; Schema: public; Owner: -
 --
 
+DROP TRIGGER IF EXISTS trigger_set_visitor_device_type ON public.visitor_sessions;
 CREATE TRIGGER trigger_set_visitor_device_type BEFORE INSERT OR UPDATE ON public.visitor_sessions FOR EACH ROW EXECUTE FUNCTION public.set_visitor_device_type();
 
 
@@ -5496,6 +5537,7 @@ CREATE TRIGGER trigger_set_visitor_device_type BEFORE INSERT OR UPDATE ON public
 -- Name: orders trigger_sync_invoice_payment_status; Type: TRIGGER; Schema: public; Owner: -
 --
 
+DROP TRIGGER IF EXISTS trigger_sync_invoice_payment_status ON public.orders;
 CREATE TRIGGER trigger_sync_invoice_payment_status AFTER UPDATE OF payment_status ON public.orders FOR EACH ROW WHEN ((old.payment_status IS DISTINCT FROM new.payment_status)) EXECUTE FUNCTION public.sync_invoice_payment_status();
 
 
@@ -5503,6 +5545,7 @@ CREATE TRIGGER trigger_sync_invoice_payment_status AFTER UPDATE OF payment_statu
 -- Name: calibration_profiles trigger_update_calibration_profile_updated_at; Type: TRIGGER; Schema: public; Owner: -
 --
 
+DROP TRIGGER IF EXISTS trigger_update_calibration_profile_updated_at ON public.calibration_profiles;
 CREATE TRIGGER trigger_update_calibration_profile_updated_at BEFORE UPDATE ON public.calibration_profiles FOR EACH ROW EXECUTE FUNCTION public.update_calibration_profile_updated_at();
 
 
@@ -5510,6 +5553,7 @@ CREATE TRIGGER trigger_update_calibration_profile_updated_at BEFORE UPDATE ON pu
 -- Name: invoices trigger_update_invoice_updated_at; Type: TRIGGER; Schema: public; Owner: -
 --
 
+DROP TRIGGER IF EXISTS trigger_update_invoice_updated_at ON public.invoices;
 CREATE TRIGGER trigger_update_invoice_updated_at BEFORE UPDATE ON public.invoices FOR EACH ROW EXECUTE FUNCTION public.update_invoice_updated_at();
 
 
@@ -5517,6 +5561,7 @@ CREATE TRIGGER trigger_update_invoice_updated_at BEFORE UPDATE ON public.invoice
 -- Name: support_detection_settings trigger_update_support_detection_settings_updated_at; Type: TRIGGER; Schema: public; Owner: -
 --
 
+DROP TRIGGER IF EXISTS trigger_update_support_detection_settings_updated_at ON public.support_detection_settings;
 CREATE TRIGGER trigger_update_support_detection_settings_updated_at BEFORE UPDATE ON public.support_detection_settings FOR EACH ROW EXECUTE FUNCTION public.update_support_detection_settings_updated_at();
 
 
@@ -5524,6 +5569,7 @@ CREATE TRIGGER trigger_update_support_detection_settings_updated_at BEFORE UPDAT
 -- Name: backup_retention_settings update_backup_retention_settings_updated_at; Type: TRIGGER; Schema: public; Owner: -
 --
 
+DROP TRIGGER IF EXISTS update_backup_retention_settings_updated_at ON public.backup_retention_settings;
 CREATE TRIGGER update_backup_retention_settings_updated_at BEFORE UPDATE ON public.backup_retention_settings FOR EACH ROW EXECUTE FUNCTION public.update_updated_at_column();
 
 
@@ -5531,6 +5577,7 @@ CREATE TRIGGER update_backup_retention_settings_updated_at BEFORE UPDATE ON publ
 -- Name: blog_posts update_blog_posts_updated_at; Type: TRIGGER; Schema: public; Owner: -
 --
 
+DROP TRIGGER IF EXISTS update_blog_posts_updated_at ON public.blog_posts;
 CREATE TRIGGER update_blog_posts_updated_at BEFORE UPDATE ON public.blog_posts FOR EACH ROW EXECUTE FUNCTION public.update_updated_at_column();
 
 
@@ -5538,6 +5585,7 @@ CREATE TRIGGER update_blog_posts_updated_at BEFORE UPDATE ON public.blog_posts F
 -- Name: calculator_calibrations update_calculator_calibrations_updated_at; Type: TRIGGER; Schema: public; Owner: -
 --
 
+DROP TRIGGER IF EXISTS update_calculator_calibrations_updated_at ON public.calculator_calibrations;
 CREATE TRIGGER update_calculator_calibrations_updated_at BEFORE UPDATE ON public.calculator_calibrations FOR EACH ROW EXECUTE FUNCTION public.update_updated_at_column();
 
 
@@ -5545,6 +5593,7 @@ CREATE TRIGGER update_calculator_calibrations_updated_at BEFORE UPDATE ON public
 -- Name: printing_calculator_settings update_calculator_settings_updated_at; Type: TRIGGER; Schema: public; Owner: -
 --
 
+DROP TRIGGER IF EXISTS update_calculator_settings_updated_at ON public.printing_calculator_settings;
 CREATE TRIGGER update_calculator_settings_updated_at BEFORE UPDATE ON public.printing_calculator_settings FOR EACH ROW EXECUTE FUNCTION public.update_calculator_settings_updated_at();
 
 
@@ -5552,6 +5601,7 @@ CREATE TRIGGER update_calculator_settings_updated_at BEFORE UPDATE ON public.pri
 -- Name: cart_items update_cart_items_updated_at; Type: TRIGGER; Schema: public; Owner: -
 --
 
+DROP TRIGGER IF EXISTS update_cart_items_updated_at ON public.cart_items;
 CREATE TRIGGER update_cart_items_updated_at BEFORE UPDATE ON public.cart_items FOR EACH ROW EXECUTE FUNCTION public.update_updated_at_column();
 
 
@@ -5559,6 +5609,7 @@ CREATE TRIGGER update_cart_items_updated_at BEFORE UPDATE ON public.cart_items F
 -- Name: custom_roles update_custom_roles_updated_at; Type: TRIGGER; Schema: public; Owner: -
 --
 
+DROP TRIGGER IF EXISTS update_custom_roles_updated_at ON public.custom_roles;
 CREATE TRIGGER update_custom_roles_updated_at BEFORE UPDATE ON public.custom_roles FOR EACH ROW EXECUTE FUNCTION public.update_updated_at_column();
 
 
@@ -5566,6 +5617,7 @@ CREATE TRIGGER update_custom_roles_updated_at BEFORE UPDATE ON public.custom_rol
 -- Name: homepage_banners update_homepage_banners_updated_at; Type: TRIGGER; Schema: public; Owner: -
 --
 
+DROP TRIGGER IF EXISTS update_homepage_banners_updated_at ON public.homepage_banners;
 CREATE TRIGGER update_homepage_banners_updated_at BEFORE UPDATE ON public.homepage_banners FOR EACH ROW EXECUTE FUNCTION public.update_updated_at_column();
 
 
@@ -5573,6 +5625,7 @@ CREATE TRIGGER update_homepage_banners_updated_at BEFORE UPDATE ON public.homepa
 -- Name: invoices update_invoices_updated_at; Type: TRIGGER; Schema: public; Owner: -
 --
 
+DROP TRIGGER IF EXISTS update_invoices_updated_at ON public.invoices;
 CREATE TRIGGER update_invoices_updated_at BEFORE UPDATE ON public.invoices FOR EACH ROW EXECUTE FUNCTION public.update_updated_at_column();
 
 
@@ -5580,6 +5633,7 @@ CREATE TRIGGER update_invoices_updated_at BEFORE UPDATE ON public.invoices FOR E
 -- Name: legal_pages update_legal_pages_timestamp; Type: TRIGGER; Schema: public; Owner: -
 --
 
+DROP TRIGGER IF EXISTS update_legal_pages_timestamp ON public.legal_pages;
 CREATE TRIGGER update_legal_pages_timestamp BEFORE UPDATE ON public.legal_pages FOR EACH ROW EXECUTE FUNCTION public.update_updated_at_column();
 
 
@@ -5587,6 +5641,7 @@ CREATE TRIGGER update_legal_pages_timestamp BEFORE UPDATE ON public.legal_pages 
 -- Name: loyalty_points update_loyalty_points_updated_at; Type: TRIGGER; Schema: public; Owner: -
 --
 
+DROP TRIGGER IF EXISTS update_loyalty_points_updated_at ON public.loyalty_points;
 CREATE TRIGGER update_loyalty_points_updated_at BEFORE UPDATE ON public.loyalty_points FOR EACH ROW EXECUTE FUNCTION public.update_updated_at_column();
 
 
@@ -5594,6 +5649,7 @@ CREATE TRIGGER update_loyalty_points_updated_at BEFORE UPDATE ON public.loyalty_
 -- Name: loyalty_settings update_loyalty_settings_updated_at; Type: TRIGGER; Schema: public; Owner: -
 --
 
+DROP TRIGGER IF EXISTS update_loyalty_settings_updated_at ON public.loyalty_settings;
 CREATE TRIGGER update_loyalty_settings_updated_at BEFORE UPDATE ON public.loyalty_settings FOR EACH ROW EXECUTE FUNCTION public.update_updated_at_column();
 
 
@@ -5601,6 +5657,7 @@ CREATE TRIGGER update_loyalty_settings_updated_at BEFORE UPDATE ON public.loyalt
 -- Name: messages update_messages_updated_at; Type: TRIGGER; Schema: public; Owner: -
 --
 
+DROP TRIGGER IF EXISTS update_messages_updated_at ON public.messages;
 CREATE TRIGGER update_messages_updated_at BEFORE UPDATE ON public.messages FOR EACH ROW EXECUTE FUNCTION public.update_updated_at_column();
 
 
@@ -5608,6 +5665,7 @@ CREATE TRIGGER update_messages_updated_at BEFORE UPDATE ON public.messages FOR E
 -- Name: orders update_orders_updated_at; Type: TRIGGER; Schema: public; Owner: -
 --
 
+DROP TRIGGER IF EXISTS update_orders_updated_at ON public.orders;
 CREATE TRIGGER update_orders_updated_at BEFORE UPDATE ON public.orders FOR EACH ROW EXECUTE FUNCTION public.update_updated_at_column();
 
 
@@ -5615,6 +5673,7 @@ CREATE TRIGGER update_orders_updated_at BEFORE UPDATE ON public.orders FOR EACH 
 -- Name: pages update_pages_updated_at; Type: TRIGGER; Schema: public; Owner: -
 --
 
+DROP TRIGGER IF EXISTS update_pages_updated_at ON public.pages;
 CREATE TRIGGER update_pages_updated_at BEFORE UPDATE ON public.pages FOR EACH ROW EXECUTE FUNCTION public.update_updated_at_column();
 
 
@@ -5622,6 +5681,7 @@ CREATE TRIGGER update_pages_updated_at BEFORE UPDATE ON public.pages FOR EACH RO
 -- Name: products update_products_updated_at; Type: TRIGGER; Schema: public; Owner: -
 --
 
+DROP TRIGGER IF EXISTS update_products_updated_at ON public.products;
 CREATE TRIGGER update_products_updated_at BEFORE UPDATE ON public.products FOR EACH ROW EXECUTE FUNCTION public.update_updated_at_column();
 
 
@@ -5629,6 +5689,7 @@ CREATE TRIGGER update_products_updated_at BEFORE UPDATE ON public.products FOR E
 -- Name: profiles update_profiles_updated_at; Type: TRIGGER; Schema: public; Owner: -
 --
 
+DROP TRIGGER IF EXISTS update_profiles_updated_at ON public.profiles;
 CREATE TRIGGER update_profiles_updated_at BEFORE UPDATE ON public.profiles FOR EACH ROW EXECUTE FUNCTION public.update_updated_at_column();
 
 
@@ -5636,6 +5697,7 @@ CREATE TRIGGER update_profiles_updated_at BEFORE UPDATE ON public.profiles FOR E
 -- Name: quotes update_quotes_updated_at; Type: TRIGGER; Schema: public; Owner: -
 --
 
+DROP TRIGGER IF EXISTS update_quotes_updated_at ON public.quotes;
 CREATE TRIGGER update_quotes_updated_at BEFORE UPDATE ON public.quotes FOR EACH ROW EXECUTE FUNCTION public.update_updated_at_column();
 
 
@@ -5643,6 +5705,7 @@ CREATE TRIGGER update_quotes_updated_at BEFORE UPDATE ON public.quotes FOR EACH 
 -- Name: reviews update_reviews_updated_at; Type: TRIGGER; Schema: public; Owner: -
 --
 
+DROP TRIGGER IF EXISTS update_reviews_updated_at ON public.reviews;
 CREATE TRIGGER update_reviews_updated_at BEFORE UPDATE ON public.reviews FOR EACH ROW EXECUTE FUNCTION public.update_updated_at_column();
 
 
@@ -5650,6 +5713,7 @@ CREATE TRIGGER update_reviews_updated_at BEFORE UPDATE ON public.reviews FOR EAC
 -- Name: shipping_settings update_shipping_settings_updated_at; Type: TRIGGER; Schema: public; Owner: -
 --
 
+DROP TRIGGER IF EXISTS update_shipping_settings_updated_at ON public.shipping_settings;
 CREATE TRIGGER update_shipping_settings_updated_at BEFORE UPDATE ON public.shipping_settings FOR EACH ROW EXECUTE FUNCTION public.update_updated_at_column();
 
 
@@ -5657,6 +5721,7 @@ CREATE TRIGGER update_shipping_settings_updated_at BEFORE UPDATE ON public.shipp
 -- Name: shipping_zones update_shipping_zones_updated_at; Type: TRIGGER; Schema: public; Owner: -
 --
 
+DROP TRIGGER IF EXISTS update_shipping_zones_updated_at ON public.shipping_zones;
 CREATE TRIGGER update_shipping_zones_updated_at BEFORE UPDATE ON public.shipping_zones FOR EACH ROW EXECUTE FUNCTION public.update_shipping_zone_updated_at();
 
 
@@ -5664,6 +5729,7 @@ CREATE TRIGGER update_shipping_zones_updated_at BEFORE UPDATE ON public.shipping
 -- Name: site_customization update_site_customization_timestamp; Type: TRIGGER; Schema: public; Owner: -
 --
 
+DROP TRIGGER IF EXISTS update_site_customization_timestamp ON public.site_customization;
 CREATE TRIGGER update_site_customization_timestamp BEFORE UPDATE ON public.site_customization FOR EACH ROW EXECUTE FUNCTION public.update_site_customization_updated_at();
 
 
@@ -5671,6 +5737,7 @@ CREATE TRIGGER update_site_customization_timestamp BEFORE UPDATE ON public.site_
 -- Name: site_settings update_site_settings_updated_at; Type: TRIGGER; Schema: public; Owner: -
 --
 
+DROP TRIGGER IF EXISTS update_site_settings_updated_at ON public.site_settings;
 CREATE TRIGGER update_site_settings_updated_at BEFORE UPDATE ON public.site_settings FOR EACH ROW EXECUTE FUNCTION public.update_updated_at_column();
 
 
@@ -6118,6 +6185,7 @@ ALTER TABLE ONLY public.visitor_sessions
 -- Name: loyalty_adjustments Admins can create adjustments; Type: POLICY; Schema: public; Owner: -
 --
 
+DROP POLICY IF EXISTS "Admins can create adjustments" ON public.loyalty_adjustments;
 CREATE POLICY "Admins can create adjustments" ON public.loyalty_adjustments FOR INSERT TO authenticated WITH CHECK (public.has_role(auth.uid(), 'admin'::text));
 
 
@@ -6125,6 +6193,7 @@ CREATE POLICY "Admins can create adjustments" ON public.loyalty_adjustments FOR 
 -- Name: notifications Admins can create notifications; Type: POLICY; Schema: public; Owner: -
 --
 
+DROP POLICY IF EXISTS "Admins can create notifications" ON public.notifications;
 CREATE POLICY "Admins can create notifications" ON public.notifications FOR INSERT TO authenticated WITH CHECK (public.has_role(auth.uid(), 'admin'::text));
 
 
@@ -6132,6 +6201,7 @@ CREATE POLICY "Admins can create notifications" ON public.notifications FOR INSE
 -- Name: invoice_items Admins can manage all invoice items; Type: POLICY; Schema: public; Owner: -
 --
 
+DROP POLICY IF EXISTS "Admins can manage all invoice items" ON public.invoice_items;
 CREATE POLICY "Admins can manage all invoice items" ON public.invoice_items TO authenticated USING (public.has_role(auth.uid(), 'admin'::text));
 
 
@@ -6139,6 +6209,7 @@ CREATE POLICY "Admins can manage all invoice items" ON public.invoice_items TO a
 -- Name: invoices Admins can manage all invoices; Type: POLICY; Schema: public; Owner: -
 --
 
+DROP POLICY IF EXISTS "Admins can manage all invoices" ON public.invoices;
 CREATE POLICY "Admins can manage all invoices" ON public.invoices TO authenticated USING (public.has_role(auth.uid(), 'admin'::text));
 
 
@@ -6146,6 +6217,7 @@ CREATE POLICY "Admins can manage all invoices" ON public.invoices TO authenticat
 -- Name: order_items Admins can manage all order items; Type: POLICY; Schema: public; Owner: -
 --
 
+DROP POLICY IF EXISTS "Admins can manage all order items" ON public.order_items;
 CREATE POLICY "Admins can manage all order items" ON public.order_items TO authenticated USING (public.has_role(auth.uid(), 'admin'::text));
 
 
@@ -6153,6 +6225,7 @@ CREATE POLICY "Admins can manage all order items" ON public.order_items TO authe
 -- Name: orders Admins can manage all orders; Type: POLICY; Schema: public; Owner: -
 --
 
+DROP POLICY IF EXISTS "Admins can manage all orders" ON public.orders;
 CREATE POLICY "Admins can manage all orders" ON public.orders TO authenticated USING ((EXISTS ( SELECT 1
    FROM public.user_roles
   WHERE ((user_roles.user_id = auth.uid()) AND (user_roles.role = 'admin'::text)))));
@@ -6162,6 +6235,7 @@ CREATE POLICY "Admins can manage all orders" ON public.orders TO authenticated U
 -- Name: loyalty_points Admins can manage all points; Type: POLICY; Schema: public; Owner: -
 --
 
+DROP POLICY IF EXISTS "Admins can manage all points" ON public.loyalty_points;
 CREATE POLICY "Admins can manage all points" ON public.loyalty_points TO authenticated USING (public.has_role(auth.uid(), 'admin'::text));
 
 
@@ -6169,6 +6243,7 @@ CREATE POLICY "Admins can manage all points" ON public.loyalty_points TO authent
 -- Name: products Admins can manage all products; Type: POLICY; Schema: public; Owner: -
 --
 
+DROP POLICY IF EXISTS "Admins can manage all products" ON public.products;
 CREATE POLICY "Admins can manage all products" ON public.products TO authenticated USING (public.has_role(auth.uid(), 'admin'::text));
 
 
@@ -6176,6 +6251,7 @@ CREATE POLICY "Admins can manage all products" ON public.products TO authenticat
 -- Name: quotes Admins can manage all quotes; Type: POLICY; Schema: public; Owner: -
 --
 
+DROP POLICY IF EXISTS "Admins can manage all quotes" ON public.quotes;
 CREATE POLICY "Admins can manage all quotes" ON public.quotes TO authenticated USING (public.has_role(auth.uid(), 'admin'::text));
 
 
@@ -6183,6 +6259,7 @@ CREATE POLICY "Admins can manage all quotes" ON public.quotes TO authenticated U
 -- Name: reviews Admins can manage all reviews; Type: POLICY; Schema: public; Owner: -
 --
 
+DROP POLICY IF EXISTS "Admins can manage all reviews" ON public.reviews;
 CREATE POLICY "Admins can manage all reviews" ON public.reviews TO authenticated USING (public.has_role(auth.uid(), 'admin'::text));
 
 
@@ -6190,6 +6267,7 @@ CREATE POLICY "Admins can manage all reviews" ON public.reviews TO authenticated
 -- Name: user_roles Admins can manage all roles; Type: POLICY; Schema: public; Owner: -
 --
 
+DROP POLICY IF EXISTS "Admins can manage all roles" ON public.user_roles;
 CREATE POLICY "Admins can manage all roles" ON public.user_roles TO authenticated USING (public.has_role(auth.uid(), 'admin'::text));
 
 
@@ -6197,6 +6275,7 @@ CREATE POLICY "Admins can manage all roles" ON public.user_roles TO authenticate
 -- Name: homepage_banners Admins can manage banners; Type: POLICY; Schema: public; Owner: -
 --
 
+DROP POLICY IF EXISTS "Admins can manage banners" ON public.homepage_banners;
 CREATE POLICY "Admins can manage banners" ON public.homepage_banners TO authenticated USING (public.has_role(auth.uid(), 'admin'::text));
 
 
@@ -6204,6 +6283,7 @@ CREATE POLICY "Admins can manage banners" ON public.homepage_banners TO authenti
 -- Name: blog_categories Admins can manage blog categories; Type: POLICY; Schema: public; Owner: -
 --
 
+DROP POLICY IF EXISTS "Admins can manage blog categories" ON public.blog_categories;
 CREATE POLICY "Admins can manage blog categories" ON public.blog_categories TO authenticated USING (public.has_role(auth.uid(), 'admin'::text));
 
 
@@ -6211,6 +6291,7 @@ CREATE POLICY "Admins can manage blog categories" ON public.blog_categories TO a
 -- Name: blog_posts Admins can manage blog posts; Type: POLICY; Schema: public; Owner: -
 --
 
+DROP POLICY IF EXISTS "Admins can manage blog posts" ON public.blog_posts;
 CREATE POLICY "Admins can manage blog posts" ON public.blog_posts TO authenticated USING (public.has_role(auth.uid(), 'admin'::text));
 
 
@@ -6218,6 +6299,7 @@ CREATE POLICY "Admins can manage blog posts" ON public.blog_posts TO authenticat
 -- Name: printing_calculator_settings Admins can manage calculator settings; Type: POLICY; Schema: public; Owner: -
 --
 
+DROP POLICY IF EXISTS "Admins can manage calculator settings" ON public.printing_calculator_settings;
 CREATE POLICY "Admins can manage calculator settings" ON public.printing_calculator_settings USING (public.has_role(auth.uid(), 'admin'::text));
 
 
@@ -6225,6 +6307,7 @@ CREATE POLICY "Admins can manage calculator settings" ON public.printing_calcula
 -- Name: calibration_materials Admins can manage calibration materials; Type: POLICY; Schema: public; Owner: -
 --
 
+DROP POLICY IF EXISTS "Admins can manage calibration materials" ON public.calibration_materials;
 CREATE POLICY "Admins can manage calibration materials" ON public.calibration_materials USING (public.has_role(auth.uid(), 'admin'::text));
 
 
@@ -6232,6 +6315,7 @@ CREATE POLICY "Admins can manage calibration materials" ON public.calibration_ma
 -- Name: calibration_profiles Admins can manage calibration profiles; Type: POLICY; Schema: public; Owner: -
 --
 
+DROP POLICY IF EXISTS "Admins can manage calibration profiles" ON public.calibration_profiles;
 CREATE POLICY "Admins can manage calibration profiles" ON public.calibration_profiles USING (public.has_role(auth.uid(), 'admin'::text));
 
 
@@ -6239,6 +6323,7 @@ CREATE POLICY "Admins can manage calibration profiles" ON public.calibration_pro
 -- Name: calibration_tests Admins can manage calibration tests; Type: POLICY; Schema: public; Owner: -
 --
 
+DROP POLICY IF EXISTS "Admins can manage calibration tests" ON public.calibration_tests;
 CREATE POLICY "Admins can manage calibration tests" ON public.calibration_tests USING (public.has_role(auth.uid(), 'admin'::text));
 
 
@@ -6246,6 +6331,7 @@ CREATE POLICY "Admins can manage calibration tests" ON public.calibration_tests 
 -- Name: calculator_calibrations Admins can manage calibrations; Type: POLICY; Schema: public; Owner: -
 --
 
+DROP POLICY IF EXISTS "Admins can manage calibrations" ON public.calculator_calibrations;
 CREATE POLICY "Admins can manage calibrations" ON public.calculator_calibrations USING (public.has_role(auth.uid(), 'admin'::text));
 
 
@@ -6253,6 +6339,7 @@ CREATE POLICY "Admins can manage calibrations" ON public.calculator_calibrations
 -- Name: categories Admins can manage categories; Type: POLICY; Schema: public; Owner: -
 --
 
+DROP POLICY IF EXISTS "Admins can manage categories" ON public.categories;
 CREATE POLICY "Admins can manage categories" ON public.categories TO authenticated USING (public.has_role(auth.uid(), 'admin'::text));
 
 
@@ -6260,6 +6347,7 @@ CREATE POLICY "Admins can manage categories" ON public.categories TO authenticat
 -- Name: colors Admins can manage colors; Type: POLICY; Schema: public; Owner: -
 --
 
+DROP POLICY IF EXISTS "Admins can manage colors" ON public.colors;
 CREATE POLICY "Admins can manage colors" ON public.colors TO authenticated USING (public.has_role(auth.uid(), 'admin'::text));
 
 
@@ -6267,6 +6355,7 @@ CREATE POLICY "Admins can manage colors" ON public.colors TO authenticated USING
 -- Name: coupons Admins can manage coupons; Type: POLICY; Schema: public; Owner: -
 --
 
+DROP POLICY IF EXISTS "Admins can manage coupons" ON public.coupons;
 CREATE POLICY "Admins can manage coupons" ON public.coupons TO authenticated USING (public.has_role(auth.uid(), 'admin'::text));
 
 
@@ -6274,6 +6363,7 @@ CREATE POLICY "Admins can manage coupons" ON public.coupons TO authenticated USI
 -- Name: custom_roles Admins can manage custom roles; Type: POLICY; Schema: public; Owner: -
 --
 
+DROP POLICY IF EXISTS "Admins can manage custom roles" ON public.custom_roles;
 CREATE POLICY "Admins can manage custom roles" ON public.custom_roles TO authenticated USING (public.has_role(auth.uid(), 'admin'::text));
 
 
@@ -6281,6 +6371,7 @@ CREATE POLICY "Admins can manage custom roles" ON public.custom_roles TO authent
 -- Name: expenses Admins can manage expenses; Type: POLICY; Schema: public; Owner: -
 --
 
+DROP POLICY IF EXISTS "Admins can manage expenses" ON public.expenses;
 CREATE POLICY "Admins can manage expenses" ON public.expenses TO authenticated USING (public.has_role(auth.uid(), 'admin'::text));
 
 
@@ -6288,6 +6379,7 @@ CREATE POLICY "Admins can manage expenses" ON public.expenses TO authenticated U
 -- Name: footer_links Admins can manage footer links; Type: POLICY; Schema: public; Owner: -
 --
 
+DROP POLICY IF EXISTS "Admins can manage footer links" ON public.footer_links;
 CREATE POLICY "Admins can manage footer links" ON public.footer_links TO authenticated USING (public.has_role(auth.uid(), 'admin'::text));
 
 
@@ -6295,6 +6387,7 @@ CREATE POLICY "Admins can manage footer links" ON public.footer_links TO authent
 -- Name: gift_cards Admins can manage gift cards; Type: POLICY; Schema: public; Owner: -
 --
 
+DROP POLICY IF EXISTS "Admins can manage gift cards" ON public.gift_cards;
 CREATE POLICY "Admins can manage gift cards" ON public.gift_cards TO authenticated USING (public.has_role(auth.uid(), 'admin'::text));
 
 
@@ -6302,6 +6395,7 @@ CREATE POLICY "Admins can manage gift cards" ON public.gift_cards TO authenticat
 -- Name: legal_pages Admins can manage legal pages; Type: POLICY; Schema: public; Owner: -
 --
 
+DROP POLICY IF EXISTS "Admins can manage legal pages" ON public.legal_pages;
 CREATE POLICY "Admins can manage legal pages" ON public.legal_pages TO authenticated USING (public.has_role(auth.uid(), 'admin'::text));
 
 
@@ -6309,6 +6403,7 @@ CREATE POLICY "Admins can manage legal pages" ON public.legal_pages TO authentic
 -- Name: loyalty_rewards Admins can manage loyalty rewards; Type: POLICY; Schema: public; Owner: -
 --
 
+DROP POLICY IF EXISTS "Admins can manage loyalty rewards" ON public.loyalty_rewards;
 CREATE POLICY "Admins can manage loyalty rewards" ON public.loyalty_rewards TO authenticated USING (public.has_role(auth.uid(), 'admin'::text));
 
 
@@ -6316,6 +6411,7 @@ CREATE POLICY "Admins can manage loyalty rewards" ON public.loyalty_rewards TO a
 -- Name: loyalty_settings Admins can manage loyalty settings; Type: POLICY; Schema: public; Owner: -
 --
 
+DROP POLICY IF EXISTS "Admins can manage loyalty settings" ON public.loyalty_settings;
 CREATE POLICY "Admins can manage loyalty settings" ON public.loyalty_settings TO authenticated USING (public.has_role(auth.uid(), 'admin'::text));
 
 
@@ -6323,6 +6419,7 @@ CREATE POLICY "Admins can manage loyalty settings" ON public.loyalty_settings TO
 -- Name: material_colors Admins can manage material colors; Type: POLICY; Schema: public; Owner: -
 --
 
+DROP POLICY IF EXISTS "Admins can manage material colors" ON public.material_colors;
 CREATE POLICY "Admins can manage material colors" ON public.material_colors TO authenticated USING (public.has_role(auth.uid(), 'admin'::text));
 
 
@@ -6330,6 +6427,7 @@ CREATE POLICY "Admins can manage material colors" ON public.material_colors TO a
 -- Name: materials Admins can manage materials; Type: POLICY; Schema: public; Owner: -
 --
 
+DROP POLICY IF EXISTS "Admins can manage materials" ON public.materials;
 CREATE POLICY "Admins can manage materials" ON public.materials TO authenticated USING (public.has_role(auth.uid(), 'admin'::text));
 
 
@@ -6337,6 +6435,7 @@ CREATE POLICY "Admins can manage materials" ON public.materials TO authenticated
 -- Name: order_statuses Admins can manage order statuses; Type: POLICY; Schema: public; Owner: -
 --
 
+DROP POLICY IF EXISTS "Admins can manage order statuses" ON public.order_statuses;
 CREATE POLICY "Admins can manage order statuses" ON public.order_statuses TO authenticated USING (public.has_role(auth.uid(), 'admin'::text));
 
 
@@ -6344,6 +6443,7 @@ CREATE POLICY "Admins can manage order statuses" ON public.order_statuses TO aut
 -- Name: pages Admins can manage pages; Type: POLICY; Schema: public; Owner: -
 --
 
+DROP POLICY IF EXISTS "Admins can manage pages" ON public.pages;
 CREATE POLICY "Admins can manage pages" ON public.pages TO authenticated USING (public.has_role(auth.uid(), 'admin'::text));
 
 
@@ -6351,6 +6451,7 @@ CREATE POLICY "Admins can manage pages" ON public.pages TO authenticated USING (
 -- Name: shipping_postal_codes Admins can manage postal codes; Type: POLICY; Schema: public; Owner: -
 --
 
+DROP POLICY IF EXISTS "Admins can manage postal codes" ON public.shipping_postal_codes;
 CREATE POLICY "Admins can manage postal codes" ON public.shipping_postal_codes USING (public.has_role(auth.uid(), 'admin'::text));
 
 
@@ -6358,6 +6459,7 @@ CREATE POLICY "Admins can manage postal codes" ON public.shipping_postal_codes U
 -- Name: product_colors Admins can manage product colors; Type: POLICY; Schema: public; Owner: -
 --
 
+DROP POLICY IF EXISTS "Admins can manage product colors" ON public.product_colors;
 CREATE POLICY "Admins can manage product colors" ON public.product_colors TO authenticated USING (public.has_role(auth.uid(), 'admin'::text));
 
 
@@ -6365,6 +6467,7 @@ CREATE POLICY "Admins can manage product colors" ON public.product_colors TO aut
 -- Name: product_images Admins can manage product images; Type: POLICY; Schema: public; Owner: -
 --
 
+DROP POLICY IF EXISTS "Admins can manage product images" ON public.product_images;
 CREATE POLICY "Admins can manage product images" ON public.product_images TO authenticated USING (public.has_role(auth.uid(), 'admin'::text));
 
 
@@ -6372,6 +6475,7 @@ CREATE POLICY "Admins can manage product images" ON public.product_images TO aut
 -- Name: product_materials Admins can manage product materials; Type: POLICY; Schema: public; Owner: -
 --
 
+DROP POLICY IF EXISTS "Admins can manage product materials" ON public.product_materials;
 CREATE POLICY "Admins can manage product materials" ON public.product_materials TO authenticated USING (public.has_role(auth.uid(), 'admin'::text));
 
 
@@ -6379,6 +6483,7 @@ CREATE POLICY "Admins can manage product materials" ON public.product_materials 
 -- Name: product_roles Admins can manage product roles; Type: POLICY; Schema: public; Owner: -
 --
 
+DROP POLICY IF EXISTS "Admins can manage product roles" ON public.product_roles;
 CREATE POLICY "Admins can manage product roles" ON public.product_roles TO authenticated USING ((EXISTS ( SELECT 1
    FROM public.user_roles
   WHERE ((user_roles.user_id = auth.uid()) AND (user_roles.role = 'admin'::text)))));
@@ -6388,6 +6493,7 @@ CREATE POLICY "Admins can manage product roles" ON public.product_roles TO authe
 -- Name: product_shipping_rates Admins can manage product shipping rates; Type: POLICY; Schema: public; Owner: -
 --
 
+DROP POLICY IF EXISTS "Admins can manage product shipping rates" ON public.product_shipping_rates;
 CREATE POLICY "Admins can manage product shipping rates" ON public.product_shipping_rates USING (public.has_role(auth.uid(), 'admin'::text));
 
 
@@ -6395,6 +6501,7 @@ CREATE POLICY "Admins can manage product shipping rates" ON public.product_shipp
 -- Name: quote_statuses Admins can manage quote statuses; Type: POLICY; Schema: public; Owner: -
 --
 
+DROP POLICY IF EXISTS "Admins can manage quote statuses" ON public.quote_statuses;
 CREATE POLICY "Admins can manage quote statuses" ON public.quote_statuses TO authenticated USING (public.has_role(auth.uid(), 'admin'::text));
 
 
@@ -6402,6 +6509,7 @@ CREATE POLICY "Admins can manage quote statuses" ON public.quote_statuses TO aut
 -- Name: loyalty_redemptions Admins can manage redemptions; Type: POLICY; Schema: public; Owner: -
 --
 
+DROP POLICY IF EXISTS "Admins can manage redemptions" ON public.loyalty_redemptions;
 CREATE POLICY "Admins can manage redemptions" ON public.loyalty_redemptions TO authenticated USING (public.has_role(auth.uid(), 'admin'::text));
 
 
@@ -6409,6 +6517,7 @@ CREATE POLICY "Admins can manage redemptions" ON public.loyalty_redemptions TO a
 -- Name: backup_retention_settings Admins can manage retention settings; Type: POLICY; Schema: public; Owner: -
 --
 
+DROP POLICY IF EXISTS "Admins can manage retention settings" ON public.backup_retention_settings;
 CREATE POLICY "Admins can manage retention settings" ON public.backup_retention_settings USING (public.has_role(auth.uid(), 'admin'::text));
 
 
@@ -6416,6 +6525,7 @@ CREATE POLICY "Admins can manage retention settings" ON public.backup_retention_
 -- Name: shipping_countries Admins can manage shipping countries; Type: POLICY; Schema: public; Owner: -
 --
 
+DROP POLICY IF EXISTS "Admins can manage shipping countries" ON public.shipping_countries;
 CREATE POLICY "Admins can manage shipping countries" ON public.shipping_countries USING (public.has_role(auth.uid(), 'admin'::text));
 
 
@@ -6423,6 +6533,7 @@ CREATE POLICY "Admins can manage shipping countries" ON public.shipping_countrie
 -- Name: shipping_settings Admins can manage shipping settings; Type: POLICY; Schema: public; Owner: -
 --
 
+DROP POLICY IF EXISTS "Admins can manage shipping settings" ON public.shipping_settings;
 CREATE POLICY "Admins can manage shipping settings" ON public.shipping_settings USING (public.has_role(auth.uid(), 'admin'::text));
 
 
@@ -6430,6 +6541,7 @@ CREATE POLICY "Admins can manage shipping settings" ON public.shipping_settings 
 -- Name: shipping_zones Admins can manage shipping zones; Type: POLICY; Schema: public; Owner: -
 --
 
+DROP POLICY IF EXISTS "Admins can manage shipping zones" ON public.shipping_zones;
 CREATE POLICY "Admins can manage shipping zones" ON public.shipping_zones TO authenticated USING (public.has_role(auth.uid(), 'admin'::text));
 
 
@@ -6437,6 +6549,7 @@ CREATE POLICY "Admins can manage shipping zones" ON public.shipping_zones TO aut
 -- Name: site_customization Admins can manage site customization; Type: POLICY; Schema: public; Owner: -
 --
 
+DROP POLICY IF EXISTS "Admins can manage site customization" ON public.site_customization;
 CREATE POLICY "Admins can manage site customization" ON public.site_customization TO authenticated USING (public.has_role(auth.uid(), 'admin'::text));
 
 
@@ -6444,6 +6557,7 @@ CREATE POLICY "Admins can manage site customization" ON public.site_customizatio
 -- Name: site_settings Admins can manage site settings; Type: POLICY; Schema: public; Owner: -
 --
 
+DROP POLICY IF EXISTS "Admins can manage site settings" ON public.site_settings;
 CREATE POLICY "Admins can manage site settings" ON public.site_settings TO authenticated USING (public.has_role(auth.uid(), 'admin'::text));
 
 
@@ -6451,6 +6565,7 @@ CREATE POLICY "Admins can manage site settings" ON public.site_settings TO authe
 -- Name: support_detection_settings Admins can manage support detection settings; Type: POLICY; Schema: public; Owner: -
 --
 
+DROP POLICY IF EXISTS "Admins can manage support detection settings" ON public.support_detection_settings;
 CREATE POLICY "Admins can manage support detection settings" ON public.support_detection_settings USING (public.has_role(auth.uid(), 'admin'::text));
 
 
@@ -6458,6 +6573,7 @@ CREATE POLICY "Admins can manage support detection settings" ON public.support_d
 -- Name: tax_settings Admins can manage tax settings; Type: POLICY; Schema: public; Owner: -
 --
 
+DROP POLICY IF EXISTS "Admins can manage tax settings" ON public.tax_settings;
 CREATE POLICY "Admins can manage tax settings" ON public.tax_settings USING ((EXISTS ( SELECT 1
    FROM public.user_roles
   WHERE ((user_roles.user_id = auth.uid()) AND (user_roles.role = 'admin'::text)))));
@@ -6467,6 +6583,7 @@ CREATE POLICY "Admins can manage tax settings" ON public.tax_settings USING ((EX
 -- Name: profiles Admins can update all profiles; Type: POLICY; Schema: public; Owner: -
 --
 
+DROP POLICY IF EXISTS "Admins can update all profiles" ON public.profiles;
 CREATE POLICY "Admins can update all profiles" ON public.profiles FOR UPDATE TO authenticated USING (public.has_role(auth.uid(), 'admin'::text));
 
 
@@ -6474,6 +6591,7 @@ CREATE POLICY "Admins can update all profiles" ON public.profiles FOR UPDATE TO 
 -- Name: backup_metadata Admins can update backup metadata; Type: POLICY; Schema: public; Owner: -
 --
 
+DROP POLICY IF EXISTS "Admins can update backup metadata" ON public.backup_metadata;
 CREATE POLICY "Admins can update backup metadata" ON public.backup_metadata FOR UPDATE USING (public.has_role(auth.uid(), 'admin'::text));
 
 
@@ -6481,6 +6599,7 @@ CREATE POLICY "Admins can update backup metadata" ON public.backup_metadata FOR 
 -- Name: messages Admins can update messages; Type: POLICY; Schema: public; Owner: -
 --
 
+DROP POLICY IF EXISTS "Admins can update messages" ON public.messages;
 CREATE POLICY "Admins can update messages" ON public.messages FOR UPDATE TO authenticated USING (public.has_role(auth.uid(), 'admin'::text));
 
 
@@ -6488,6 +6607,7 @@ CREATE POLICY "Admins can update messages" ON public.messages FOR UPDATE TO auth
 -- Name: loyalty_adjustments Admins can view adjustments; Type: POLICY; Schema: public; Owner: -
 --
 
+DROP POLICY IF EXISTS "Admins can view adjustments" ON public.loyalty_adjustments;
 CREATE POLICY "Admins can view adjustments" ON public.loyalty_adjustments FOR SELECT TO authenticated USING (public.has_role(auth.uid(), 'admin'::text));
 
 
@@ -6495,6 +6615,7 @@ CREATE POLICY "Admins can view adjustments" ON public.loyalty_adjustments FOR SE
 -- Name: backup_metadata Admins can view all backup metadata; Type: POLICY; Schema: public; Owner: -
 --
 
+DROP POLICY IF EXISTS "Admins can view all backup metadata" ON public.backup_metadata;
 CREATE POLICY "Admins can view all backup metadata" ON public.backup_metadata FOR SELECT USING (public.has_role(auth.uid(), 'admin'::text));
 
 
@@ -6502,6 +6623,7 @@ CREATE POLICY "Admins can view all backup metadata" ON public.backup_metadata FO
 -- Name: messages Admins can view all messages; Type: POLICY; Schema: public; Owner: -
 --
 
+DROP POLICY IF EXISTS "Admins can view all messages" ON public.messages;
 CREATE POLICY "Admins can view all messages" ON public.messages FOR SELECT TO authenticated USING (public.has_role(auth.uid(), 'admin'::text));
 
 
@@ -6509,6 +6631,7 @@ CREATE POLICY "Admins can view all messages" ON public.messages FOR SELECT TO au
 -- Name: profiles Admins can view all profiles; Type: POLICY; Schema: public; Owner: -
 --
 
+DROP POLICY IF EXISTS "Admins can view all profiles" ON public.profiles;
 CREATE POLICY "Admins can view all profiles" ON public.profiles FOR SELECT TO authenticated USING (public.has_role(auth.uid(), 'admin'::text));
 
 
@@ -6516,6 +6639,7 @@ CREATE POLICY "Admins can view all profiles" ON public.profiles FOR SELECT TO au
 -- Name: visitor_sessions Admins can view all sessions; Type: POLICY; Schema: public; Owner: -
 --
 
+DROP POLICY IF EXISTS "Admins can view all sessions" ON public.visitor_sessions;
 CREATE POLICY "Admins can view all sessions" ON public.visitor_sessions FOR SELECT TO authenticated USING ((EXISTS ( SELECT 1
    FROM public.user_roles
   WHERE ((user_roles.user_id = auth.uid()) AND (user_roles.role = 'admin'::text)))));
@@ -6525,6 +6649,7 @@ CREATE POLICY "Admins can view all sessions" ON public.visitor_sessions FOR SELE
 -- Name: messages Anyone can create messages; Type: POLICY; Schema: public; Owner: -
 --
 
+DROP POLICY IF EXISTS "Anyone can create messages" ON public.messages;
 CREATE POLICY "Anyone can create messages" ON public.messages FOR INSERT WITH CHECK (true);
 
 
@@ -6532,6 +6657,7 @@ CREATE POLICY "Anyone can create messages" ON public.messages FOR INSERT WITH CH
 -- Name: order_items Anyone can create order items; Type: POLICY; Schema: public; Owner: -
 --
 
+DROP POLICY IF EXISTS "Anyone can create order items" ON public.order_items;
 CREATE POLICY "Anyone can create order items" ON public.order_items FOR INSERT WITH CHECK (true);
 
 
@@ -6539,6 +6665,7 @@ CREATE POLICY "Anyone can create order items" ON public.order_items FOR INSERT W
 -- Name: visitor_sessions Anyone can create visitor session; Type: POLICY; Schema: public; Owner: -
 --
 
+DROP POLICY IF EXISTS "Anyone can create visitor session" ON public.visitor_sessions;
 CREATE POLICY "Anyone can create visitor session" ON public.visitor_sessions FOR INSERT WITH CHECK (true);
 
 
@@ -6546,6 +6673,7 @@ CREATE POLICY "Anyone can create visitor session" ON public.visitor_sessions FOR
 -- Name: checkout_sessions Anyone can manage checkout sessions; Type: POLICY; Schema: public; Owner: -
 --
 
+DROP POLICY IF EXISTS "Anyone can manage checkout sessions" ON public.checkout_sessions;
 CREATE POLICY "Anyone can manage checkout sessions" ON public.checkout_sessions USING (((auth.uid() = user_id) OR (user_id IS NULL))) WITH CHECK (((auth.uid() = user_id) OR (user_id IS NULL)));
 
 
@@ -6553,6 +6681,7 @@ CREATE POLICY "Anyone can manage checkout sessions" ON public.checkout_sessions 
 -- Name: visitor_sessions Anyone can update by session_id; Type: POLICY; Schema: public; Owner: -
 --
 
+DROP POLICY IF EXISTS "Anyone can update by session_id" ON public.visitor_sessions;
 CREATE POLICY "Anyone can update by session_id" ON public.visitor_sessions FOR UPDATE USING (true) WITH CHECK (true);
 
 
@@ -6560,6 +6689,7 @@ CREATE POLICY "Anyone can update by session_id" ON public.visitor_sessions FOR U
 -- Name: homepage_banners Anyone can view active banners; Type: POLICY; Schema: public; Owner: -
 --
 
+DROP POLICY IF EXISTS "Anyone can view active banners" ON public.homepage_banners;
 CREATE POLICY "Anyone can view active banners" ON public.homepage_banners FOR SELECT USING ((is_active = true));
 
 
@@ -6567,6 +6697,7 @@ CREATE POLICY "Anyone can view active banners" ON public.homepage_banners FOR SE
 -- Name: calibration_profiles Anyone can view active calibration profiles; Type: POLICY; Schema: public; Owner: -
 --
 
+DROP POLICY IF EXISTS "Anyone can view active calibration profiles" ON public.calibration_profiles;
 CREATE POLICY "Anyone can view active calibration profiles" ON public.calibration_profiles FOR SELECT USING ((is_active = true));
 
 
@@ -6574,6 +6705,7 @@ CREATE POLICY "Anyone can view active calibration profiles" ON public.calibratio
 -- Name: coupons Anyone can view active coupons; Type: POLICY; Schema: public; Owner: -
 --
 
+DROP POLICY IF EXISTS "Anyone can view active coupons" ON public.coupons;
 CREATE POLICY "Anyone can view active coupons" ON public.coupons FOR SELECT USING ((is_active = true));
 
 
@@ -6581,6 +6713,7 @@ CREATE POLICY "Anyone can view active coupons" ON public.coupons FOR SELECT USIN
 -- Name: footer_links Anyone can view active footer links; Type: POLICY; Schema: public; Owner: -
 --
 
+DROP POLICY IF EXISTS "Anyone can view active footer links" ON public.footer_links;
 CREATE POLICY "Anyone can view active footer links" ON public.footer_links FOR SELECT USING ((is_active = true));
 
 
@@ -6588,6 +6721,7 @@ CREATE POLICY "Anyone can view active footer links" ON public.footer_links FOR S
 -- Name: loyalty_rewards Anyone can view active rewards; Type: POLICY; Schema: public; Owner: -
 --
 
+DROP POLICY IF EXISTS "Anyone can view active rewards" ON public.loyalty_rewards;
 CREATE POLICY "Anyone can view active rewards" ON public.loyalty_rewards FOR SELECT USING ((is_active = true));
 
 
@@ -6595,6 +6729,7 @@ CREATE POLICY "Anyone can view active rewards" ON public.loyalty_rewards FOR SEL
 -- Name: shipping_zones Anyone can view active shipping zones; Type: POLICY; Schema: public; Owner: -
 --
 
+DROP POLICY IF EXISTS "Anyone can view active shipping zones" ON public.shipping_zones;
 CREATE POLICY "Anyone can view active shipping zones" ON public.shipping_zones FOR SELECT USING ((is_active = true));
 
 
@@ -6602,6 +6737,7 @@ CREATE POLICY "Anyone can view active shipping zones" ON public.shipping_zones F
 -- Name: blog_categories Anyone can view blog categories; Type: POLICY; Schema: public; Owner: -
 --
 
+DROP POLICY IF EXISTS "Anyone can view blog categories" ON public.blog_categories;
 CREATE POLICY "Anyone can view blog categories" ON public.blog_categories FOR SELECT USING (true);
 
 
@@ -6609,6 +6745,7 @@ CREATE POLICY "Anyone can view blog categories" ON public.blog_categories FOR SE
 -- Name: blog_post_roles Anyone can view blog post roles; Type: POLICY; Schema: public; Owner: -
 --
 
+DROP POLICY IF EXISTS "Anyone can view blog post roles" ON public.blog_post_roles;
 CREATE POLICY "Anyone can view blog post roles" ON public.blog_post_roles FOR SELECT USING (true);
 
 
@@ -6616,6 +6753,7 @@ CREATE POLICY "Anyone can view blog post roles" ON public.blog_post_roles FOR SE
 -- Name: printing_calculator_settings Anyone can view calculator settings; Type: POLICY; Schema: public; Owner: -
 --
 
+DROP POLICY IF EXISTS "Anyone can view calculator settings" ON public.printing_calculator_settings;
 CREATE POLICY "Anyone can view calculator settings" ON public.printing_calculator_settings FOR SELECT USING (true);
 
 
@@ -6623,6 +6761,7 @@ CREATE POLICY "Anyone can view calculator settings" ON public.printing_calculato
 -- Name: categories Anyone can view categories; Type: POLICY; Schema: public; Owner: -
 --
 
+DROP POLICY IF EXISTS "Anyone can view categories" ON public.categories;
 CREATE POLICY "Anyone can view categories" ON public.categories FOR SELECT USING (true);
 
 
@@ -6630,6 +6769,7 @@ CREATE POLICY "Anyone can view categories" ON public.categories FOR SELECT USING
 -- Name: colors Anyone can view colors; Type: POLICY; Schema: public; Owner: -
 --
 
+DROP POLICY IF EXISTS "Anyone can view colors" ON public.colors;
 CREATE POLICY "Anyone can view colors" ON public.colors FOR SELECT USING (true);
 
 
@@ -6637,6 +6777,7 @@ CREATE POLICY "Anyone can view colors" ON public.colors FOR SELECT USING (true);
 -- Name: custom_roles Anyone can view custom roles; Type: POLICY; Schema: public; Owner: -
 --
 
+DROP POLICY IF EXISTS "Anyone can view custom roles" ON public.custom_roles;
 CREATE POLICY "Anyone can view custom roles" ON public.custom_roles FOR SELECT TO authenticated USING (true);
 
 
@@ -6644,6 +6785,7 @@ CREATE POLICY "Anyone can view custom roles" ON public.custom_roles FOR SELECT T
 -- Name: shipping_postal_codes Anyone can view enabled postal codes; Type: POLICY; Schema: public; Owner: -
 --
 
+DROP POLICY IF EXISTS "Anyone can view enabled postal codes" ON public.shipping_postal_codes;
 CREATE POLICY "Anyone can view enabled postal codes" ON public.shipping_postal_codes FOR SELECT USING ((is_enabled = true));
 
 
@@ -6651,6 +6793,7 @@ CREATE POLICY "Anyone can view enabled postal codes" ON public.shipping_postal_c
 -- Name: shipping_countries Anyone can view enabled shipping countries; Type: POLICY; Schema: public; Owner: -
 --
 
+DROP POLICY IF EXISTS "Anyone can view enabled shipping countries" ON public.shipping_countries;
 CREATE POLICY "Anyone can view enabled shipping countries" ON public.shipping_countries FOR SELECT USING ((is_enabled = true));
 
 
@@ -6658,6 +6801,7 @@ CREATE POLICY "Anyone can view enabled shipping countries" ON public.shipping_co
 -- Name: invoices Anyone can view invoices; Type: POLICY; Schema: public; Owner: -
 --
 
+DROP POLICY IF EXISTS "Anyone can view invoices" ON public.invoices;
 CREATE POLICY "Anyone can view invoices" ON public.invoices FOR SELECT USING (((auth.uid() = user_id) OR (user_id IS NULL)));
 
 
@@ -6665,6 +6809,7 @@ CREATE POLICY "Anyone can view invoices" ON public.invoices FOR SELECT USING (((
 -- Name: loyalty_settings Anyone can view loyalty settings; Type: POLICY; Schema: public; Owner: -
 --
 
+DROP POLICY IF EXISTS "Anyone can view loyalty settings" ON public.loyalty_settings;
 CREATE POLICY "Anyone can view loyalty settings" ON public.loyalty_settings FOR SELECT USING (true);
 
 
@@ -6672,6 +6817,7 @@ CREATE POLICY "Anyone can view loyalty settings" ON public.loyalty_settings FOR 
 -- Name: material_colors Anyone can view material colors; Type: POLICY; Schema: public; Owner: -
 --
 
+DROP POLICY IF EXISTS "Anyone can view material colors" ON public.material_colors;
 CREATE POLICY "Anyone can view material colors" ON public.material_colors FOR SELECT USING (true);
 
 
@@ -6679,6 +6825,7 @@ CREATE POLICY "Anyone can view material colors" ON public.material_colors FOR SE
 -- Name: materials Anyone can view materials; Type: POLICY; Schema: public; Owner: -
 --
 
+DROP POLICY IF EXISTS "Anyone can view materials" ON public.materials;
 CREATE POLICY "Anyone can view materials" ON public.materials FOR SELECT USING (true);
 
 
@@ -6686,6 +6833,7 @@ CREATE POLICY "Anyone can view materials" ON public.materials FOR SELECT USING (
 -- Name: order_statuses Anyone can view order statuses; Type: POLICY; Schema: public; Owner: -
 --
 
+DROP POLICY IF EXISTS "Anyone can view order statuses" ON public.order_statuses;
 CREATE POLICY "Anyone can view order statuses" ON public.order_statuses FOR SELECT USING (true);
 
 
@@ -6693,6 +6841,7 @@ CREATE POLICY "Anyone can view order statuses" ON public.order_statuses FOR SELE
 -- Name: product_colors Anyone can view product colors; Type: POLICY; Schema: public; Owner: -
 --
 
+DROP POLICY IF EXISTS "Anyone can view product colors" ON public.product_colors;
 CREATE POLICY "Anyone can view product colors" ON public.product_colors FOR SELECT USING (true);
 
 
@@ -6700,6 +6849,7 @@ CREATE POLICY "Anyone can view product colors" ON public.product_colors FOR SELE
 -- Name: product_images Anyone can view product images; Type: POLICY; Schema: public; Owner: -
 --
 
+DROP POLICY IF EXISTS "Anyone can view product images" ON public.product_images;
 CREATE POLICY "Anyone can view product images" ON public.product_images FOR SELECT USING (true);
 
 
@@ -6707,6 +6857,7 @@ CREATE POLICY "Anyone can view product images" ON public.product_images FOR SELE
 -- Name: product_materials Anyone can view product materials; Type: POLICY; Schema: public; Owner: -
 --
 
+DROP POLICY IF EXISTS "Anyone can view product materials" ON public.product_materials;
 CREATE POLICY "Anyone can view product materials" ON public.product_materials FOR SELECT USING (true);
 
 
@@ -6714,6 +6865,7 @@ CREATE POLICY "Anyone can view product materials" ON public.product_materials FO
 -- Name: product_roles Anyone can view product roles; Type: POLICY; Schema: public; Owner: -
 --
 
+DROP POLICY IF EXISTS "Anyone can view product roles" ON public.product_roles;
 CREATE POLICY "Anyone can view product roles" ON public.product_roles FOR SELECT USING (true);
 
 
@@ -6721,6 +6873,7 @@ CREATE POLICY "Anyone can view product roles" ON public.product_roles FOR SELECT
 -- Name: product_shipping_rates Anyone can view product shipping rates; Type: POLICY; Schema: public; Owner: -
 --
 
+DROP POLICY IF EXISTS "Anyone can view product shipping rates" ON public.product_shipping_rates;
 CREATE POLICY "Anyone can view product shipping rates" ON public.product_shipping_rates FOR SELECT USING ((is_enabled = true));
 
 
@@ -6728,6 +6881,7 @@ CREATE POLICY "Anyone can view product shipping rates" ON public.product_shippin
 -- Name: legal_pages Anyone can view published legal pages; Type: POLICY; Schema: public; Owner: -
 --
 
+DROP POLICY IF EXISTS "Anyone can view published legal pages" ON public.legal_pages;
 CREATE POLICY "Anyone can view published legal pages" ON public.legal_pages FOR SELECT USING ((is_published = true));
 
 
@@ -6735,6 +6889,7 @@ CREATE POLICY "Anyone can view published legal pages" ON public.legal_pages FOR 
 -- Name: pages Anyone can view published pages; Type: POLICY; Schema: public; Owner: -
 --
 
+DROP POLICY IF EXISTS "Anyone can view published pages" ON public.pages;
 CREATE POLICY "Anyone can view published pages" ON public.pages FOR SELECT USING (((is_published = true) AND (deleted_at IS NULL)));
 
 
@@ -6742,6 +6897,7 @@ CREATE POLICY "Anyone can view published pages" ON public.pages FOR SELECT USING
 -- Name: blog_posts Anyone can view published posts; Type: POLICY; Schema: public; Owner: -
 --
 
+DROP POLICY IF EXISTS "Anyone can view published posts" ON public.blog_posts;
 CREATE POLICY "Anyone can view published posts" ON public.blog_posts FOR SELECT USING (((is_published = true) AND (deleted_at IS NULL)));
 
 
@@ -6749,6 +6905,7 @@ CREATE POLICY "Anyone can view published posts" ON public.blog_posts FOR SELECT 
 -- Name: quote_statuses Anyone can view quote statuses; Type: POLICY; Schema: public; Owner: -
 --
 
+DROP POLICY IF EXISTS "Anyone can view quote statuses" ON public.quote_statuses;
 CREATE POLICY "Anyone can view quote statuses" ON public.quote_statuses FOR SELECT USING (true);
 
 
@@ -6756,6 +6913,7 @@ CREATE POLICY "Anyone can view quote statuses" ON public.quote_statuses FOR SELE
 -- Name: backup_retention_settings Anyone can view retention settings; Type: POLICY; Schema: public; Owner: -
 --
 
+DROP POLICY IF EXISTS "Anyone can view retention settings" ON public.backup_retention_settings;
 CREATE POLICY "Anyone can view retention settings" ON public.backup_retention_settings FOR SELECT USING (true);
 
 
@@ -6763,6 +6921,7 @@ CREATE POLICY "Anyone can view retention settings" ON public.backup_retention_se
 -- Name: shipping_settings Anyone can view shipping settings; Type: POLICY; Schema: public; Owner: -
 --
 
+DROP POLICY IF EXISTS "Anyone can view shipping settings" ON public.shipping_settings;
 CREATE POLICY "Anyone can view shipping settings" ON public.shipping_settings FOR SELECT USING (true);
 
 
@@ -6770,6 +6929,7 @@ CREATE POLICY "Anyone can view shipping settings" ON public.shipping_settings FO
 -- Name: site_customization Anyone can view site customization; Type: POLICY; Schema: public; Owner: -
 --
 
+DROP POLICY IF EXISTS "Anyone can view site customization" ON public.site_customization;
 CREATE POLICY "Anyone can view site customization" ON public.site_customization FOR SELECT USING (true);
 
 
@@ -6777,6 +6937,7 @@ CREATE POLICY "Anyone can view site customization" ON public.site_customization 
 -- Name: site_settings Anyone can view site settings; Type: POLICY; Schema: public; Owner: -
 --
 
+DROP POLICY IF EXISTS "Anyone can view site settings" ON public.site_settings;
 CREATE POLICY "Anyone can view site settings" ON public.site_settings FOR SELECT USING (true);
 
 
@@ -6784,6 +6945,7 @@ CREATE POLICY "Anyone can view site settings" ON public.site_settings FOR SELECT
 -- Name: support_detection_settings Anyone can view support detection settings; Type: POLICY; Schema: public; Owner: -
 --
 
+DROP POLICY IF EXISTS "Anyone can view support detection settings" ON public.support_detection_settings;
 CREATE POLICY "Anyone can view support detection settings" ON public.support_detection_settings FOR SELECT USING (true);
 
 
@@ -6791,6 +6953,7 @@ CREATE POLICY "Anyone can view support detection settings" ON public.support_det
 -- Name: tax_settings Anyone can view tax settings; Type: POLICY; Schema: public; Owner: -
 --
 
+DROP POLICY IF EXISTS "Anyone can view tax settings" ON public.tax_settings;
 CREATE POLICY "Anyone can view tax settings" ON public.tax_settings FOR SELECT USING (true);
 
 
@@ -6798,6 +6961,7 @@ CREATE POLICY "Anyone can view tax settings" ON public.tax_settings FOR SELECT U
 -- Name: orders Users and guests can create orders; Type: POLICY; Schema: public; Owner: -
 --
 
+DROP POLICY IF EXISTS "Users and guests can create orders" ON public.orders;
 CREATE POLICY "Users and guests can create orders" ON public.orders FOR INSERT WITH CHECK (((auth.uid() = user_id) OR ((auth.uid() IS NULL) AND (user_id IS NULL))));
 
 
@@ -6805,6 +6969,7 @@ CREATE POLICY "Users and guests can create orders" ON public.orders FOR INSERT W
 -- Name: cart_items Users and guests can manage cart; Type: POLICY; Schema: public; Owner: -
 --
 
+DROP POLICY IF EXISTS "Users and guests can manage cart" ON public.cart_items;
 CREATE POLICY "Users and guests can manage cart" ON public.cart_items USING (((auth.uid() = user_id) OR (user_id IS NULL))) WITH CHECK (((auth.uid() = user_id) OR (user_id IS NULL)));
 
 
@@ -6812,6 +6977,7 @@ CREATE POLICY "Users and guests can manage cart" ON public.cart_items USING (((a
 -- Name: quotes Users can create quotes; Type: POLICY; Schema: public; Owner: -
 --
 
+DROP POLICY IF EXISTS "Users can create quotes" ON public.quotes;
 CREATE POLICY "Users can create quotes" ON public.quotes FOR INSERT WITH CHECK (true);
 
 
@@ -6819,6 +6985,7 @@ CREATE POLICY "Users can create quotes" ON public.quotes FOR INSERT WITH CHECK (
 -- Name: reviews Users can create their own reviews; Type: POLICY; Schema: public; Owner: -
 --
 
+DROP POLICY IF EXISTS "Users can create their own reviews" ON public.reviews;
 CREATE POLICY "Users can create their own reviews" ON public.reviews FOR INSERT WITH CHECK ((auth.uid() = user_id));
 
 
@@ -6826,6 +6993,7 @@ CREATE POLICY "Users can create their own reviews" ON public.reviews FOR INSERT 
 -- Name: notifications Users can delete their own notifications; Type: POLICY; Schema: public; Owner: -
 --
 
+DROP POLICY IF EXISTS "Users can delete their own notifications" ON public.notifications;
 CREATE POLICY "Users can delete their own notifications" ON public.notifications FOR DELETE USING ((auth.uid() = user_id));
 
 
@@ -6833,6 +7001,7 @@ CREATE POLICY "Users can delete their own notifications" ON public.notifications
 -- Name: notifications Users can update their own notifications; Type: POLICY; Schema: public; Owner: -
 --
 
+DROP POLICY IF EXISTS "Users can update their own notifications" ON public.notifications;
 CREATE POLICY "Users can update their own notifications" ON public.notifications FOR UPDATE USING ((auth.uid() = user_id));
 
 
@@ -6840,6 +7009,7 @@ CREATE POLICY "Users can update their own notifications" ON public.notifications
 -- Name: profiles Users can update their own profile; Type: POLICY; Schema: public; Owner: -
 --
 
+DROP POLICY IF EXISTS "Users can update their own profile" ON public.profiles;
 CREATE POLICY "Users can update their own profile" ON public.profiles FOR UPDATE TO authenticated USING ((auth.uid() = id));
 
 
@@ -6847,6 +7017,7 @@ CREATE POLICY "Users can update their own profile" ON public.profiles FOR UPDATE
 -- Name: reviews Users can update their own reviews; Type: POLICY; Schema: public; Owner: -
 --
 
+DROP POLICY IF EXISTS "Users can update their own reviews" ON public.reviews;
 CREATE POLICY "Users can update their own reviews" ON public.reviews FOR UPDATE USING ((auth.uid() = user_id));
 
 
@@ -6854,6 +7025,7 @@ CREATE POLICY "Users can update their own reviews" ON public.reviews FOR UPDATE 
 -- Name: reviews Users can view approved reviews; Type: POLICY; Schema: public; Owner: -
 --
 
+DROP POLICY IF EXISTS "Users can view approved reviews" ON public.reviews;
 CREATE POLICY "Users can view approved reviews" ON public.reviews FOR SELECT USING ((is_approved = true));
 
 
@@ -6861,6 +7033,7 @@ CREATE POLICY "Users can view approved reviews" ON public.reviews FOR SELECT USI
 -- Name: loyalty_redemptions Users can view own redemptions; Type: POLICY; Schema: public; Owner: -
 --
 
+DROP POLICY IF EXISTS "Users can view own redemptions" ON public.loyalty_redemptions;
 CREATE POLICY "Users can view own redemptions" ON public.loyalty_redemptions FOR SELECT TO authenticated USING ((auth.uid() = user_id));
 
 
@@ -6868,6 +7041,7 @@ CREATE POLICY "Users can view own redemptions" ON public.loyalty_redemptions FOR
 -- Name: visitor_sessions Users can view own sessions; Type: POLICY; Schema: public; Owner: -
 --
 
+DROP POLICY IF EXISTS "Users can view own sessions" ON public.visitor_sessions;
 CREATE POLICY "Users can view own sessions" ON public.visitor_sessions FOR SELECT TO authenticated USING ((user_id = auth.uid()));
 
 
@@ -6875,6 +7049,7 @@ CREATE POLICY "Users can view own sessions" ON public.visitor_sessions FOR SELEC
 -- Name: products Users can view products based on roles or visibility; Type: POLICY; Schema: public; Owner: -
 --
 
+DROP POLICY IF EXISTS "Users can view products based on roles or visibility" ON public.products;
 CREATE POLICY "Users can view products based on roles or visibility" ON public.products FOR SELECT TO authenticated, anon USING (((NOT (EXISTS ( SELECT 1
    FROM public.product_roles
   WHERE (product_roles.product_id = products.id)))) OR (EXISTS ( SELECT 1
@@ -6887,6 +7062,7 @@ CREATE POLICY "Users can view products based on roles or visibility" ON public.p
 -- Name: invoice_items Users can view their own invoice items; Type: POLICY; Schema: public; Owner: -
 --
 
+DROP POLICY IF EXISTS "Users can view their own invoice items" ON public.invoice_items;
 CREATE POLICY "Users can view their own invoice items" ON public.invoice_items FOR SELECT USING ((EXISTS ( SELECT 1
    FROM public.invoices
   WHERE ((invoices.id = invoice_items.invoice_id) AND ((invoices.user_id = auth.uid()) OR (invoices.user_id IS NULL))))));
@@ -6896,6 +7072,7 @@ CREATE POLICY "Users can view their own invoice items" ON public.invoice_items F
 -- Name: messages Users can view their own messages; Type: POLICY; Schema: public; Owner: -
 --
 
+DROP POLICY IF EXISTS "Users can view their own messages" ON public.messages;
 CREATE POLICY "Users can view their own messages" ON public.messages FOR SELECT USING (((user_id = auth.uid()) OR (sender_email = auth.email())));
 
 
@@ -6903,6 +7080,7 @@ CREATE POLICY "Users can view their own messages" ON public.messages FOR SELECT 
 -- Name: notifications Users can view their own notifications; Type: POLICY; Schema: public; Owner: -
 --
 
+DROP POLICY IF EXISTS "Users can view their own notifications" ON public.notifications;
 CREATE POLICY "Users can view their own notifications" ON public.notifications FOR SELECT USING ((auth.uid() = user_id));
 
 
@@ -6910,6 +7088,7 @@ CREATE POLICY "Users can view their own notifications" ON public.notifications F
 -- Name: order_items Users can view their own order items; Type: POLICY; Schema: public; Owner: -
 --
 
+DROP POLICY IF EXISTS "Users can view their own order items" ON public.order_items;
 CREATE POLICY "Users can view their own order items" ON public.order_items FOR SELECT USING ((EXISTS ( SELECT 1
    FROM public.orders
   WHERE ((orders.id = order_items.order_id) AND (orders.user_id = auth.uid())))));
@@ -6919,6 +7098,7 @@ CREATE POLICY "Users can view their own order items" ON public.order_items FOR S
 -- Name: orders Users can view their own orders; Type: POLICY; Schema: public; Owner: -
 --
 
+DROP POLICY IF EXISTS "Users can view their own orders" ON public.orders;
 CREATE POLICY "Users can view their own orders" ON public.orders FOR SELECT USING (((auth.uid() = user_id) OR (user_id IS NULL)));
 
 
@@ -6926,6 +7106,7 @@ CREATE POLICY "Users can view their own orders" ON public.orders FOR SELECT USIN
 -- Name: loyalty_points Users can view their own points; Type: POLICY; Schema: public; Owner: -
 --
 
+DROP POLICY IF EXISTS "Users can view their own points" ON public.loyalty_points;
 CREATE POLICY "Users can view their own points" ON public.loyalty_points FOR SELECT USING ((auth.uid() = user_id));
 
 
@@ -6933,6 +7114,7 @@ CREATE POLICY "Users can view their own points" ON public.loyalty_points FOR SEL
 -- Name: profiles Users can view their own profile; Type: POLICY; Schema: public; Owner: -
 --
 
+DROP POLICY IF EXISTS "Users can view their own profile" ON public.profiles;
 CREATE POLICY "Users can view their own profile" ON public.profiles FOR SELECT TO authenticated USING ((auth.uid() = id));
 
 
@@ -6940,6 +7122,7 @@ CREATE POLICY "Users can view their own profile" ON public.profiles FOR SELECT T
 -- Name: quotes Users can view their own quotes; Type: POLICY; Schema: public; Owner: -
 --
 
+DROP POLICY IF EXISTS "Users can view their own quotes" ON public.quotes;
 CREATE POLICY "Users can view their own quotes" ON public.quotes FOR SELECT USING (((auth.uid() = user_id) OR (customer_email = auth.email())));
 
 
@@ -6947,6 +7130,7 @@ CREATE POLICY "Users can view their own quotes" ON public.quotes FOR SELECT USIN
 -- Name: api_rate_limits Users can view their own rate limits; Type: POLICY; Schema: public; Owner: -
 --
 
+DROP POLICY IF EXISTS "Users can view their own rate limits" ON public.api_rate_limits;
 CREATE POLICY "Users can view their own rate limits" ON public.api_rate_limits FOR SELECT TO authenticated USING ((auth.uid() = user_id));
 
 
@@ -6954,6 +7138,7 @@ CREATE POLICY "Users can view their own rate limits" ON public.api_rate_limits F
 -- Name: user_roles Users can view their own roles; Type: POLICY; Schema: public; Owner: -
 --
 
+DROP POLICY IF EXISTS "Users can view their own roles" ON public.user_roles;
 CREATE POLICY "Users can view their own roles" ON public.user_roles FOR SELECT USING ((auth.uid() = user_id));
 
 
@@ -6961,6 +7146,7 @@ CREATE POLICY "Users can view their own roles" ON public.user_roles FOR SELECT U
 -- Name: gift_cards Users can view their received gift cards; Type: POLICY; Schema: public; Owner: -
 --
 
+DROP POLICY IF EXISTS "Users can view their received gift cards" ON public.gift_cards;
 CREATE POLICY "Users can view their received gift cards" ON public.gift_cards FOR SELECT USING ((recipient_email = auth.email()));
 
 

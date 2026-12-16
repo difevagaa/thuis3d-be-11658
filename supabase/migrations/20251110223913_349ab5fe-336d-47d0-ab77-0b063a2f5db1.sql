@@ -25,11 +25,13 @@ CREATE TABLE IF NOT EXISTS public.quantity_discount_tiers (
 ALTER TABLE public.quantity_discount_tiers ENABLE ROW LEVEL SECURITY;
 
 -- Políticas RLS
+DROP POLICY IF EXISTS "Anyone can view active discount tiers" ON public.quantity_discount_tiers;
 CREATE POLICY "Anyone can view active discount tiers"
   ON public.quantity_discount_tiers
   FOR SELECT
   USING (is_active = true);
 
+DROP POLICY IF EXISTS "Admins can manage discount tiers" ON public.quantity_discount_tiers;
 CREATE POLICY "Admins can manage discount tiers"
   ON public.quantity_discount_tiers
   FOR ALL
@@ -60,6 +62,7 @@ BEGIN
 END;
 $$ LANGUAGE plpgsql;
 
+DROP TRIGGER IF EXISTS quantity_discount_tiers_updated_at ON public.quantity_discount_tiers;
 CREATE TRIGGER quantity_discount_tiers_updated_at
   BEFORE UPDATE ON public.quantity_discount_tiers
   FOR EACH ROW

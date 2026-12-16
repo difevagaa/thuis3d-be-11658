@@ -39,11 +39,13 @@ ALTER TABLE public.product_customization_sections ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.product_section_colors ENABLE ROW LEVEL SECURITY;
 
 -- Políticas para product_customization_sections
+DROP POLICY IF EXISTS "Anyone can view customization sections" ON public.product_customization_sections;
 CREATE POLICY "Anyone can view customization sections"
   ON public.product_customization_sections
   FOR SELECT
   USING (true);
 
+DROP POLICY IF EXISTS "Admins can manage customization sections" ON public.product_customization_sections;
 CREATE POLICY "Admins can manage customization sections"
   ON public.product_customization_sections
   FOR ALL
@@ -51,11 +53,13 @@ CREATE POLICY "Admins can manage customization sections"
   WITH CHECK (has_role(auth.uid(), 'admin'::text));
 
 -- Políticas para product_section_colors
+DROP POLICY IF EXISTS "Anyone can view section colors" ON public.product_section_colors;
 CREATE POLICY "Anyone can view section colors"
   ON public.product_section_colors
   FOR SELECT
   USING (true);
 
+DROP POLICY IF EXISTS "Admins can manage section colors" ON public.product_section_colors;
 CREATE POLICY "Admins can manage section colors"
   ON public.product_section_colors
   FOR ALL
@@ -71,6 +75,7 @@ BEGIN
 END;
 $$ LANGUAGE plpgsql;
 
+DROP TRIGGER IF EXISTS update_customization_sections_timestamp ON public.product_customization_sections;
 CREATE TRIGGER update_customization_sections_timestamp
   BEFORE UPDATE ON public.product_customization_sections
   FOR EACH ROW

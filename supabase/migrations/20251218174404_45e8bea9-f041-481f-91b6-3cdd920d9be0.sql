@@ -1,5 +1,5 @@
 -- Create table for lithophany orders
-CREATE TABLE public.lithophany_orders (
+CREATE TABLE IF NOT EXISTS public.lithophany_orders (
   id UUID NOT NULL DEFAULT gen_random_uuid() PRIMARY KEY,
   user_id UUID REFERENCES auth.users(id),
   order_id UUID REFERENCES public.orders(id),
@@ -53,39 +53,45 @@ CREATE TABLE public.lithophany_orders (
 ALTER TABLE public.lithophany_orders ENABLE ROW LEVEL SECURITY;
 
 -- Policies
+DROP POLICY IF EXISTS "Users can view their own lithophany orders" ON public.lithophany_orders;
 CREATE POLICY "Users can view their own lithophany orders"
 ON public.lithophany_orders
 FOR SELECT
 USING (auth.uid() = user_id);
 
+DROP POLICY IF EXISTS "Users can create their own lithophany orders" ON public.lithophany_orders;
 CREATE POLICY "Users can create their own lithophany orders"
 ON public.lithophany_orders
 FOR INSERT
 WITH CHECK (auth.uid() = user_id);
 
+DROP POLICY IF EXISTS "Users can update their own draft orders" ON public.lithophany_orders;
 CREATE POLICY "Users can update their own draft orders"
 ON public.lithophany_orders
 FOR UPDATE
 USING (auth.uid() = user_id AND status = 'draft');
 
+DROP POLICY IF EXISTS "Admins can view all lithophany orders" ON public.lithophany_orders;
 CREATE POLICY "Admins can view all lithophany orders"
 ON public.lithophany_orders
 FOR SELECT
 USING (public.is_admin_or_superadmin(auth.uid()));
 
+DROP POLICY IF EXISTS "Admins can update all lithophany orders" ON public.lithophany_orders;
 CREATE POLICY "Admins can update all lithophany orders"
 ON public.lithophany_orders
 FOR UPDATE
 USING (public.is_admin_or_superadmin(auth.uid()));
 
 -- Create updated_at trigger
+DROP TRIGGER IF EXISTS update_lithophany_orders_updated_at ON public.lithophany_orders;
 CREATE TRIGGER update_lithophany_orders_updated_at
 BEFORE UPDATE ON public.lithophany_orders
 FOR EACH ROW
 EXECUTE FUNCTION public.update_updated_at_column();
 
 -- Create table for lamp templates
-CREATE TABLE public.lithophany_lamp_templates (
+CREATE TABLE IF NOT EXISTS public.lithophany_lamp_templates (
   id UUID NOT NULL DEFAULT gen_random_uuid() PRIMARY KEY,
   name TEXT NOT NULL,
   name_es TEXT,
@@ -135,12 +141,14 @@ CREATE TABLE public.lithophany_lamp_templates (
 ALTER TABLE public.lithophany_lamp_templates ENABLE ROW LEVEL SECURITY;
 
 -- Everyone can view active templates
+DROP POLICY IF EXISTS "Anyone can view active lamp templates" ON public.lithophany_lamp_templates;
 CREATE POLICY "Anyone can view active lamp templates"
 ON public.lithophany_lamp_templates
 FOR SELECT
 USING (is_active = true);
 
 -- Only admins can manage templates
+DROP POLICY IF EXISTS "Admins can manage lamp templates" ON public.lithophany_lamp_templates;
 CREATE POLICY "Admins can manage lamp templates"
 ON public.lithophany_lamp_templates
 FOR ALL
@@ -180,18 +188,22 @@ VALUES ('lithophany-files', 'lithophany-files', true)
 ON CONFLICT (id) DO NOTHING;
 
 -- Storage policies
+DROP POLICY IF EXISTS "Users can upload lithophany images" ON storage.objects;
 CREATE POLICY "Users can upload lithophany images"
 ON storage.objects FOR INSERT
 WITH CHECK (bucket_id = 'lithophany-files' AND auth.uid() IS NOT NULL);
 
+DROP POLICY IF EXISTS "Anyone can view lithophany files" ON storage.objects;
 CREATE POLICY "Anyone can view lithophany files"
 ON storage.objects FOR SELECT
 USING (bucket_id = 'lithophany-files');
 
+DROP POLICY IF EXISTS "Users can update their own lithophany files" ON storage.objects;
 CREATE POLICY "Users can update their own lithophany files"
 ON storage.objects FOR UPDATE
 USING (bucket_id = 'lithophany-files' AND auth.uid()::text = (storage.foldername(name))[1]);
 
+DROP POLICY IF EXISTS "Users can delete their own lithophany files" ON storage.objects;
 CREATE POLICY "Users can delete their own lithophany files"
 ON storage.objects FOR DELETE
 USING (bucket_id = 'lithophany-files' AND auth.uid()::text = (storage.foldername(name))[1]);

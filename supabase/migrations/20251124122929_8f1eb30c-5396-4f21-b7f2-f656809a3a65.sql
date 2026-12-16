@@ -21,7 +21,7 @@ BEGIN
           AND column_name = 'header_bg_color'
     ) THEN
         ALTER TABLE public.site_customization 
-        ADD COLUMN header_bg_color TEXT DEFAULT NULL;
+        ADD COLUMN IF NOT EXISTS header_bg_color TEXT DEFAULT NULL;
     END IF;
 
     -- Agregar selected_palette si no existe
@@ -32,7 +32,7 @@ BEGIN
           AND column_name = 'selected_palette'
     ) THEN
         ALTER TABLE public.site_customization 
-        ADD COLUMN selected_palette TEXT DEFAULT NULL;
+        ADD COLUMN IF NOT EXISTS selected_palette TEXT DEFAULT NULL;
     END IF;
 END $$;
 
@@ -89,19 +89,19 @@ ON UPDATE CASCADE;
 -- ============================================================================
 
 DROP INDEX IF EXISTS idx_banner_images_banner_id;
-CREATE INDEX idx_banner_images_banner_id 
+CREATE INDEX IF NOT EXISTS idx_banner_images_banner_id 
 ON public.banner_images(banner_id);
 
 DROP INDEX IF EXISTS idx_banner_images_display_order;
-CREATE INDEX idx_banner_images_display_order 
+CREATE INDEX IF NOT EXISTS idx_banner_images_display_order 
 ON public.banner_images(display_order);
 
 DROP INDEX IF EXISTS idx_banner_images_banner_display;
-CREATE INDEX idx_banner_images_banner_display 
+CREATE INDEX IF NOT EXISTS idx_banner_images_banner_display 
 ON public.banner_images(banner_id, display_order);
 
 DROP INDEX IF EXISTS idx_banner_images_active;
-CREATE INDEX idx_banner_images_active 
+CREATE INDEX IF NOT EXISTS idx_banner_images_active 
 ON public.banner_images(is_active) 
 WHERE is_active = true;
 
@@ -117,12 +117,14 @@ DROP POLICY IF EXISTS "banner_images_update_policy" ON public.banner_images;
 DROP POLICY IF EXISTS "banner_images_delete_policy" ON public.banner_images;
 
 -- Todos pueden ver imágenes
+DROP POLICY IF EXISTS "banner_images_select_policy" ON public.banner_images;
 CREATE POLICY "banner_images_select_policy" 
 ON public.banner_images
 FOR SELECT
 USING (true);
 
 -- Solo admins pueden insertar
+DROP POLICY IF EXISTS "banner_images_insert_policy" ON public.banner_images;
 CREATE POLICY "banner_images_insert_policy" 
 ON public.banner_images
 FOR INSERT
@@ -132,6 +134,7 @@ WITH CHECK (
 );
 
 -- Solo admins pueden actualizar
+DROP POLICY IF EXISTS "banner_images_update_policy" ON public.banner_images;
 CREATE POLICY "banner_images_update_policy" 
 ON public.banner_images
 FOR UPDATE
@@ -144,6 +147,7 @@ WITH CHECK (
 );
 
 -- Solo admins pueden eliminar
+DROP POLICY IF EXISTS "banner_images_delete_policy" ON public.banner_images;
 CREATE POLICY "banner_images_delete_policy" 
 ON public.banner_images
 FOR DELETE

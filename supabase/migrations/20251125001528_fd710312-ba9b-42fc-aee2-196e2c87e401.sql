@@ -9,7 +9,7 @@ BEGIN
     AND column_name = 'display_order'
   ) THEN
     ALTER TABLE public.homepage_sections 
-    ADD COLUMN display_order integer DEFAULT 0;
+    ADD COLUMN IF NOT EXISTS display_order integer DEFAULT 0;
   END IF;
 
   -- Add image_url for section images
@@ -20,7 +20,7 @@ BEGIN
     AND column_name = 'image_url'
   ) THEN
     ALTER TABLE public.homepage_sections 
-    ADD COLUMN image_url text;
+    ADD COLUMN IF NOT EXISTS image_url text;
   END IF;
 
   -- Add description for extended text
@@ -31,7 +31,7 @@ BEGIN
     AND column_name = 'description'
   ) THEN
     ALTER TABLE public.homepage_sections 
-    ADD COLUMN description text;
+    ADD COLUMN IF NOT EXISTS description text;
   END IF;
 
   -- Add background_color for custom section styling
@@ -42,7 +42,7 @@ BEGIN
     AND column_name = 'background_color'
   ) THEN
     ALTER TABLE public.homepage_sections 
-    ADD COLUMN background_color varchar(50);
+    ADD COLUMN IF NOT EXISTS background_color varchar(50);
   END IF;
 
   -- Add icon_name for section icons (lucide icon names)
@@ -53,7 +53,7 @@ BEGIN
     AND column_name = 'icon_name'
   ) THEN
     ALTER TABLE public.homepage_sections 
-    ADD COLUMN icon_name varchar(100);
+    ADD COLUMN IF NOT EXISTS icon_name varchar(100);
   END IF;
 END $$;
 

@@ -8,7 +8,7 @@ BEGIN
     AND column_name = 'display_order'
   ) THEN
     ALTER TABLE public.homepage_sections 
-    ADD COLUMN display_order integer DEFAULT 0;
+    ADD COLUMN IF NOT EXISTS display_order integer DEFAULT 0;
     
     -- Update existing records with sequential display_order based on created_at
     WITH numbered_sections AS (

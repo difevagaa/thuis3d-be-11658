@@ -84,8 +84,10 @@ DROP POLICY IF EXISTS "Admins can insert product roles" ON public.product_roles;
 DROP POLICY IF EXISTS "Admins can update product roles" ON public.product_roles;
 CREATE POLICY "Admins can delete product roles" ON public.product_roles
 FOR DELETE TO public USING (public.is_admin_or_superadmin(auth.uid()));
+DROP POLICY IF EXISTS "Admins can insert product roles" ON public.product_roles;
 CREATE POLICY "Admins can insert product roles" ON public.product_roles
 FOR INSERT TO public WITH CHECK (public.is_admin_or_superadmin(auth.uid()));
+DROP POLICY IF EXISTS "Admins can update product roles" ON public.product_roles;
 CREATE POLICY "Admins can update product roles" ON public.product_roles
 FOR UPDATE TO public USING (public.is_admin_or_superadmin(auth.uid())) WITH CHECK (public.is_admin_or_superadmin(auth.uid()));
 

@@ -14,6 +14,7 @@ DROP POLICY IF EXISTS "Users can upload quote files" ON storage.objects;
 DROP POLICY IF EXISTS "Anyone can upload quote files" ON storage.objects;
 
 -- Crear política para que CUALQUIERA pueda subir archivos (incluso sin autenticación)
+DROP POLICY IF EXISTS "Anyone can upload to quote-files" ON storage.objects;
 CREATE POLICY "Anyone can upload to quote-files"
 ON storage.objects
 FOR INSERT
@@ -21,6 +22,7 @@ TO public
 WITH CHECK (bucket_id = 'quote-files');
 
 -- Permitir que admins vean todos los archivos
+DROP POLICY IF EXISTS "Admins can view all quote files" ON storage.objects;
 CREATE POLICY "Admins can view all quote files"
 ON storage.objects
 FOR SELECT
@@ -35,6 +37,7 @@ USING (
 );
 
 -- Permitir que el usuario que subió el archivo lo vea
+DROP POLICY IF EXISTS "Users can view their own quote files" ON storage.objects;
 CREATE POLICY "Users can view their own quote files"
 ON storage.objects
 FOR SELECT

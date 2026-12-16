@@ -74,64 +74,76 @@ ALTER TABLE public.page_builder_templates ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.page_builder_history ENABLE ROW LEVEL SECURITY;
 
 -- RLS Policies for page_builder_pages
+DROP POLICY IF EXISTS "Admins can manage page builder pages" ON public.page_builder_pages;
 CREATE POLICY "Admins can manage page builder pages"
   ON public.page_builder_pages FOR ALL
   USING (has_role(auth.uid(), 'admin'));
 
+DROP POLICY IF EXISTS "Anyone can view enabled pages" ON public.page_builder_pages;
 CREATE POLICY "Anyone can view enabled pages"
   ON public.page_builder_pages FOR SELECT
   USING (is_enabled = true);
 
 -- RLS Policies for page_builder_sections
+DROP POLICY IF EXISTS "Admins can manage page builder sections" ON public.page_builder_sections;
 CREATE POLICY "Admins can manage page builder sections"
   ON public.page_builder_sections FOR ALL
   USING (has_role(auth.uid(), 'admin'));
 
+DROP POLICY IF EXISTS "Anyone can view visible sections" ON public.page_builder_sections;
 CREATE POLICY "Anyone can view visible sections"
   ON public.page_builder_sections FOR SELECT
   USING (is_visible = true);
 
 -- RLS Policies for page_builder_elements
+DROP POLICY IF EXISTS "Admins can manage page builder elements" ON public.page_builder_elements;
 CREATE POLICY "Admins can manage page builder elements"
   ON public.page_builder_elements FOR ALL
   USING (has_role(auth.uid(), 'admin'));
 
+DROP POLICY IF EXISTS "Anyone can view visible elements" ON public.page_builder_elements;
 CREATE POLICY "Anyone can view visible elements"
   ON public.page_builder_elements FOR SELECT
   USING (is_visible = true);
 
 -- RLS Policies for page_builder_templates
+DROP POLICY IF EXISTS "Admins can manage page builder templates" ON public.page_builder_templates;
 CREATE POLICY "Admins can manage page builder templates"
   ON public.page_builder_templates FOR ALL
   USING (has_role(auth.uid(), 'admin'));
 
+DROP POLICY IF EXISTS "Anyone can view active templates" ON public.page_builder_templates;
 CREATE POLICY "Anyone can view active templates"
   ON public.page_builder_templates FOR SELECT
   USING (is_active = true);
 
 -- RLS Policies for page_builder_history
+DROP POLICY IF EXISTS "Admins can view page builder history" ON public.page_builder_history;
 CREATE POLICY "Admins can view page builder history"
   ON public.page_builder_history FOR ALL
   USING (has_role(auth.uid(), 'admin'));
 
 -- Create indexes for performance
-CREATE INDEX idx_page_builder_sections_page_id ON public.page_builder_sections(page_id);
-CREATE INDEX idx_page_builder_sections_order ON public.page_builder_sections(page_id, display_order);
-CREATE INDEX idx_page_builder_elements_section_id ON public.page_builder_elements(section_id);
-CREATE INDEX idx_page_builder_elements_order ON public.page_builder_elements(section_id, display_order);
-CREATE INDEX idx_page_builder_history_page_id ON public.page_builder_history(page_id);
+CREATE INDEX IF NOT EXISTS idx_page_builder_sections_page_id ON public.page_builder_sections(page_id);
+CREATE INDEX IF NOT EXISTS idx_page_builder_sections_order ON public.page_builder_sections(page_id, display_order);
+CREATE INDEX IF NOT EXISTS idx_page_builder_elements_section_id ON public.page_builder_elements(section_id);
+CREATE INDEX IF NOT EXISTS idx_page_builder_elements_order ON public.page_builder_elements(section_id, display_order);
+CREATE INDEX IF NOT EXISTS idx_page_builder_history_page_id ON public.page_builder_history(page_id);
 
 -- Create trigger for updated_at
+DROP TRIGGER IF EXISTS update_page_builder_pages_updated_at ON public.page_builder_pages;
 CREATE TRIGGER update_page_builder_pages_updated_at
   BEFORE UPDATE ON public.page_builder_pages
   FOR EACH ROW
   EXECUTE FUNCTION public.update_updated_at_column();
 
+DROP TRIGGER IF EXISTS update_page_builder_sections_updated_at ON public.page_builder_sections;
 CREATE TRIGGER update_page_builder_sections_updated_at
   BEFORE UPDATE ON public.page_builder_sections
   FOR EACH ROW
   EXECUTE FUNCTION public.update_updated_at_column();
 
+DROP TRIGGER IF EXISTS update_page_builder_elements_updated_at ON public.page_builder_elements;
 CREATE TRIGGER update_page_builder_elements_updated_at
   BEFORE UPDATE ON public.page_builder_elements
   FOR EACH ROW

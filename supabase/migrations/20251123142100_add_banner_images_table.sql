@@ -26,22 +26,26 @@ COMMENT ON COLUMN public.banner_images.is_active IS 'Si la imagen está activa y
 ALTER TABLE public.banner_images ENABLE ROW LEVEL SECURITY;
 
 -- Política para SELECT: Todos pueden ver imágenes activas
+DROP POLICY IF EXISTS "banner_images_select_policy" ON public.banner_images;
 CREATE POLICY "banner_images_select_policy" ON public.banner_images
     FOR SELECT
     USING (true);
 
 -- Política para INSERT: Solo administradores
+DROP POLICY IF EXISTS "banner_images_insert_policy" ON public.banner_images;
 CREATE POLICY "banner_images_insert_policy" ON public.banner_images
     FOR INSERT
     WITH CHECK (public.has_role(auth.uid(), 'admin'::text));
 
 -- Política para UPDATE: Solo administradores
+DROP POLICY IF EXISTS "banner_images_update_policy" ON public.banner_images;
 CREATE POLICY "banner_images_update_policy" ON public.banner_images
     FOR UPDATE
     USING (public.has_role(auth.uid(), 'admin'::text))
     WITH CHECK (public.has_role(auth.uid(), 'admin'::text));
 
 -- Política para DELETE: Solo administradores
+DROP POLICY IF EXISTS "banner_images_delete_policy" ON public.banner_images;
 CREATE POLICY "banner_images_delete_policy" ON public.banner_images
     FOR DELETE
     USING (public.has_role(auth.uid(), 'admin'::text));
@@ -55,6 +59,7 @@ BEGIN
 END;
 $$ LANGUAGE plpgsql;
 
+DROP TRIGGER IF EXISTS update_banner_images_updated_at_trigger ON public.banner_images;
 CREATE TRIGGER update_banner_images_updated_at_trigger
     BEFORE UPDATE ON public.banner_images
     FOR EACH ROW

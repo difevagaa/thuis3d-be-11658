@@ -38,38 +38,45 @@ CREATE TABLE IF NOT EXISTS public.gallery_items (
 ALTER TABLE public.gallery_items ENABLE ROW LEVEL SECURITY;
 
 -- RLS Policies para gallery_items
+DROP POLICY IF EXISTS "Anyone can view published gallery items" ON public.gallery_items;
 CREATE POLICY "Anyone can view published gallery items"
 ON public.gallery_items
 FOR SELECT
 USING (is_published = true AND deleted_at IS NULL);
 
+DROP POLICY IF EXISTS "Admins can manage gallery items" ON public.gallery_items;
 CREATE POLICY "Admins can manage gallery items"
 ON public.gallery_items
 FOR ALL
 USING (has_role(auth.uid(), 'admin'));
 
 -- RLS Policies para storage.objects del bucket gallery-media
+DROP POLICY IF EXISTS "Anyone can view gallery media" ON storage.objects;
 CREATE POLICY "Anyone can view gallery media"
 ON storage.objects
 FOR SELECT
 USING (bucket_id = 'gallery-media');
 
+DROP POLICY IF EXISTS "Admins can upload gallery media" ON storage.objects;
 CREATE POLICY "Admins can upload gallery media"
 ON storage.objects
 FOR INSERT
 WITH CHECK (bucket_id = 'gallery-media' AND has_role(auth.uid(), 'admin'));
 
+DROP POLICY IF EXISTS "Admins can update gallery media" ON storage.objects;
 CREATE POLICY "Admins can update gallery media"
 ON storage.objects
 FOR UPDATE
 USING (bucket_id = 'gallery-media' AND has_role(auth.uid(), 'admin'));
 
+DROP POLICY IF EXISTS "Admins can delete gallery media" ON storage.objects;
 CREATE POLICY "Admins can delete gallery media"
 ON storage.objects
 FOR DELETE
 USING (bucket_id = 'gallery-media' AND has_role(auth.uid(), 'admin'));
 
 -- Trigger para updated_at
+DROP TRIGGER IF EXISTS update_gallery_items_updated_at ON public.gallery_items;
 CREATE TRIGGER update_gallery_items_updated_at
 BEFORE UPDATE ON public.gallery_items
 FOR EACH ROW

@@ -13,9 +13,9 @@ CREATE TABLE IF NOT EXISTS public.translations (
   UNIQUE(entity_type, entity_id, field_name, language)
 );
 
-CREATE INDEX idx_translations_lookup ON public.translations(entity_type, entity_id, field_name, language);
-CREATE INDEX idx_translations_entity ON public.translations(entity_type, entity_id);
-CREATE INDEX idx_translations_language ON public.translations(language);
+CREATE INDEX IF NOT EXISTS idx_translations_lookup ON public.translations(entity_type, entity_id, field_name, language);
+CREATE INDEX IF NOT EXISTS idx_translations_entity ON public.translations(entity_type, entity_id);
+CREATE INDEX IF NOT EXISTS idx_translations_language ON public.translations(language);
 
 -- Tabla para cola de traducciones pendientes
 CREATE TABLE IF NOT EXISTS public.translation_queue (
@@ -31,8 +31,8 @@ CREATE TABLE IF NOT EXISTS public.translation_queue (
   processed_at TIMESTAMPTZ
 );
 
-CREATE INDEX idx_queue_status ON public.translation_queue(status);
-CREATE INDEX idx_queue_entity ON public.translation_queue(entity_type, entity_id);
+CREATE INDEX IF NOT EXISTS idx_queue_status ON public.translation_queue(status);
+CREATE INDEX IF NOT EXISTS idx_queue_entity ON public.translation_queue(entity_type, entity_id);
 
 -- Tabla de configuración de traducción
 CREATE TABLE IF NOT EXISTS public.translation_settings (
@@ -59,6 +59,7 @@ BEGIN
 END;
 $$ LANGUAGE plpgsql;
 
+DROP TRIGGER IF EXISTS update_translations_updated_at ON public.translations;
 CREATE TRIGGER update_translations_updated_at
   BEFORE UPDATE ON public.translations
   FOR EACH ROW
@@ -127,51 +128,61 @@ END;
 $$ LANGUAGE plpgsql;
 
 -- Crear triggers para auto-cola de traducción
+DROP TRIGGER IF EXISTS queue_product_translations ON public.products;
 CREATE TRIGGER queue_product_translations
   AFTER INSERT OR UPDATE ON public.products
   FOR EACH ROW
   EXECUTE FUNCTION queue_translation();
 
+DROP TRIGGER IF EXISTS queue_category_translations ON public.categories;
 CREATE TRIGGER queue_category_translations
   AFTER INSERT OR UPDATE ON public.categories
   FOR EACH ROW
   EXECUTE FUNCTION queue_translation();
 
+DROP TRIGGER IF EXISTS queue_material_translations ON public.materials;
 CREATE TRIGGER queue_material_translations
   AFTER INSERT OR UPDATE ON public.materials
   FOR EACH ROW
   EXECUTE FUNCTION queue_translation();
 
+DROP TRIGGER IF EXISTS queue_color_translations ON public.colors;
 CREATE TRIGGER queue_color_translations
   AFTER INSERT OR UPDATE ON public.colors
   FOR EACH ROW
   EXECUTE FUNCTION queue_translation();
 
+DROP TRIGGER IF EXISTS queue_blog_post_translations ON public.blog_posts;
 CREATE TRIGGER queue_blog_post_translations
   AFTER INSERT OR UPDATE ON public.blog_posts
   FOR EACH ROW
   EXECUTE FUNCTION queue_translation();
 
+DROP TRIGGER IF EXISTS queue_page_translations ON public.pages;
 CREATE TRIGGER queue_page_translations
   AFTER INSERT OR UPDATE ON public.pages
   FOR EACH ROW
   EXECUTE FUNCTION queue_translation();
 
+DROP TRIGGER IF EXISTS queue_legal_page_translations ON public.legal_pages;
 CREATE TRIGGER queue_legal_page_translations
   AFTER INSERT OR UPDATE ON public.legal_pages
   FOR EACH ROW
   EXECUTE FUNCTION queue_translation();
 
+DROP TRIGGER IF EXISTS queue_banner_translations ON public.homepage_banners;
 CREATE TRIGGER queue_banner_translations
   AFTER INSERT OR UPDATE ON public.homepage_banners
   FOR EACH ROW
   EXECUTE FUNCTION queue_translation();
 
+DROP TRIGGER IF EXISTS queue_gallery_translations ON public.gallery_items;
 CREATE TRIGGER queue_gallery_translations
   AFTER INSERT OR UPDATE ON public.gallery_items
   FOR EACH ROW
   EXECUTE FUNCTION queue_translation();
 
+DROP TRIGGER IF EXISTS queue_footer_link_translations ON public.footer_links;
 CREATE TRIGGER queue_footer_link_translations
   AFTER INSERT OR UPDATE ON public.footer_links
   FOR EACH ROW
@@ -183,32 +194,38 @@ ALTER TABLE public.translation_queue ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.translation_settings ENABLE ROW LEVEL SECURITY;
 
 -- Todos pueden ver traducciones
+DROP POLICY IF EXISTS "Anyone can view translations" ON public.translations;
 CREATE POLICY "Anyone can view translations"
   ON public.translations FOR SELECT
   USING (true);
 
 -- Solo admins pueden gestionar traducciones
+DROP POLICY IF EXISTS "Admins can manage translations" ON public.translations;
 CREATE POLICY "Admins can manage translations"
   ON public.translations FOR ALL
   USING (has_role(auth.uid(), 'admin'))
   WITH CHECK (has_role(auth.uid(), 'admin'));
 
 -- Solo admins pueden ver y gestionar cola
+DROP POLICY IF EXISTS "Admins can view translation queue" ON public.translation_queue;
 CREATE POLICY "Admins can view translation queue"
   ON public.translation_queue FOR SELECT
   USING (has_role(auth.uid(), 'admin'));
 
+DROP POLICY IF EXISTS "Admins can manage translation queue" ON public.translation_queue;
 CREATE POLICY "Admins can manage translation queue"
   ON public.translation_queue FOR ALL
   USING (has_role(auth.uid(), 'admin'))
   WITH CHECK (has_role(auth.uid(), 'admin'));
 
 -- Todos pueden ver configuración
+DROP POLICY IF EXISTS "Anyone can view translation settings" ON public.translation_settings;
 CREATE POLICY "Anyone can view translation settings"
   ON public.translation_settings FOR SELECT
   USING (true);
 
 -- Solo admins pueden modificar configuración
+DROP POLICY IF EXISTS "Admins can manage translation settings" ON public.translation_settings;
 CREATE POLICY "Admins can manage translation settings"
   ON public.translation_settings FOR ALL
   USING (has_role(auth.uid(), 'admin'))

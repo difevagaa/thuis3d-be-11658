@@ -9,12 +9,14 @@
 -- ==================
 
 -- Users can view their own profile
+DROP POLICY IF EXISTS "Users can view own profile" ON public.profiles;
 CREATE POLICY "Users can view own profile"
 ON public.profiles FOR SELECT
 TO authenticated
 USING (auth.uid() = id);
 
 -- Users can update their own profile
+DROP POLICY IF EXISTS "Users can update own profile" ON public.profiles;
 CREATE POLICY "Users can update own profile"
 ON public.profiles FOR UPDATE
 TO authenticated
@@ -22,18 +24,21 @@ USING (auth.uid() = id)
 WITH CHECK (auth.uid() = id);
 
 -- Users can insert their own profile
+DROP POLICY IF EXISTS "Users can insert own profile" ON public.profiles;
 CREATE POLICY "Users can insert own profile"
 ON public.profiles FOR INSERT
 TO authenticated
 WITH CHECK (auth.uid() = id);
 
 -- Admins can view all profiles
+DROP POLICY IF EXISTS "Admins can view all profiles" ON public.profiles;
 CREATE POLICY "Admins can view all profiles"
 ON public.profiles FOR SELECT
 TO authenticated
 USING (public.is_admin_or_superadmin(auth.uid()));
 
 -- Admins can update all profiles
+DROP POLICY IF EXISTS "Admins can update all profiles" ON public.profiles;
 CREATE POLICY "Admins can update all profiles"
 ON public.profiles FOR UPDATE
 TO authenticated
@@ -45,12 +50,14 @@ WITH CHECK (public.is_admin_or_superadmin(auth.uid()));
 -- ==================
 
 -- Users can view their own notifications
+DROP POLICY IF EXISTS "Users can view own notifications" ON public.notifications;
 CREATE POLICY "Users can view own notifications"
 ON public.notifications FOR SELECT
 TO authenticated
 USING (auth.uid() = user_id);
 
 -- Users can update their own notifications (mark read)
+DROP POLICY IF EXISTS "Users can update own notifications" ON public.notifications;
 CREATE POLICY "Users can update own notifications"
 ON public.notifications FOR UPDATE
 TO authenticated
@@ -58,18 +65,21 @@ USING (auth.uid() = user_id)
 WITH CHECK (auth.uid() = user_id);
 
 -- Users can delete their own notifications
+DROP POLICY IF EXISTS "Users can delete own notifications" ON public.notifications;
 CREATE POLICY "Users can delete own notifications"
 ON public.notifications FOR DELETE
 TO authenticated
 USING (auth.uid() = user_id);
 
 -- Admins can view all notifications
+DROP POLICY IF EXISTS "Admins can view all notifications" ON public.notifications;
 CREATE POLICY "Admins can view all notifications"
 ON public.notifications FOR SELECT
 TO authenticated
 USING (public.is_admin_or_superadmin(auth.uid()));
 
 -- Admins can update all notifications
+DROP POLICY IF EXISTS "Admins can update all notifications" ON public.notifications;
 CREATE POLICY "Admins can update all notifications"
 ON public.notifications FOR UPDATE
 TO authenticated

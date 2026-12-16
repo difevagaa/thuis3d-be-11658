@@ -22,6 +22,7 @@ DROP POLICY IF EXISTS "Users can view gift cards they purchased" ON public.gift_
 
 -- 4. Crear nuevas políticas RLS para gift_cards
 -- Permitir a cualquier usuario autenticado crear tarjetas de regalo
+DROP POLICY IF EXISTS "Authenticated users can insert gift cards" ON public.gift_cards;
 CREATE POLICY "Authenticated users can insert gift cards"
 ON public.gift_cards
 FOR INSERT
@@ -29,6 +30,7 @@ TO authenticated
 WITH CHECK (true);
 
 -- Permitir ver tarjetas según el email del destinatario
+DROP POLICY IF EXISTS "Users can view gift cards sent to their email" ON public.gift_cards;
 CREATE POLICY "Users can view gift cards sent to their email"
 ON public.gift_cards
 FOR SELECT
@@ -38,6 +40,7 @@ USING (
 );
 
 -- Admins pueden ver todas las tarjetas
+DROP POLICY IF EXISTS "Admins can view all gift cards" ON public.gift_cards;
 CREATE POLICY "Admins can view all gift cards"
 ON public.gift_cards
 FOR SELECT
@@ -45,6 +48,7 @@ TO authenticated
 USING (public.has_role(auth.uid(), 'admin'));
 
 -- Admins pueden actualizar tarjetas
+DROP POLICY IF EXISTS "Admins can update all gift cards" ON public.gift_cards;
 CREATE POLICY "Admins can update all gift cards"
 ON public.gift_cards
 FOR UPDATE
@@ -53,6 +57,7 @@ USING (public.has_role(auth.uid(), 'admin'))
 WITH CHECK (public.has_role(auth.uid(), 'admin'));
 
 -- Admins pueden eliminar tarjetas
+DROP POLICY IF EXISTS "Admins can delete gift cards" ON public.gift_cards;
 CREATE POLICY "Admins can delete gift cards"
 ON public.gift_cards
 FOR DELETE
@@ -71,12 +76,14 @@ FOR INSERT
 TO authenticated
 WITH CHECK (auth.uid() = user_id);
 
+DROP POLICY IF EXISTS "Users can view their own orders" ON public.orders;
 CREATE POLICY "Users can view their own orders"
 ON public.orders
 FOR SELECT
 TO authenticated
 USING (auth.uid() = user_id OR public.has_role(auth.uid(), 'admin'));
 
+DROP POLICY IF EXISTS "Admins can update all orders" ON public.orders;
 CREATE POLICY "Admins can update all orders"
 ON public.orders
 FOR UPDATE
@@ -95,24 +102,28 @@ DROP POLICY IF EXISTS "Admins can view all quotes" ON public.quotes;
 DROP POLICY IF EXISTS "Admins can update quotes" ON public.quotes;
 
 -- Permitir a usuarios autenticados Y anónimos crear cotizaciones
+DROP POLICY IF EXISTS "Anyone can insert quotes" ON public.quotes;
 CREATE POLICY "Anyone can insert quotes"
 ON public.quotes
 FOR INSERT
 TO authenticated, anon
 WITH CHECK (true);
 
+DROP POLICY IF EXISTS "Users can view their own quotes" ON public.quotes;
 CREATE POLICY "Users can view their own quotes"
 ON public.quotes
 FOR SELECT
 TO authenticated
 USING (auth.uid() = user_id OR public.has_role(auth.uid(), 'admin'));
 
+DROP POLICY IF EXISTS "Admins can view all quotes" ON public.quotes;
 CREATE POLICY "Admins can view all quotes"
 ON public.quotes
 FOR SELECT
 TO authenticated
 USING (public.has_role(auth.uid(), 'admin'));
 
+DROP POLICY IF EXISTS "Admins can update quotes" ON public.quotes;
 CREATE POLICY "Admins can update quotes"
 ON public.quotes
 FOR UPDATE

@@ -15,12 +15,14 @@ CREATE TABLE IF NOT EXISTS public.preview_3d_models (
 ALTER TABLE public.preview_3d_models ENABLE ROW LEVEL SECURITY;
 
 -- Políticas: cualquiera puede ver modelos activos
+DROP POLICY IF EXISTS "Anyone can view active preview models" ON public.preview_3d_models;
 CREATE POLICY "Anyone can view active preview models"
 ON public.preview_3d_models
 FOR SELECT
 USING (is_active = true);
 
 -- Solo admins pueden gestionar modelos
+DROP POLICY IF EXISTS "Admins can manage preview models" ON public.preview_3d_models;
 CREATE POLICY "Admins can manage preview models"
 ON public.preview_3d_models
 FOR ALL
@@ -33,6 +35,7 @@ USING (
 );
 
 -- Trigger para updated_at
+DROP TRIGGER IF EXISTS update_preview_3d_models_updated_at ON public.preview_3d_models;
 CREATE TRIGGER update_preview_3d_models_updated_at
 BEFORE UPDATE ON public.preview_3d_models
 FOR EACH ROW

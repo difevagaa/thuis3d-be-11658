@@ -137,6 +137,7 @@ BEGIN
       AND tablename = 'user_roles' 
       AND policyname = 'Los usuarios pueden ver sus propios roles'
   ) THEN
+    DROP POLICY IF EXISTS "Los usuarios pueden ver sus propios roles" ON public.user_roles;
     CREATE POLICY "Los usuarios pueden ver sus propios roles"
       ON public.user_roles 
       FOR SELECT
@@ -157,6 +158,7 @@ BEGIN
       AND tablename = 'user_roles' 
       AND policyname = 'Admins pueden ver todos los roles'
   ) THEN
+    DROP POLICY IF EXISTS "Admins pueden ver todos los roles" ON public.user_roles;
     CREATE POLICY "Admins pueden ver todos los roles"
       ON public.user_roles 
       FOR SELECT
@@ -177,6 +179,7 @@ BEGIN
       AND tablename = 'user_roles' 
       AND policyname = 'Solo admins pueden insertar roles'
   ) THEN
+    DROP POLICY IF EXISTS "Solo admins pueden insertar roles" ON public.user_roles;
     CREATE POLICY "Solo admins pueden insertar roles"
       ON public.user_roles 
       FOR INSERT
@@ -197,6 +200,7 @@ BEGIN
       AND tablename = 'user_roles' 
       AND policyname = 'Solo admins pueden actualizar roles'
   ) THEN
+    DROP POLICY IF EXISTS "Solo admins pueden actualizar roles" ON public.user_roles;
     CREATE POLICY "Solo admins pueden actualizar roles"
       ON public.user_roles 
       FOR UPDATE
@@ -217,6 +221,7 @@ BEGIN
       AND tablename = 'user_roles' 
       AND policyname = 'Solo admins pueden eliminar roles'
   ) THEN
+    DROP POLICY IF EXISTS "Solo admins pueden eliminar roles" ON public.user_roles;
     CREATE POLICY "Solo admins pueden eliminar roles"
       ON public.user_roles 
       FOR DELETE

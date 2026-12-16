@@ -7,31 +7,37 @@
 -- =====================================================
 
 -- Users can view their own quotes
+DROP POLICY IF EXISTS "quotes_user_select" ON public.quotes;
 CREATE POLICY "quotes_user_select" ON public.quotes
   FOR SELECT TO authenticated
   USING (auth.uid() = user_id);
 
 -- Admins can view all quotes
+DROP POLICY IF EXISTS "quotes_admin_select" ON public.quotes;
 CREATE POLICY "quotes_admin_select" ON public.quotes
   FOR SELECT TO authenticated
   USING (public.is_admin_or_superadmin(auth.uid()));
 
 -- Users can create quotes with their own user_id
+DROP POLICY IF EXISTS "quotes_user_insert" ON public.quotes;
 CREATE POLICY "quotes_user_insert" ON public.quotes
   FOR INSERT TO authenticated
   WITH CHECK (auth.uid() = user_id);
 
 -- Users can update their own quotes (for approve/reject)
+DROP POLICY IF EXISTS "quotes_user_update" ON public.quotes;
 CREATE POLICY "quotes_user_update" ON public.quotes
   FOR UPDATE TO authenticated
   USING (auth.uid() = user_id);
 
 -- Admins can update any quote
+DROP POLICY IF EXISTS "quotes_admin_update" ON public.quotes;
 CREATE POLICY "quotes_admin_update" ON public.quotes
   FOR UPDATE TO authenticated
   USING (public.is_admin_or_superadmin(auth.uid()));
 
 -- Admins can delete (soft) any quote
+DROP POLICY IF EXISTS "quotes_admin_delete" ON public.quotes;
 CREATE POLICY "quotes_admin_delete" ON public.quotes
   FOR DELETE TO authenticated
   USING (public.is_admin_or_superadmin(auth.uid()));
@@ -40,31 +46,37 @@ CREATE POLICY "quotes_admin_delete" ON public.quotes
 -- =====================================================
 
 -- Users can view their own invoices
+DROP POLICY IF EXISTS "invoices_user_select" ON public.invoices;
 CREATE POLICY "invoices_user_select" ON public.invoices
   FOR SELECT TO authenticated
   USING (auth.uid() = user_id);
 
 -- Admins can view all invoices
+DROP POLICY IF EXISTS "invoices_admin_select" ON public.invoices;
 CREATE POLICY "invoices_admin_select" ON public.invoices
   FOR SELECT TO authenticated
   USING (public.is_admin_or_superadmin(auth.uid()));
 
 -- Users can create invoices with their own user_id (for automation)
+DROP POLICY IF EXISTS "invoices_user_insert" ON public.invoices;
 CREATE POLICY "invoices_user_insert" ON public.invoices
   FOR INSERT TO authenticated
   WITH CHECK (auth.uid() = user_id);
 
 -- Admins can insert any invoice
+DROP POLICY IF EXISTS "invoices_admin_insert" ON public.invoices;
 CREATE POLICY "invoices_admin_insert" ON public.invoices
   FOR INSERT TO authenticated
   WITH CHECK (public.is_admin_or_superadmin(auth.uid()));
 
 -- Admins can update any invoice
+DROP POLICY IF EXISTS "invoices_admin_update" ON public.invoices;
 CREATE POLICY "invoices_admin_update" ON public.invoices
   FOR UPDATE TO authenticated
   USING (public.is_admin_or_superadmin(auth.uid()));
 
 -- Admins can delete invoices
+DROP POLICY IF EXISTS "invoices_admin_delete" ON public.invoices;
 CREATE POLICY "invoices_admin_delete" ON public.invoices
   FOR DELETE TO authenticated
   USING (public.is_admin_or_superadmin(auth.uid()));
@@ -73,6 +85,7 @@ CREATE POLICY "invoices_admin_delete" ON public.invoices
 -- =====================================================
 
 -- Users can view items of their own invoices
+DROP POLICY IF EXISTS "invoice_items_user_select" ON public.invoice_items;
 CREATE POLICY "invoice_items_user_select" ON public.invoice_items
   FOR SELECT TO authenticated
   USING (
@@ -84,16 +97,19 @@ CREATE POLICY "invoice_items_user_select" ON public.invoice_items
   );
 
 -- Admins can view all invoice items
+DROP POLICY IF EXISTS "invoice_items_admin_select" ON public.invoice_items;
 CREATE POLICY "invoice_items_admin_select" ON public.invoice_items
   FOR SELECT TO authenticated
   USING (public.is_admin_or_superadmin(auth.uid()));
 
 -- Admins can insert invoice items
+DROP POLICY IF EXISTS "invoice_items_admin_insert" ON public.invoice_items;
 CREATE POLICY "invoice_items_admin_insert" ON public.invoice_items
   FOR INSERT TO authenticated
   WITH CHECK (public.is_admin_or_superadmin(auth.uid()));
 
 -- Users can insert invoice items for their own invoices (automation)
+DROP POLICY IF EXISTS "invoice_items_user_insert" ON public.invoice_items;
 CREATE POLICY "invoice_items_user_insert" ON public.invoice_items
   FOR INSERT TO authenticated
   WITH CHECK (
@@ -105,6 +121,7 @@ CREATE POLICY "invoice_items_user_insert" ON public.invoice_items
   );
 
 -- Admins can update invoice items
+DROP POLICY IF EXISTS "invoice_items_admin_update" ON public.invoice_items;
 CREATE POLICY "invoice_items_admin_update" ON public.invoice_items
   FOR UPDATE TO authenticated
   USING (public.is_admin_or_superadmin(auth.uid()));
@@ -158,6 +175,7 @@ BEGIN
 END;
 $$;
 
+DROP TRIGGER IF EXISTS trg_sync_invoice_payment_to_order ON public.invoices;
 CREATE TRIGGER trg_sync_invoice_payment_to_order
   AFTER UPDATE OF payment_status ON public.invoices
   FOR EACH ROW
@@ -189,6 +207,7 @@ BEGIN
 END;
 $$;
 
+DROP TRIGGER IF EXISTS trg_sync_order_payment_to_invoice ON public.orders;
 CREATE TRIGGER trg_sync_order_payment_to_invoice
   AFTER UPDATE OF payment_status ON public.orders
   FOR EACH ROW

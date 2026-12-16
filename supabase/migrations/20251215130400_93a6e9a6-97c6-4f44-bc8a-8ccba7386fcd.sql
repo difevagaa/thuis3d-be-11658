@@ -23,8 +23,10 @@ DROP POLICY IF EXISTS "banner_images_insert_policy" ON public.banner_images;
 DROP POLICY IF EXISTS "banner_images_update_policy" ON public.banner_images;
 CREATE POLICY "banner_images_delete_policy" ON public.banner_images
 FOR DELETE TO authenticated USING (public.is_admin_or_superadmin(auth.uid()));
+DROP POLICY IF EXISTS "banner_images_insert_policy" ON public.banner_images;
 CREATE POLICY "banner_images_insert_policy" ON public.banner_images
 FOR INSERT TO authenticated WITH CHECK (public.is_admin_or_superadmin(auth.uid()));
+DROP POLICY IF EXISTS "banner_images_update_policy" ON public.banner_images;
 CREATE POLICY "banner_images_update_policy" ON public.banner_images
 FOR UPDATE TO authenticated USING (public.is_admin_or_superadmin(auth.uid())) WITH CHECK (public.is_admin_or_superadmin(auth.uid()));
 
@@ -39,8 +41,10 @@ DROP POLICY IF EXISTS "Admins can insert blog post roles" ON public.blog_post_ro
 DROP POLICY IF EXISTS "Admins can update blog post roles" ON public.blog_post_roles;
 CREATE POLICY "Admins can delete blog post roles" ON public.blog_post_roles
 FOR DELETE TO public USING (public.is_admin_or_superadmin(auth.uid()));
+DROP POLICY IF EXISTS "Admins can insert blog post roles" ON public.blog_post_roles;
 CREATE POLICY "Admins can insert blog post roles" ON public.blog_post_roles
 FOR INSERT TO public WITH CHECK (public.is_admin_or_superadmin(auth.uid()));
+DROP POLICY IF EXISTS "Admins can update blog post roles" ON public.blog_post_roles;
 CREATE POLICY "Admins can update blog post roles" ON public.blog_post_roles
 FOR UPDATE TO public USING (public.is_admin_or_superadmin(auth.uid())) WITH CHECK (public.is_admin_or_superadmin(auth.uid()));
 
@@ -149,12 +153,16 @@ DROP POLICY IF EXISTS "Admins can delete gift cards" ON public.gift_cards;
 DROP POLICY IF EXISTS "Admins can manage gift cards" ON public.gift_cards;
 DROP POLICY IF EXISTS "Admins can update all gift cards" ON public.gift_cards;
 DROP POLICY IF EXISTS "Admins can view all gift cards" ON public.gift_cards;
+DROP POLICY IF EXISTS "Admins can delete gift cards" ON public.gift_cards;
 CREATE POLICY "Admins can delete gift cards" ON public.gift_cards
 FOR DELETE TO authenticated USING (public.is_admin_or_superadmin(auth.uid()));
+DROP POLICY IF EXISTS "Admins can manage gift cards" ON public.gift_cards;
 CREATE POLICY "Admins can manage gift cards" ON public.gift_cards
 FOR ALL TO authenticated USING (public.is_admin_or_superadmin(auth.uid())) WITH CHECK (public.is_admin_or_superadmin(auth.uid()));
+DROP POLICY IF EXISTS "Admins can update all gift cards" ON public.gift_cards;
 CREATE POLICY "Admins can update all gift cards" ON public.gift_cards
 FOR UPDATE TO authenticated USING (public.is_admin_or_superadmin(auth.uid())) WITH CHECK (public.is_admin_or_superadmin(auth.uid()));
+DROP POLICY IF EXISTS "Admins can view all gift cards" ON public.gift_cards;
 CREATE POLICY "Admins can view all gift cards" ON public.gift_cards
 FOR SELECT TO authenticated USING (public.is_admin_or_superadmin(auth.uid()));
 

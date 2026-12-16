@@ -1,5 +1,6 @@
 
 -- Fix 1: Add missing SELECT policy for orders (users can view their own orders)
+DROP POLICY IF EXISTS "orders_user_select" ON public.orders;
 CREATE POLICY "orders_user_select" ON public.orders
   FOR SELECT TO authenticated
   USING (auth.uid() = user_id);

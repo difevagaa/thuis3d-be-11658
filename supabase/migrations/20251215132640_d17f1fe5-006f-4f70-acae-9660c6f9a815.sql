@@ -87,6 +87,7 @@ DROP POLICY IF EXISTS "Admins can update all orders" ON public.orders;
 DROP POLICY IF EXISTS "Admins can delete orders" ON public.orders;
 
 -- Crear política unificada para admins
+DROP POLICY IF EXISTS "Admin full access to orders" ON public.orders;
 CREATE POLICY "Admin full access to orders"
 ON public.orders
 FOR ALL

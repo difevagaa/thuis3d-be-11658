@@ -72,19 +72,23 @@ ALTER TABLE public.homepage_quick_access_cards ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.homepage_features ENABLE ROW LEVEL SECURITY;
 
 -- Políticas: Todos pueden leer
+DROP POLICY IF EXISTS "Todos pueden leer homepage_sections" ON public.homepage_sections;
 CREATE POLICY "Todos pueden leer homepage_sections"
   ON public.homepage_sections FOR SELECT
   USING (true);
 
+DROP POLICY IF EXISTS "Todos pueden leer homepage_quick_access_cards" ON public.homepage_quick_access_cards;
 CREATE POLICY "Todos pueden leer homepage_quick_access_cards"
   ON public.homepage_quick_access_cards FOR SELECT
   USING (true);
 
+DROP POLICY IF EXISTS "Todos pueden leer homepage_features" ON public.homepage_features;
 CREATE POLICY "Todos pueden leer homepage_features"
   ON public.homepage_features FOR SELECT
   USING (true);
 
 -- Políticas: Solo admins pueden modificar
+DROP POLICY IF EXISTS "Solo admins pueden insertar homepage_sections" ON public.homepage_sections;
 CREATE POLICY "Solo admins pueden insertar homepage_sections"
   ON public.homepage_sections FOR INSERT
   WITH CHECK (
@@ -94,6 +98,7 @@ CREATE POLICY "Solo admins pueden insertar homepage_sections"
     )
   );
 
+DROP POLICY IF EXISTS "Solo admins pueden actualizar homepage_sections" ON public.homepage_sections;
 CREATE POLICY "Solo admins pueden actualizar homepage_sections"
   ON public.homepage_sections FOR UPDATE
   USING (
@@ -103,6 +108,7 @@ CREATE POLICY "Solo admins pueden actualizar homepage_sections"
     )
   );
 
+DROP POLICY IF EXISTS "Solo admins pueden eliminar homepage_sections" ON public.homepage_sections;
 CREATE POLICY "Solo admins pueden eliminar homepage_sections"
   ON public.homepage_sections FOR DELETE
   USING (
@@ -112,6 +118,7 @@ CREATE POLICY "Solo admins pueden eliminar homepage_sections"
     )
   );
 
+DROP POLICY IF EXISTS "Solo admins pueden insertar homepage_quick_access_cards" ON public.homepage_quick_access_cards;
 CREATE POLICY "Solo admins pueden insertar homepage_quick_access_cards"
   ON public.homepage_quick_access_cards FOR INSERT
   WITH CHECK (
@@ -121,6 +128,7 @@ CREATE POLICY "Solo admins pueden insertar homepage_quick_access_cards"
     )
   );
 
+DROP POLICY IF EXISTS "Solo admins pueden actualizar homepage_quick_access_cards" ON public.homepage_quick_access_cards;
 CREATE POLICY "Solo admins pueden actualizar homepage_quick_access_cards"
   ON public.homepage_quick_access_cards FOR UPDATE
   USING (
@@ -130,6 +138,7 @@ CREATE POLICY "Solo admins pueden actualizar homepage_quick_access_cards"
     )
   );
 
+DROP POLICY IF EXISTS "Solo admins pueden eliminar homepage_quick_access_cards" ON public.homepage_quick_access_cards;
 CREATE POLICY "Solo admins pueden eliminar homepage_quick_access_cards"
   ON public.homepage_quick_access_cards FOR DELETE
   USING (
@@ -139,6 +148,7 @@ CREATE POLICY "Solo admins pueden eliminar homepage_quick_access_cards"
     )
   );
 
+DROP POLICY IF EXISTS "Solo admins pueden insertar homepage_features" ON public.homepage_features;
 CREATE POLICY "Solo admins pueden insertar homepage_features"
   ON public.homepage_features FOR INSERT
   WITH CHECK (
@@ -148,6 +158,7 @@ CREATE POLICY "Solo admins pueden insertar homepage_features"
     )
   );
 
+DROP POLICY IF EXISTS "Solo admins pueden actualizar homepage_features" ON public.homepage_features;
 CREATE POLICY "Solo admins pueden actualizar homepage_features"
   ON public.homepage_features FOR UPDATE
   USING (
@@ -157,6 +168,7 @@ CREATE POLICY "Solo admins pueden actualizar homepage_features"
     )
   );
 
+DROP POLICY IF EXISTS "Solo admins pueden eliminar homepage_features" ON public.homepage_features;
 CREATE POLICY "Solo admins pueden eliminar homepage_features"
   ON public.homepage_features FOR DELETE
   USING (
@@ -167,16 +179,19 @@ CREATE POLICY "Solo admins pueden eliminar homepage_features"
   );
 
 -- Triggers para traducción automática
+DROP TRIGGER IF EXISTS queue_homepage_sections_translation ON public.homepage_sections;
 CREATE TRIGGER queue_homepage_sections_translation
   AFTER INSERT OR UPDATE ON public.homepage_sections
   FOR EACH ROW
   EXECUTE FUNCTION public.queue_translation();
 
+DROP TRIGGER IF EXISTS queue_homepage_quick_access_cards_translation ON public.homepage_quick_access_cards;
 CREATE TRIGGER queue_homepage_quick_access_cards_translation
   AFTER INSERT OR UPDATE ON public.homepage_quick_access_cards
   FOR EACH ROW
   EXECUTE FUNCTION public.queue_translation();
 
+DROP TRIGGER IF EXISTS queue_homepage_features_translation ON public.homepage_features;
 CREATE TRIGGER queue_homepage_features_translation
   AFTER INSERT OR UPDATE ON public.homepage_features
   FOR EACH ROW

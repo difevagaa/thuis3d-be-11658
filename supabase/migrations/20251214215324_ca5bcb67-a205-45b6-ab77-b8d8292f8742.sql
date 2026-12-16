@@ -85,12 +85,14 @@ CREATE TABLE IF NOT EXISTS public.footer_settings (
 ALTER TABLE public.footer_settings ENABLE ROW LEVEL SECURITY;
 
 -- Políticas RLS - Lectura pública
+DROP POLICY IF EXISTS "Footer settings are publicly readable" ON public.footer_settings;
 CREATE POLICY "Footer settings are publicly readable"
 ON public.footer_settings
 FOR SELECT
 USING (true);
 
 -- Políticas RLS - Solo admins pueden modificar
+DROP POLICY IF EXISTS "Only admins can modify footer settings" ON public.footer_settings;
 CREATE POLICY "Only admins can modify footer settings"
 ON public.footer_settings
 FOR ALL
@@ -105,6 +107,7 @@ USING (
 INSERT INTO public.footer_settings (id) VALUES (gen_random_uuid());
 
 -- Trigger para updated_at
+DROP TRIGGER IF EXISTS update_footer_settings_updated_at ON public.footer_settings;
 CREATE TRIGGER update_footer_settings_updated_at
 BEFORE UPDATE ON public.footer_settings
 FOR EACH ROW

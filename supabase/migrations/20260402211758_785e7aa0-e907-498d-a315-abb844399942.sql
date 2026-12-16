@@ -1,12 +1,14 @@
 -- Enable RLS on role_change_audit
 ALTER TABLE public.role_change_audit ENABLE ROW LEVEL SECURITY;
 
+DROP POLICY IF EXISTS "Admins can view role change audit" ON public.role_change_audit;
 CREATE POLICY "Admins can view role change audit"
 ON public.role_change_audit
 FOR SELECT
 TO authenticated
 USING (public.has_role(auth.uid(), 'admin'));
 
+DROP POLICY IF EXISTS "System can insert role change audit" ON public.role_change_audit;
 CREATE POLICY "System can insert role change audit"
 ON public.role_change_audit
 FOR INSERT

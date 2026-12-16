@@ -24,6 +24,7 @@ END $$;
 
 -- Crear políticas separadas por operación para user_roles
 -- SELECT: usuarios ven sus propios roles, admins ven todos
+DROP POLICY IF EXISTS "Users can view their own roles" ON public.user_roles;
 CREATE POLICY "Users can view their own roles" 
 ON public.user_roles
 FOR SELECT
@@ -31,6 +32,7 @@ TO authenticated
 USING (auth.uid() = user_id OR public.is_admin_or_superadmin(auth.uid()));
 
 -- INSERT: solo admins pueden insertar
+DROP POLICY IF EXISTS "Admins can insert roles" ON public.user_roles;
 CREATE POLICY "Admins can insert roles" 
 ON public.user_roles
 FOR INSERT
@@ -38,6 +40,7 @@ TO authenticated
 WITH CHECK (public.is_admin_or_superadmin(auth.uid()));
 
 -- UPDATE: solo admins pueden actualizar
+DROP POLICY IF EXISTS "Admins can update roles" ON public.user_roles;
 CREATE POLICY "Admins can update roles" 
 ON public.user_roles
 FOR UPDATE
@@ -46,6 +49,7 @@ USING (public.is_admin_or_superadmin(auth.uid()))
 WITH CHECK (public.is_admin_or_superadmin(auth.uid()));
 
 -- DELETE: solo admins pueden eliminar
+DROP POLICY IF EXISTS "Admins can delete roles" ON public.user_roles;
 CREATE POLICY "Admins can delete roles" 
 ON public.user_roles
 FOR DELETE

@@ -4,7 +4,7 @@
 -- =============================================
 
 -- 1. inventory_items
-CREATE TABLE public.inventory_items (
+CREATE TABLE IF NOT EXISTS public.inventory_items (
   id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
   name text NOT NULL,
   type text NOT NULL DEFAULT 'filament',
@@ -33,7 +33,7 @@ CREATE TABLE public.inventory_items (
 );
 
 -- 2. inventory_movements
-CREATE TABLE public.inventory_movements (
+CREATE TABLE IF NOT EXISTS public.inventory_movements (
   id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
   inventory_item_id uuid NOT NULL REFERENCES public.inventory_items(id) ON DELETE CASCADE,
   movement_type text NOT NULL DEFAULT 'adjustment',
@@ -49,7 +49,7 @@ CREATE TABLE public.inventory_movements (
 );
 
 -- 3. inventory_production_logs
-CREATE TABLE public.inventory_production_logs (
+CREATE TABLE IF NOT EXISTS public.inventory_production_logs (
   id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
   order_id uuid REFERENCES public.orders(id) ON DELETE SET NULL,
   order_item_id uuid,
@@ -76,22 +76,26 @@ ALTER TABLE public.inventory_movements ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.inventory_production_logs ENABLE ROW LEVEL SECURITY;
 
 -- RLS Policies: Admin/Superadmin only
+DROP POLICY IF EXISTS "Admins can manage inventory_items" ON public.inventory_items;
 CREATE POLICY "Admins can manage inventory_items" ON public.inventory_items
   FOR ALL TO authenticated
   USING (public.has_role(auth.uid(), 'admin'))
   WITH CHECK (public.has_role(auth.uid(), 'admin'));
 
+DROP POLICY IF EXISTS "Admins can manage inventory_movements" ON public.inventory_movements;
 CREATE POLICY "Admins can manage inventory_movements" ON public.inventory_movements
   FOR ALL TO authenticated
   USING (public.has_role(auth.uid(), 'admin'))
   WITH CHECK (public.has_role(auth.uid(), 'admin'));
 
+DROP POLICY IF EXISTS "Admins can manage inventory_production_logs" ON public.inventory_production_logs;
 CREATE POLICY "Admins can manage inventory_production_logs" ON public.inventory_production_logs
   FOR ALL TO authenticated
   USING (public.has_role(auth.uid(), 'admin'))
   WITH CHECK (public.has_role(auth.uid(), 'admin'));
 
 -- Updated_at trigger for inventory_items
+DROP TRIGGER IF EXISTS update_inventory_items_updated_at ON public.inventory_items;
 CREATE TRIGGER update_inventory_items_updated_at
   BEFORE UPDATE ON public.inventory_items
   FOR EACH ROW

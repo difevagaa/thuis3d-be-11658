@@ -53,6 +53,7 @@ FOR SELECT
 USING (is_active = true);
 
 -- Allow admins to view ALL zones (including inactive) for management
+DROP POLICY IF EXISTS "Admins can view all shipping zones" ON public.shipping_zones;
 CREATE POLICY "Admins can view all shipping zones" 
 ON public.shipping_zones 
 FOR SELECT 
@@ -70,6 +71,7 @@ FOR SELECT
 USING (is_enabled = true);
 
 -- Allow admins to view ALL postal codes (including disabled) for management
+DROP POLICY IF EXISTS "Admins can view all postal codes" ON public.shipping_postal_codes;
 CREATE POLICY "Admins can view all postal codes" 
 ON public.shipping_postal_codes 
 FOR SELECT 
@@ -87,6 +89,7 @@ FOR SELECT
 USING (is_enabled = true);
 
 -- Allow admins to view ALL countries (including disabled) for management
+DROP POLICY IF EXISTS "Admins can view all shipping countries" ON public.shipping_countries;
 CREATE POLICY "Admins can view all shipping countries" 
 ON public.shipping_countries 
 FOR SELECT 
@@ -98,12 +101,14 @@ DROP POLICY IF EXISTS "Anyone can view product shipping rates" ON public.product
 DROP POLICY IF EXISTS "Admins can view all product shipping rates" ON public.product_shipping_rates;
 
 -- Allow anyone to view enabled shipping rates (for checkout)
+DROP POLICY IF EXISTS "Anyone can view enabled product shipping rates" ON public.product_shipping_rates;
 CREATE POLICY "Anyone can view enabled product shipping rates" 
 ON public.product_shipping_rates 
 FOR SELECT 
 USING (is_enabled = true);
 
 -- Allow admins to view ALL shipping rates for management
+DROP POLICY IF EXISTS "Admins can view all product shipping rates" ON public.product_shipping_rates;
 CREATE POLICY "Admins can view all product shipping rates" 
 ON public.product_shipping_rates 
 FOR SELECT 

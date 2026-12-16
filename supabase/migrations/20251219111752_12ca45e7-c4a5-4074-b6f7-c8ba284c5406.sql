@@ -19,10 +19,12 @@ DROP POLICY IF EXISTS "Users can delete own uploads" ON storage.objects;
 DROP POLICY IF EXISTS "Service role full access to uploads" ON storage.objects;
 
 -- Public read access
+DROP POLICY IF EXISTS "Public read access for uploads" ON storage.objects;
 CREATE POLICY "Public read access for uploads" ON storage.objects
   FOR SELECT USING (bucket_id = 'uploads');
 
 -- Authenticated users can upload
+DROP POLICY IF EXISTS "Authenticated users can upload to uploads" ON storage.objects;
 CREATE POLICY "Authenticated users can upload to uploads" ON storage.objects
   FOR INSERT WITH CHECK (
     bucket_id = 'uploads' 
@@ -30,6 +32,7 @@ CREATE POLICY "Authenticated users can upload to uploads" ON storage.objects
   );
 
 -- Users can update their own files
+DROP POLICY IF EXISTS "Users can update own uploads" ON storage.objects;
 CREATE POLICY "Users can update own uploads" ON storage.objects
   FOR UPDATE USING (
     bucket_id = 'uploads' 
@@ -37,6 +40,7 @@ CREATE POLICY "Users can update own uploads" ON storage.objects
   );
 
 -- Users can delete their own files
+DROP POLICY IF EXISTS "Users can delete own uploads" ON storage.objects;
 CREATE POLICY "Users can delete own uploads" ON storage.objects
   FOR DELETE USING (
     bucket_id = 'uploads' 
@@ -54,18 +58,23 @@ DROP POLICY IF EXISTS "Admins can view all lithophany orders" ON public.lithopha
 DROP POLICY IF EXISTS "Admins can update all lithophany orders" ON public.lithophany_orders;
 
 -- RLS policies for lithophany_orders
+DROP POLICY IF EXISTS "Users can view own lithophany orders" ON public.lithophany_orders;
 CREATE POLICY "Users can view own lithophany orders" ON public.lithophany_orders
   FOR SELECT USING (auth.uid() = user_id);
 
+DROP POLICY IF EXISTS "Users can create own lithophany orders" ON public.lithophany_orders;
 CREATE POLICY "Users can create own lithophany orders" ON public.lithophany_orders
   FOR INSERT WITH CHECK (auth.uid() = user_id);
 
+DROP POLICY IF EXISTS "Users can update own lithophany orders" ON public.lithophany_orders;
 CREATE POLICY "Users can update own lithophany orders" ON public.lithophany_orders
   FOR UPDATE USING (auth.uid() = user_id);
 
+DROP POLICY IF EXISTS "Admins can view all lithophany orders" ON public.lithophany_orders;
 CREATE POLICY "Admins can view all lithophany orders" ON public.lithophany_orders
   FOR SELECT USING (public.has_role(auth.uid(), 'admin'));
 
+DROP POLICY IF EXISTS "Admins can update all lithophany orders" ON public.lithophany_orders;
 CREATE POLICY "Admins can update all lithophany orders" ON public.lithophany_orders
   FOR UPDATE USING (public.has_role(auth.uid(), 'admin'));
 

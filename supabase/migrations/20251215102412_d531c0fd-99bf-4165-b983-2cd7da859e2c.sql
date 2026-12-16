@@ -125,36 +125,43 @@ ALTER TABLE public.email_campaign_recipients ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.email_automations ENABLE ROW LEVEL SECURITY;
 
 -- RLS Policies for admins only
+DROP POLICY IF EXISTS "Admins can manage email_templates" ON public.email_templates;
 CREATE POLICY "Admins can manage email_templates" ON public.email_templates
   FOR ALL USING (
     EXISTS (SELECT 1 FROM user_roles WHERE user_id = auth.uid() AND role = 'admin')
   );
 
+DROP POLICY IF EXISTS "Admins can manage email_campaigns" ON public.email_campaigns;
 CREATE POLICY "Admins can manage email_campaigns" ON public.email_campaigns
   FOR ALL USING (
     EXISTS (SELECT 1 FROM user_roles WHERE user_id = auth.uid() AND role = 'admin')
   );
 
+DROP POLICY IF EXISTS "Admins can manage email_logs" ON public.email_logs;
 CREATE POLICY "Admins can manage email_logs" ON public.email_logs
   FOR ALL USING (
     EXISTS (SELECT 1 FROM user_roles WHERE user_id = auth.uid() AND role = 'admin')
   );
 
+DROP POLICY IF EXISTS "Admins can manage email_settings" ON public.email_settings;
 CREATE POLICY "Admins can manage email_settings" ON public.email_settings
   FOR ALL USING (
     EXISTS (SELECT 1 FROM user_roles WHERE user_id = auth.uid() AND role = 'admin')
   );
 
+DROP POLICY IF EXISTS "Admins can manage email_subscribers" ON public.email_subscribers;
 CREATE POLICY "Admins can manage email_subscribers" ON public.email_subscribers
   FOR ALL USING (
     EXISTS (SELECT 1 FROM user_roles WHERE user_id = auth.uid() AND role = 'admin')
   );
 
+DROP POLICY IF EXISTS "Admins can manage email_campaign_recipients" ON public.email_campaign_recipients;
 CREATE POLICY "Admins can manage email_campaign_recipients" ON public.email_campaign_recipients
   FOR ALL USING (
     EXISTS (SELECT 1 FROM user_roles WHERE user_id = auth.uid() AND role = 'admin')
   );
 
+DROP POLICY IF EXISTS "Admins can manage email_automations" ON public.email_automations;
 CREATE POLICY "Admins can manage email_automations" ON public.email_automations
   FOR ALL USING (
     EXISTS (SELECT 1 FROM user_roles WHERE user_id = auth.uid() AND role = 'admin')
