@@ -416,7 +416,7 @@ export const FooterConfigurable = () => {
               <ul className="space-y-1.5 md:space-y-2">
                 {settings.show_faq_link && (
                   <li>
-                    <Link to="/page/faq" className="text-muted-foreground hover:text-primary transition-colors" style={linkStyle}>
+                    <Link to="/#faq" className="text-muted-foreground hover:text-primary transition-colors" style={linkStyle}>
                       {t('help.faq')}
                     </Link>
                   </li>

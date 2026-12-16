@@ -1,5 +1,5 @@
 import { lazyRetry } from "@/lib/lazyRetry";
-import { lazy, Suspense } from "react";
+import { lazy, Suspense, useEffect } from "react";
 import { Link } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { useQuery } from "@tanstack/react-query";
@@ -38,6 +38,13 @@ const Home = () => {
 
 const HomeDesign = () => {
   const { i18n } = useTranslation();
+  // Enlaces como /#faq: bajar a la sección al abrir la portada
+  useEffect(() => {
+    const id = window.location.hash.slice(1);
+    if (!id) return;
+    const timer = setTimeout(() => document.getElementById(id)?.scrollIntoView({ behavior: "smooth" }), 300);
+    return () => clearTimeout(timer);
+  }, []);
   const lang = pickLang(i18n.language);
   const t = (k: keyof typeof UI) => tr(UI[k], lang);
 
@@ -231,7 +238,7 @@ const HomeDesign = () => {
       </Section>
 
       {/* FAQ */}
-      <Section className="bg-surface">
+      <Section id="faq" className="bg-surface scroll-mt-20">
         <Reveal className="mx-auto max-w-3xl">
           <Headline className="mb-8 text-center">{t("faqTitle")}</Headline>
           <Accordion type="single" collapsible className="rounded-3xl bg-white px-6">
