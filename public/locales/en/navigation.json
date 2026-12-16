@@ -18,5 +18,8 @@
   "myInvoices": "Invoices",
   "viewAll": "View All",
   "settings": "Settings",
-  "lithophanes": "Lithophanes"
+  "lithophanes": "Lithophanes",
+  "services": "Services",
+  "materials": "Materials",
+  "contact": "Contact"
 }

@@ -109,9 +109,9 @@ export const Layout = ({ children }: LayoutProps) => {
     <div className="min-h-screen flex flex-col">
       {/* Header */}
       <header 
-        className="sticky top-0 z-50 w-full border-b border-border/50 bg-background/95 backdrop-blur-md supports-[backdrop-filter]:bg-background/80"
+        className="sticky top-0 z-50 w-full border-b border-black/5 backdrop-blur-xl backdrop-saturate-150"
         style={{ 
-          backgroundColor: 'var(--home-menu-bg, var(--header-bg, hsl(var(--background))))',
+          backgroundColor: 'var(--home-menu-bg, var(--header-bg, rgb(255 255 255 / 0.78)))',
           color: 'var(--home-menu-text, var(--header-text, inherit))'
         }}
       >
@@ -134,52 +134,23 @@ export const Layout = ({ children }: LayoutProps) => {
                     </div>
                   </SheetHeader>
                   <nav className="flex flex-col p-3 gap-1">
-                    <Button
-                      variant="ghost"
-                      className="justify-start text-sm h-11 rounded-lg"
-                      onClick={() => handleNavigate("/")}
-                    >
-                      <Home className="mr-2 h-4 w-4" />
-                      {t('home')}
-                    </Button>
-                    <Button
-                      variant="ghost"
-                      className="justify-start text-sm h-11 rounded-lg"
-                      onClick={() => handleNavigate("/productos")}
-                    >
-                      <Package className="mr-2 h-4 w-4" />
-                      {t('products')}
-                    </Button>
-                    <Button
-                      variant="ghost"
-                      className="justify-start text-sm h-11 rounded-lg"
-                      onClick={() => handleNavigate("/cotizaciones")}
-                    >
-                      <Search className="mr-2 h-4 w-4" />
-                      {t('quotes')}
-                    </Button>
-                    <Button
-                      variant="ghost"
-                      className="justify-start text-sm h-11 rounded-lg"
-                      onClick={() => handleNavigate("/tarjetas-regalo")}
-                    >
-                      <Gift className="mr-2 h-4 w-4" />
-                      {t('giftCards')}
-                    </Button>
-                    <Button
-                      variant="ghost"
-                      className="justify-start text-sm h-11 rounded-lg"
-                      onClick={() => handleNavigate("/blog")}
-                    >
-                      {t('blog')}
-                    </Button>
-                    <Button
-                      variant="ghost"
-                      className="justify-start text-sm h-11 rounded-lg"
-                      onClick={() => handleNavigate("/galeria")}
-                    >
-                      {t('gallery')}
-                    </Button>
+                    {[
+                      { path: '/', label: t('home'), icon: Home },
+                      { path: '/diensten', label: t('services', 'Diensten') },
+                      { path: '/productos', label: t('products'), icon: Package },
+                      { path: '/cotizaciones', label: t('quotes'), icon: Search },
+                      { path: '/litofanias', label: t('lithophanes', 'Litofanías') },
+                      { path: '/materialen', label: t('materials', 'Materialen') },
+                      { path: '/tarjetas-regalo', label: t('giftCards'), icon: Gift },
+                      { path: '/galeria', label: t('gallery') },
+                      { path: '/blog', label: t('blog') },
+                      { path: '/contact', label: t('contact', 'Contact') },
+                    ].map(({ path, label, icon: ItemIcon }) => (
+                      <Button key={path} variant="ghost" className="justify-start text-sm h-11 rounded-lg" onClick={() => handleNavigate(path)}>
+                        {ItemIcon ? <ItemIcon className="mr-2 h-4 w-4" /> : <span className="mr-2 w-4" />}
+                        {label}
+                      </Button>
+                    ))}
                     
                     {user && (
                       <>
@@ -253,21 +224,21 @@ export const Layout = ({ children }: LayoutProps) => {
             {/* Desktop Navigation */}
             <nav className="hidden md:flex items-center gap-1 lg:gap-2">
               {[
-                { path: '/', label: t('home') },
+                { path: '/diensten', label: t('services', 'Diensten') },
                 { path: '/productos', label: t('products') },
                 { path: '/cotizaciones', label: t('quotes') },
                 { path: '/litofanias', label: t('lithophanes', 'Litofanías') },
-                { path: '/tarjetas-regalo', label: t('giftCards') },
-                { path: '/blog', label: t('blog') },
+                { path: '/materialen', label: t('materials', 'Materialen') },
                 { path: '/galeria', label: t('gallery') },
+                { path: '/contact', label: t('contact', 'Contact') },
               ].map(({ path, label }) => (
                 <Link 
                   key={path} 
                   to={path} 
                   className={`text-sm font-medium px-3 py-1.5 rounded-lg transition-all duration-200 whitespace-nowrap ${
                     isActive(path) 
-                      ? 'text-primary bg-primary/10 font-semibold' 
-                      : 'hover:text-primary hover:bg-accent/50'
+                      ? 'text-foreground font-semibold' 
+                      : 'text-foreground/70 hover:text-foreground'
                   }`}
                 >
                   {label}

@@ -16,6 +16,10 @@ import { ErrorBoundary } from "./components/ErrorBoundary";
 import Home from "./pages/Home";
 import Auth from "./pages/Auth";
 const Products = lazy(() => import("./pages/Products"));
+const ServicesIndex = lazy(() => import("./pages/Services").then((m) => ({ default: m.ServicesIndex })));
+const ServiceDetail = lazy(() => import("./pages/Services").then((m) => ({ default: m.ServiceDetail })));
+const MaterialsGuide = lazy(() => import("./pages/Materials"));
+const Contact = lazy(() => import("./pages/Contact"));
 const ProductDetail = lazy(() => import("./pages/ProductDetail"));
 const Cart = lazy(() => import("./pages/Cart"));
 const PublicQuotes = lazy(() => import("./pages/Quotes"));
@@ -161,6 +165,10 @@ const App = () => {
             <Route path="/pago" element={<Layout><Payment /></Layout>} />
             <Route path="/page/:slug" element={<Layout><StaticPage /></Layout>} />
             <Route path="/litofanias" element={<Layout><Lithophany /></Layout>} />
+            <Route path="/diensten" element={<Layout><ServicesIndex /></Layout>} />
+            <Route path="/diensten/:slug" element={<Layout><ServiceDetail /></Layout>} />
+            <Route path="/materialen" element={<Layout><MaterialsGuide /></Layout>} />
+            <Route path="/contact" element={<Layout><Contact /></Layout>} />
             <Route path="/legal/:type" element={<Layout><LegalPage /></Layout>} />
             <Route path="/mi-cuenta" element={<Layout><MyAccount /></Layout>} />
             <Route path="/pedido/:id" element={<Layout><OrderDetail /></Layout>} />

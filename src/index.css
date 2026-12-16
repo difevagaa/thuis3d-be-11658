@@ -5,9 +5,9 @@
 @layer base {
   :root {
     /* Modern Fresh Theme - Deep Navy + Electric Coral */
-    --background: 220 20% 97%;
-    --foreground: 222 47% 11%;
-    --home-hero-bg: 220 30% 96%;
+    --background: 0 0% 100%;
+    --foreground: 240 3% 11%;
+    --home-hero-bg: 240 9% 96%;
 
     /* Card & Surface */
     --card: 0 0% 100%;
@@ -16,9 +16,9 @@
     --popover-foreground: 222 47% 11%;
 
     /* Primary - Electric Coral */
-    --primary: 12 90% 58%;
+    --primary: 211 100% 44%;
     --primary-foreground: 0 0% 100%;
-    --primary-glow: 12 95% 65%;
+    --primary-glow: 211 100% 60%;
 
     /* Secondary - Soft Slate */
     --secondary: 220 14% 93%;
@@ -51,12 +51,12 @@
     /* UI Elements */
     --border: 220 13% 91%;
     --input: 220 13% 91%;
-    --ring: 12 90% 58%;
-    --radius: 0.625rem;
+    --ring: 211 100% 50%;
+    --radius: 0.875rem;
     
     /* Fonts */
-    --font-heading: "Playfair Display", serif;
-    --font-body: "Inter", sans-serif;
+    --font-heading: "Inter", -apple-system, BlinkMacSystemFont, "SF Pro Display", sans-serif;
+    --font-body: "Inter", -apple-system, BlinkMacSystemFont, "SF Pro Text", sans-serif;
 
     /* Gradients - Modern & Bold */
     --gradient-primary: linear-gradient(135deg, hsl(12 90% 58%) 0%, hsl(340 82% 52%) 100%);

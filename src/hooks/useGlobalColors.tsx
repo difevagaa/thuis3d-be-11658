@@ -78,6 +78,18 @@ interface PaletteData {
   dark: PaletteTheme;
 }
 
+
+/** Carga una fuente de Google Fonts bajo demanda (index.html solo incluye Inter) */
+const loadedFonts = new Set<string>(['Inter']);
+export function ensureGoogleFont(family?: string | null) {
+  if (!family || loadedFonts.has(family) || /^(system-ui|serif|sans-serif|Georgia|Arial)$/i.test(family)) return;
+  loadedFonts.add(family);
+  const link = document.createElement('link');
+  link.rel = 'stylesheet';
+  link.href = `https://fonts.googleapis.com/css2?family=${encodeURIComponent(family).replace(/%20/g, '+')}:wght@400;500;600;700&display=swap`;
+  document.head.appendChild(link);
+}
+
 // Hook to load and apply global colors from database
 export const useGlobalColors = () => {
   useEffect(() => {
@@ -115,8 +127,8 @@ export const useGlobalColors = () => {
             const fonts = JSON.parse(cachedFonts);
             logger.log('🔤 [useGlobalColors] Aplicando fuentes desde caché primero');
             const root = document.documentElement;
-            if (fonts.font_heading) root.style.setProperty('--font-heading', `"${fonts.font_heading}", serif`);
-            if (fonts.font_body) root.style.setProperty('--font-body', `"${fonts.font_body}", sans-serif`);
+            if (fonts.font_heading) { ensureGoogleFont(fonts.font_heading); root.style.setProperty('--font-heading', `"${fonts.font_heading}", serif`); }
+            if (fonts.font_body) { ensureGoogleFont(fonts.font_body); root.style.setProperty('--font-body', `"${fonts.font_body}", sans-serif`); }
             if (fonts.base_font_size) root.style.setProperty('--base-font-size', `${fonts.base_font_size}px`);
             if (fonts.heading_size_h1) root.style.setProperty('--heading-size-h1', `${fonts.heading_size_h1}px`);
             if (fonts.heading_size_h2) root.style.setProperty('--heading-size-h2', `${fonts.heading_size_h2}px`);
@@ -155,8 +167,8 @@ export const useGlobalColors = () => {
               if (parsed.background_hsl) root.style.setProperty('--background', parsed.background_hsl);
               if (parsed.home_hero_bg_hsl) root.style.setProperty('--home-hero-bg', parsed.home_hero_bg_hsl);
               if (parsed.card_bg_hsl) root.style.setProperty('--card', parsed.card_bg_hsl);
-              if (parsed.font_heading) root.style.setProperty('--font-heading', `"${parsed.font_heading}", serif`);
-              if (parsed.font_body) root.style.setProperty('--font-body', `"${parsed.font_body}", sans-serif`);
+              if (parsed.font_heading) { ensureGoogleFont(parsed.font_heading); root.style.setProperty('--font-heading', `"${parsed.font_heading}", serif`); }
+              if (parsed.font_body) { ensureGoogleFont(parsed.font_body); root.style.setProperty('--font-body', `"${parsed.font_body}", sans-serif`); }
               if (parsed.border_radius) root.style.setProperty('--radius', parsed.border_radius);
             } catch (e) {
               logger.warn('⚠️ Error al parsear tema en caché');
@@ -369,7 +381,7 @@ const saveToLocalStorage = (data: ThemeCustomization) => {
     home_hero_bg_hsl: hexToHSL(data.home_hero_bg_color || '#FEF2F2'),
     card_bg_color: data.card_bg_color,
     card_bg_hsl: hexToHSL(data.card_bg_color || '#FFFFFF'),
-    font_heading: data.font_heading || 'Playfair Display',
+    font_heading: data.font_heading || 'Inter',
     font_body: data.font_body || 'Inter',
     border_radius: data.border_radius || '0.75rem'
   };
@@ -427,11 +439,11 @@ const applyColors = (customization: ThemeCustomization) => {
   
   // Update fonts
   if (customization.font_heading) {
-    root.style.setProperty('--font-heading', `"${customization.font_heading}", serif`);
+    ensureGoogleFont(customization.font_heading); root.style.setProperty('--font-heading', `"${customization.font_heading}", serif`);
   }
   
   if (customization.font_body) {
-    root.style.setProperty('--font-body', `"${customization.font_body}", sans-serif`);
+    ensureGoogleFont(customization.font_body); root.style.setProperty('--font-body', `"${customization.font_body}", sans-serif`);
   }
   
   // Update border radius
