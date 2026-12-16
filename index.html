@@ -68,11 +68,11 @@
     
     <!-- Open Graph / Facebook -->
     <meta property="og:type" content="website" />
-    <meta property="og:url" content="https://thuis3d.be/" />
+    <meta property="og:url" content="%VITE_SITE_URL%/" />
     <meta property="og:site_name" content="Thuis3D.be" />
     <meta property="og:title" content="Thuis3D.be - Professionele 3D Printservice in België" />
     <meta property="og:description" content="Professionele 3D printservice in Sint-Niklaas en heel België. Op maat gemaakte prototypes en onderdelen. Snelle levering, gratis offerte." />
-    <meta property="og:image" content="https://thuis3d.be/og-image.png" />
+    <meta property="og:image" content="%VITE_SITE_URL%/og-image.png" />
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
     <meta property="og:image:alt" content="Thuis3D.be - Professionele 3D Printservice" />
@@ -83,20 +83,20 @@
     <!-- Twitter -->
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:site" content="@thuis3d" />
-    <meta name="twitter:url" content="https://thuis3d.be/" />
+    <meta name="twitter:url" content="%VITE_SITE_URL%/" />
     <meta name="twitter:title" content="Thuis3D.be - Professionele 3D Printservice in België" />
     <meta name="twitter:description" content="Professionele 3D printservice in Sint-Niklaas en heel België. Op maat gemaakte prototypes en onderdelen. Snelle levering, gratis offerte." />
-    <meta name="twitter:image" content="https://thuis3d.be/og-image.png" />
+    <meta name="twitter:image" content="%VITE_SITE_URL%/og-image.png" />
     <meta name="twitter:image:alt" content="Thuis3D.be - Professionele 3D Printservice" />
     
     <!-- Canonical URL -->
-    <link rel="canonical" href="https://thuis3d.be/" />
+    <link rel="canonical" href="%VITE_SITE_URL%/" />
     
     <!-- Alternate Language Links for Multilingual SEO -->
-    <link rel="alternate" hreflang="nl-BE" href="https://thuis3d.be/" />
-    <link rel="alternate" hreflang="en" href="https://thuis3d.be/" />
-    <link rel="alternate" hreflang="es" href="https://thuis3d.be/" />
-    <link rel="alternate" hreflang="x-default" href="https://thuis3d.be/" />
+    <link rel="alternate" hreflang="nl-BE" href="%VITE_SITE_URL%/" />
+    <link rel="alternate" hreflang="en" href="%VITE_SITE_URL%/" />
+    <link rel="alternate" hreflang="es" href="%VITE_SITE_URL%/" />
+    <link rel="alternate" hreflang="x-default" href="%VITE_SITE_URL%/" />
 
     <!-- Content Language -->
     <meta http-equiv="content-language" content="nl,en,es" />
@@ -106,10 +106,10 @@
     {
       "@context": "https://schema.org",
       "@type": "LocalBusiness",
-      "@id": "https://thuis3d.be#business",
+      "@id": "%VITE_SITE_URL%#business",
       "name": "Thuis3D.be",
       "description": "Professionele 3D printservice in Sint-Niklaas en heel België. Op maat gemaakte prototypes, onderdelen en producten van hoge kwaliteit.",
-      "url": "https://thuis3d.be",
+      "url": "%VITE_SITE_URL%",
       "email": "info@thuis3d.be",
       "address": {
         "@type": "PostalAddress",
@@ -145,12 +145,12 @@
       "@context": "https://schema.org",
       "@type": "WebSite",
       "name": "Thuis3D.be",
-      "url": "https://thuis3d.be",
+      "url": "%VITE_SITE_URL%",
       "potentialAction": {
         "@type": "SearchAction",
         "target": {
           "@type": "EntryPoint",
-          "urlTemplate": "https://thuis3d.be/productos?search={search_term_string}"
+          "urlTemplate": "%VITE_SITE_URL%/productos?search={search_term_string}"
         },
         "query-input": "required name=search_term_string"
       }
@@ -234,6 +234,13 @@
     <div id="app-loading-overlay" style="position:fixed;top:0;left:0;width:100%;height:100%;background:#f8f9fa;z-index:99999;display:flex;align-items:center;justify-content:center;transition:opacity 0.3s ease">
       <div style="width:36px;height:36px;border:3px solid #e5e7eb;border-top-color:#6b7280;border-radius:50%;animation:spin .7s linear infinite"></div>
     </div>
+    <script>
+      // Seguridad: quitar la pantalla de carga aunque falle la conexión con la base de datos
+      setTimeout(function () {
+        var o = document.getElementById('app-loading-overlay');
+        if (o) { o.style.opacity = '0'; setTimeout(function () { o.remove(); }, 300); }
+      }, 4000);
+    </script>
     <style>@keyframes spin{to{transform:rotate(360deg)}}</style>
     
     <div id="root"></div>

@@ -72,7 +72,8 @@ export function SEOHead({
     loadSeoData();
   }, [location.pathname]);
 
-  const BASE_URL = 'https://thuis3d.be';
+  // Dirección pública de la web (la define el workflow según haya dominio propio o no)
+  const BASE_URL = (import.meta.env.VITE_SITE_URL || 'https://thuis3d.be').replace(/\/$/, '');
   const finalTitle = title || seoData?.page_title || globalSettings?.site_title || "Thuis3D.be - Professionele 3D Printservice";
   const finalDescription = description || seoData?.meta_description || globalSettings?.site_description || "Professionele 3D printservice in Sint-Niklaas en heel België. Op maat gemaakte prototypes en onderdelen.";
   
