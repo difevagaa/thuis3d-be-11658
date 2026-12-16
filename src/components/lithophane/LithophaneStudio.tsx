@@ -289,9 +289,9 @@ export function LithophaneStudio() {
 
       const up = async (name: string, data: Blob, type: string) => {
         const path = `${folder}/${name}`;
-        const { error } = await supabase.storage.from("uploads").upload(path, data, { contentType: type, upsert: true });
+        const { error } = await supabase.storage.from("lithophany-files").upload(path, data, { contentType: type });
         if (error) throw error;
-        return supabase.storage.from("uploads").getPublicUrl(path).data.publicUrl;
+        return supabase.storage.from("lithophany-files").getPublicUrl(path).data.publicUrl;
       };
       const [originalUrl, previewPublic, stlUrl] = await Promise.all([
         up("original.png", dataUrlToBlob(imageSrc), dataUrlToBlob(imageSrc).type),
