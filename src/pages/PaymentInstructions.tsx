@@ -8,7 +8,7 @@ import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import { logger } from "@/lib/logger";
 import { handleSupabaseError } from "@/lib/errorHandler";
-import { createOrder, createOrderItems, convertCartToOrderItems, linkLithophanyOrders, generateOrderNotes } from "@/lib/paymentUtils";
+import { createOrder, createOrderItems, convertCartToOrderItems, linkLithophanyOrders, generateOrderNotes, redeemGiftCard } from "@/lib/paymentUtils";
 
 export default function PaymentInstructions() {
   const location = useLocation();
@@ -34,6 +34,9 @@ export default function PaymentInstructions() {
 
       const pendingOrder = JSON.parse(pendingOrderStr);
       const { cartItems, shippingInfo, total, method, subtotal: orderSubtotal, tax: orderTax, shipping: orderShipping, orderNumber: persistedOrderNumber } = pendingOrder;
+      // Descuentos calculados en la página de pago: cupón + tarjeta regalo (parcial)
+      const giftCard = pendingOrder.giftCard as { code: string; amount: number } | null | undefined;
+      const orderDiscount = Number(((pendingOrder.couponDiscount || 0) + (giftCard?.amount || 0)).toFixed(2));
       
       // Asegurar valores numéricos por defecto para evitar NaN
       // Usar verificación explícita de null/undefined antes de Number()
@@ -60,7 +63,7 @@ export default function PaymentInstructions() {
         subtotal: orderSubtotal,
         tax: orderTax,
         shipping: safeShipping, // CRÍTICO: Usar shipping del pending_order
-        discount: 0,
+        discount: orderDiscount,
         total: total,
         paymentMethod: method,
         paymentStatus: "pending",
@@ -82,6 +85,12 @@ export default function PaymentInstructions() {
         throw new Error(t('payment:messages.errorCreatingOrderItems'));
       }
 
+      // Canjear la parte pagada con tarjeta regalo (en el servidor)
+      if (giftCard?.code && giftCard.amount > 0) {
+        await redeemGiftCard(giftCard.code, giftCard.amount, order.id);
+        sessionStorage.removeItem("applied_gift_card");
+      }
+
       logger.info('Order items created:', insertedItems.length);
 
       // Create invoice - CRÍTICO: Número de factura = número de pedido
@@ -93,6 +102,11 @@ export default function PaymentInstructions() {
         subtotal: orderSubtotal,
         tax: orderTax,
         shipping: safeShipping, // CRÍTICO: Incluir shipping correcto
+        discount: orderDiscount,
+        coupon_code: pendingOrder.couponCode || null,
+        coupon_discount: pendingOrder.couponDiscount || 0,
+        gift_card_code: giftCard?.code || null,
+        gift_card_amount: giftCard?.amount || 0,
         total: total,
         payment_method: method,
         payment_status: "pending",
@@ -150,7 +164,7 @@ export default function PaymentInstructions() {
               subtotal: orderSubtotal,
               tax: orderTax,
               shipping: safeShipping, // CRÍTICO: Usar shipping correcto
-              discount: 0,
+              discount: orderDiscount,
               total: total,
               customer_name: customerName,
               items: cartItems.map(item => ({
@@ -168,6 +182,7 @@ export default function PaymentInstructions() {
       // Clear cart and session
       localStorage.removeItem("cart");
       sessionStorage.removeItem("pending_order");
+      sessionStorage.removeItem("applied_coupon");
       const sessionId = sessionStorage.getItem("checkout_session_id");
       if (sessionId) {
         await supabase.from('checkout_sessions').delete().eq('id', sessionId);

@@ -181,17 +181,12 @@ export default function CardPaymentPage() {
       // Normal order payment flow
       const { cartItems, shippingInfo, total, subtotal, tax, shipping, orderNumber: persistedOrderNumber } = orderData;
 
-      // Get saved gift card if applied
-      const savedGiftCard = sessionStorage.getItem("applied_gift_card");
-      let giftCardDiscount = 0;
-      let giftCardData = null;
-      
-      if (savedGiftCard) {
-        giftCardData = JSON.parse(savedGiftCard);
-        giftCardDiscount = Number(Math.min(giftCardData.current_balance, total).toFixed(2));
-      }
-
-      const finalTotal = Number(Math.max(0, total - giftCardDiscount).toFixed(2));
+      // Descuentos calculados en la página de pago. "total" YA incluye cupón y tarjeta regalo
+      // (antes se restaba la tarjeta dos veces y el cupón no se guardaba en el pedido).
+      const giftCardData = orderData.giftCard ? { code: orderData.giftCard.code, current_balance: orderData.giftCard.amount } : null;
+      const giftCardDiscount = Number(orderData.giftCard?.amount || 0);
+      const couponDiscount = Number(orderData.couponDiscount || 0);
+      const finalTotal = Number(Math.max(0, total).toFixed(2));
 
       // Generate order notes
       const orderNotes = generateOrderNotes(cartItems, giftCardData, giftCardDiscount);
@@ -203,7 +198,7 @@ export default function CardPaymentPage() {
         subtotal,
         tax,
         shipping,
-        discount: giftCardDiscount,
+        discount: Number((giftCardDiscount + couponDiscount).toFixed(2)),
         total: finalTotal,
         paymentMethod: "card",
         paymentStatus: "pending",
@@ -240,6 +235,11 @@ export default function CardPaymentPage() {
           subtotal: subtotal,
           tax: tax,
           shipping: shipping,
+          discount: Number((giftCardDiscount + couponDiscount).toFixed(2)),
+          coupon_code: orderData.couponCode || null,
+          coupon_discount: couponDiscount,
+          gift_card_code: giftCardData?.code || null,
+          gift_card_amount: giftCardDiscount,
           total: finalTotal,
           payment_method: "card",
           payment_status: "pending",
@@ -268,7 +268,7 @@ export default function CardPaymentPage() {
               subtotal: subtotal,
               tax: tax,
               shipping: shipping,
-              discount: giftCardDiscount,
+              discount: Number((giftCardDiscount + couponDiscount).toFixed(2)),
               total: finalTotal,
               items: cartItems.map(item => ({
                 product_name: item.name,
@@ -284,6 +284,7 @@ export default function CardPaymentPage() {
 
       // Clear cart and session
       localStorage.removeItem("cart");
+      sessionStorage.removeItem("applied_coupon");
       sessionStorage.removeItem("pending_card_order");
       const sessionId = sessionStorage.getItem("checkout_session_id");
       if (sessionId) {

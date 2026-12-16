@@ -258,11 +258,25 @@ export default function Payment() {
     return Number((taxableAfterDiscount * taxRate).toFixed(2));
   };
 
+  // Cupón aplicado en el carrito (mismo cálculo que el carrito y el resumen)
+  const getAppliedCoupon = (): { code: string; discount_type: string; discount_value: number } | null => {
+    try { return JSON.parse(sessionStorage.getItem("applied_coupon") || "null"); } catch { return null; }
+  };
+  const calculateCouponDiscount = () => {
+    const coupon = getAppliedCoupon();
+    if (!coupon) return 0;
+    const subtotal = calculateSubtotal();
+    const value = coupon.discount_type === "percentage"
+      ? subtotal * (Number(coupon.discount_value) / 100)
+      : coupon.discount_type === "fixed" ? Number(coupon.discount_value) : 0;
+    return Number(Math.min(subtotal, Math.max(0, value)).toFixed(2));
+  };
+
   const calculateGiftCardAmount = () => {
     if (!appliedGiftCard) return 0;
-    const subtotal = calculateSubtotal();
+    const subtotal = calculateSubtotal() - calculateCouponDiscount();
     const tax = calculateTax();
-    // Gift card covers: subtotal + IVA + envío
+    // Gift card covers: subtotal (con cupón) + IVA + envío
     const totalBeforeGiftCard = subtotal + tax + shippingCost;
     return Math.min(appliedGiftCard.current_balance, Math.max(0, totalBeforeGiftCard));
   };
@@ -272,7 +286,7 @@ export default function Payment() {
     const subtotal = calculateSubtotal();
     const tax = calculateTax();
     const giftCardAmount = calculateGiftCardAmount();
-    return Number(Math.max(0, subtotal + tax + shippingCost - giftCardAmount).toFixed(2));
+    return Number(Math.max(0, subtotal - calculateCouponDiscount() + tax + shippingCost - giftCardAmount).toFixed(2));
   };
 
   const applyGiftCard = async () => {
@@ -378,7 +392,7 @@ export default function Payment() {
           subtotal: subtotal,
           shipping: shippingCost,
           tax: tax,
-          discount: giftCardAmount,
+          discount: giftCardAmount + calculateCouponDiscount(),
           total: total,
           shipping_address: JSON.stringify(shippingInfo),
           billing_address: JSON.stringify(shippingInfo),
@@ -406,7 +420,7 @@ export default function Payment() {
         subtotal,
         tax,
         shipping: shippingCost,
-        discount: giftCardAmount,
+        discount: giftCardAmount + calculateCouponDiscount(),
         total: 0,
         payment_method: "gift_card",
         payment_status: "pending",
@@ -421,6 +435,7 @@ export default function Payment() {
       if (!redemption) throw new Error('Gift card redemption failed');
 
       localStorage.removeItem("cart");
+      sessionStorage.removeItem("applied_coupon");
       sessionStorage.removeItem("applied_gift_card");
       const sessionId = sessionStorage.getItem("checkout_session_id");
       if (sessionId) {
@@ -613,6 +628,9 @@ export default function Payment() {
           subtotal,
           tax,
           shipping,
+          couponDiscount: calculateCouponDiscount(),
+          couponCode: getAppliedCoupon()?.code || null,
+          giftCard: appliedGiftCard ? { code: appliedGiftCard.code, amount: calculateGiftCardAmount() } : null,
           method: "bank_transfer",
           orderNumber
         }));
@@ -654,6 +672,9 @@ export default function Payment() {
           subtotal,
           tax,
           shipping,
+          couponDiscount: calculateCouponDiscount(),
+          couponCode: getAppliedCoupon()?.code || null,
+          giftCard: appliedGiftCard ? { code: appliedGiftCard.code, amount: calculateGiftCardAmount() } : null,
           orderNumber
         }));
 
@@ -686,6 +707,9 @@ export default function Payment() {
           subtotal,
           tax,
           shipping,
+          couponDiscount: calculateCouponDiscount(),
+          couponCode: getAppliedCoupon()?.code || null,
+          giftCard: appliedGiftCard ? { code: appliedGiftCard.code, amount: calculateGiftCardAmount() } : null,
           orderNumber
         }));
 
@@ -829,6 +853,7 @@ export default function Payment() {
 
         // Clear cart and session
         localStorage.removeItem("cart");
+        sessionStorage.removeItem("applied_coupon");
         const sessionId = sessionStorage.getItem("checkout_session_id");
         if (sessionId) {
           await supabase.from('checkout_sessions').delete().eq('id', sessionId);
@@ -954,6 +979,12 @@ export default function Payment() {
                       <span className="text-muted-foreground">{t('common:subtotal')}</span>
                       <span>€{calculateSubtotal().toFixed(2)}</span>
                     </div>
+                    {calculateCouponDiscount() > 0 && (
+                      <div className="flex justify-between text-green-600">
+                        <span>{t('cart:summary.discount')} ({getAppliedCoupon()?.code})</span>
+                        <span className="font-semibold">-€{calculateCouponDiscount().toFixed(2)}</span>
+                      </div>
+                    )}
                     {appliedGiftCard && (
                       <div className="flex justify-between text-blue-600">
                         <span className="flex items-center gap-1">
