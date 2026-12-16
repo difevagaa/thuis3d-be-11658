@@ -256,6 +256,7 @@ export const Layout = ({ children }: LayoutProps) => {
                 { path: '/', label: t('home') },
                 { path: '/productos', label: t('products') },
                 { path: '/cotizaciones', label: t('quotes') },
+                { path: '/litofanias', label: t('lithophanes', 'Litofanías') },
                 { path: '/tarjetas-regalo', label: t('giftCards') },
                 { path: '/blog', label: t('blog') },
                 { path: '/galeria', label: t('gallery') },

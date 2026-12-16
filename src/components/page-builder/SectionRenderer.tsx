@@ -3,7 +3,6 @@ import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import DOMPurify from "dompurify";
 import { supabase } from "@/integrations/supabase/client";
-import FeaturedProductsCarousel from "@/components/FeaturedProductsCarousel";
 import { logger } from "@/lib/logger";
 import { toast } from "sonner";
 import { AdvancedCarousel } from "./AdvancedCarousel";
@@ -1940,11 +1939,27 @@ function FormSection({ section }: { section: SectionData }) {
     setSubmitting(true);
 
     try {
-      // TODO: Integrate with backend API or Supabase Edge Function
-      // Example: await supabase.functions.invoke('send-contact-form', { body: formData });
+      if (!formData.name.trim() || !formData.email.trim() || !formData.message.trim()) {
+        toast.error(t("pageBuilder:form.error"));
+        return;
+      }
+      const esc = (v: string) => v.replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c] as string));
+      const lines = [
+        esc(formData.message.trim()).replace(/\n/g, '<br>'),
+        formData.phone.trim() ? `<br><br>📞 ${esc(formData.phone.trim())}` : '',
+      ].join('');
 
-      // Simulate submission for now
-      await new Promise(resolve => setTimeout(resolve, 1000));
+      // Envía el mensaje del formulario a los administradores (email + notificación)
+      const { error } = await supabase.functions.invoke('send-admin-notification', {
+        body: {
+          type: 'message',
+          subject: 'Nuevo mensaje del formulario de contacto',
+          message: lines,
+          customer_name: esc(formData.name.trim()),
+          customer_email: esc(formData.email.trim()),
+        },
+      });
+      if (error) throw error;
 
       toast.success(t("pageBuilder:form.success"));
       setFormData({ name: '', email: '', phone: '', message: '' });

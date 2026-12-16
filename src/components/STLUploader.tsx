@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { analyzeSTLFile, AnalysisResult } from '@/lib/stlAnalyzer';
+import { analyzeSTLFile, detectSupportsNeeded, AnalysisResult } from '@/lib/stlAnalyzer';
 import { toast } from 'sonner';
 import { Button } from '@/components/ui/button';
 import { Progress } from '@/components/ui/progress';
@@ -114,15 +114,24 @@ export const STLUploader = ({ materialId, colorId, onAnalysisComplete, onSupport
     setProgress(10);
     setProgressMessage(translations.progressReading);
 
+    const fileURL = URL.createObjectURL(selectedFile);
     try {
-      const fileURL = URL.createObjectURL(selectedFile);
-      
       setProgress(30);
       setProgressMessage(translations.progressAnalyzing);
 
-      await new Promise(resolve => setTimeout(resolve, 500));
+      // Detección automática de soportes (voladizos > 45°)
+      let needsSupports = supportsRequired;
+      try {
+        const detection = await detectSupportsNeeded(fileURL, 'PLA', layerHeight ?? 0.2);
+        needsSupports = detection.needsSupports;
+        onSupportsDetected?.(detection.needsSupports, detection.reason);
+      } catch (detectionError) {
+        console.warn('Support detection failed, using current value', detectionError);
+      }
 
-      const analysis = await analyzeSTLFile(fileURL, analyseMaterialId, '', supportsRequired, layerHeight, quantity, colorId);
+      setProgress(50);
+
+      const analysis = await analyzeSTLFile(fileURL, analyseMaterialId, '', needsSupports, layerHeight, quantity, colorId);
 
       setProgress(90);
       setProgressMessage(translations.progressCalculating);
@@ -145,12 +154,10 @@ export const STLUploader = ({ materialId, colorId, onAnalysisComplete, onSupport
            quantity,
            materialId: analyseMaterialId,
            colorId: colorId || '',
-           supportsRequired,
+           supportsRequired: needsSupports,
            layerHeight
          }
        });
-
-      URL.revokeObjectURL(fileURL);
 
       toast.success(translations.analysisSuccess);
 
@@ -158,6 +165,7 @@ export const STLUploader = ({ materialId, colorId, onAnalysisComplete, onSupport
       console.error('Error analyzing file:', error);
       toast.error(error.message || translations.errorAnalyzing);
     } finally {
+      URL.revokeObjectURL(fileURL);
       setTimeout(() => {
         setAnalyzing(false);
         setProgress(0);

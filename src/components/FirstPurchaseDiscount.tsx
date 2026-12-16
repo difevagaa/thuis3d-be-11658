@@ -29,13 +29,8 @@ export function FirstPurchaseDiscount() {
 
     if (count === 0) {
       // Check for a first-purchase coupon
-      const { data: coupon } = await supabase
-        .from("coupons")
-        .select("code, discount_type, discount_value")
-        .eq("is_active", true)
-        .is("deleted_at", null)
-        .ilike("code", "%FIRST%")
-        .maybeSingle();
+      const { data: rows } = await supabase.rpc("get_first_purchase_coupon" as never);
+      const coupon = ((rows as unknown as { code: string }[]) || [])[0];
 
       if (coupon) {
         setCouponCode(coupon.code);

@@ -62,12 +62,14 @@ export const useShippingCalculator = () => {
     countryCode: string,
     postalCode: string,
     cartTotal: number,
-    productIds: string[] = []
+    productIds: string[] = [],
+    hasCustomPhysicalItems = false
   ): Promise<ShippingCalculation> => {
-    logger.debug('[SHIPPING CALCULATOR] START', { productIds, cartTotal, countryCode, postalCode });
+    logger.debug('[SHIPPING CALCULATOR] START', { productIds, cartTotal, countryCode, postalCode, hasCustomPhysicalItems });
 
-    // CRÍTICO: Si no hay productos (solo tarjetas de regalo), envío gratis
-    if (!productIds || productIds.length === 0) {
+    // Si no hay nada físico (solo tarjetas regalo), envío gratis.
+    // Las litofanías no son productos del catálogo pero sí se envían.
+    if ((!productIds || productIds.length === 0) && !hasCustomPhysicalItems) {
       logger.info('No physical products (gift cards only) - FREE SHIPPING');
       return { cost: 0, isFree: true, country: countryCode };
     }

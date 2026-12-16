@@ -11,8 +11,9 @@ import {
   createOrder, 
   createOrderItems, 
   convertCartToOrderItems,
+  linkLithophanyOrders,
   generateOrderNotes,
-  updateGiftCardBalance
+  redeemGiftCard
 } from "@/lib/paymentUtils";
 
 export default function CardPaymentPage() {
@@ -217,16 +218,14 @@ export default function CardPaymentPage() {
 
       // Update gift card balance if used
       if (giftCardData && giftCardDiscount > 0) {
-        await updateGiftCardBalance(
-          giftCardData.id,
-          giftCardData.current_balance - giftCardDiscount
-        );
+        await redeemGiftCard(giftCardData.code, giftCardDiscount, order.id);
         sessionStorage.removeItem("applied_gift_card");
       }
 
       // Create order items
       const orderItemsData = convertCartToOrderItems(cartItems, order.id);
       const insertedItems = await createOrderItems(orderItemsData);
+      await linkLithophanyOrders(cartItems, order.id);
 
       if (!insertedItems || insertedItems.length === 0) {
         throw new Error(t('payment:messages.errorCreatingOrderItems'));

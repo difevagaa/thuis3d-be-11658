@@ -26,6 +26,8 @@ interface CartItem {
   colorName?: string | null;
   customText?: string;
   isGiftCard?: boolean;
+  isLithophane?: boolean;
+  lithophanyOrderId?: string;
   tax_enabled?: boolean;
   colorSelections?: Array<{
     section_id: string;
@@ -109,12 +111,9 @@ const Cart = () => {
     
     setLoading(true);
     try {
-      const { data, error } = await supabase
-        .from("coupons")
-        .select("*")
-        .eq("code", couponCode.toUpperCase())
-        .eq("is_active", true)
-        .maybeSingle();
+      // Validación en el servidor: los cupones ya no se pueden listar públicamente
+      const { data: rows, error } = await supabase.rpc("validate_coupon" as never, { p_code: couponCode } as never);
+      const data = ((rows as unknown as any[]) || [])[0];
 
       if (error || !data) {
         toast.error(t('cart:coupon.invalid'));
@@ -431,7 +430,7 @@ function UpsellSection({ cartItems }: { cartItems: CartItem[] }) {
   }, [cartItems]);
 
   const loadUpsell = async () => {
-    const productIds = cartItems.map(i => i.productId);
+    const productIds = cartItems.map(i => i.productId).filter(Boolean);
     if (productIds.length === 0) return;
 
     // Get upsell_product_ids from cart products

@@ -184,6 +184,7 @@ const App = () => {
             <Route path="/admin/cotizaciones" element={<AdminLayout><AdminQuotes /></AdminLayout>} />
             <Route path="/admin/cotizaciones/crear" element={<AdminLayout><CreateQuote /></AdminLayout>} />
             <Route path="/admin/cotizaciones/:id" element={<AdminLayout><QuoteDetail /></AdminLayout>} />
+            <Route path="/admin/litofanias" element={<AdminLayout><LithophanyAdmin /></AdminLayout>} />
             <Route path="/admin/usuarios" element={<AdminLayout><Users /></AdminLayout>} />
             <Route path="/admin/materiales" element={<AdminLayout><Materials /></AdminLayout>} />
             <Route path="/admin/colores" element={<AdminLayout><Colors /></AdminLayout>} />

@@ -237,11 +237,8 @@ export default function GiftCard() {
 
   const handleCheckBalance = async () => {
     try {
-      const { data, error } = await supabase
-        .from("gift_cards")
-        .select("current_balance, is_active")
-        .eq("code", checkCode.toUpperCase())
-        .single();
+      const { data: rows, error } = await supabase.rpc("get_gift_card_by_code" as never, { p_code: checkCode } as never);
+      const data = ((rows as unknown as { current_balance: number; is_active: boolean }[]) || [])[0];
 
       if (error || !data) {
         toast.error(t('cardNotFound'));

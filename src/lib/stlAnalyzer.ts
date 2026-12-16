@@ -57,6 +57,15 @@ export interface AnalysisResult {
   preview: string;  // Base64 de imagen
   filePath: string;
   stlData?: ArrayBuffer; // ArrayBuffer del STL para visor 3D interactivo
+  /** Consumo eléctrico total del trabajo (kWh, todas las unidades) */
+  energyKwh?: number;
+  /** Filamento de 1.75 mm necesario (metros, todas las unidades) */
+  filamentMeters?: number;
+  /** Peso total de todas las unidades (g) */
+  totalWeight?: number;
+  /** Tiempo total de impresión de todas las unidades (h) */
+  totalTime?: number;
+  supportsIncluded?: boolean;
 }
 
 /**
@@ -324,10 +333,14 @@ export const analyzeSTLFile = async (
   try {
     // Cargar el archivo STL como ArrayBuffer
     const response = await fetch(fileURL);
+    if (!response.ok) {
+      throw new Error(`No se pudo leer el archivo STL (HTTP ${response.status})`);
+    }
     const arrayBuffer = await response.arrayBuffer();
       
       // Parsear STL manualmente
       const geometry = parseSTL(arrayBuffer);
+      validateGeometry(geometry);
       
       // ✨ APLICAR ORIENTACIÓN ÓPTIMA AUTOMÁTICAMENTE
       const orientationResult = findOptimalOrientationAdvanced(geometry);
@@ -358,6 +371,10 @@ export const analyzeSTLFile = async (
         y: (bbox.max.y - bbox.min.y) / 10,
         z: (bbox.max.z - bbox.min.z) / 10
       };
+      
+      if (!(volumeMm3 > 0.001) || dimensions.z <= 0 || dimensions.x <= 0 || dimensions.y <= 0) {
+        throw new Error('El modelo STL no tiene volumen válido (malla abierta, plana o corrupta). Repara el archivo e inténtalo de nuevo.');
+      }
       
       // ============================================================
       // CLASIFICACIÓN GEOMÉTRICA AUTOMÁTICA
@@ -418,6 +435,12 @@ export const analyzeSTLFile = async (
       const acceleration = safeParseNonZero(getSetting('acceleration'), 1000);
       const retractionCountPerLayer = safeParse(getSetting('retraction_count_per_layer'), 15);
       
+      // Interruptor del panel "Calibración": si está desactivado se usa el cálculo teórico puro
+      const rawUseCalibration = getSetting('use_calibration_adjustments');
+      const useCalibrationAdjustments = !(rawUseCalibration === false || String(rawUseCalibration) === 'false');
+      const globalTimeFactor = Math.min(3, Math.max(0.3, safeParseNonZero(getSetting('global_time_adjustment_factor'), 1)));
+      const globalMaterialFactor = Math.min(3, Math.max(0.3, safeParseNonZero(getSetting('global_material_adjustment_factor'), 1)));
+      
       const bedHeatingWatts = safeParse(getSetting('bed_heating_watts'), 150);
       const heatingTimeMins = safeParse(getSetting('heating_time_minutes'), 5);
       
@@ -428,12 +451,13 @@ export const analyzeSTLFile = async (
         configuredMinimumPrice, defaultLayerHeight, defaultInfill
       });
       
+      // Si aún no se eligió material (análisis inicial), no consultar la BD con un id inválido
+      const hasValidMaterial = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(materialId || '');
+      
       // Obtener nombre del material primero
-      const { data: materialData } = await supabase
-        .from('materials')
-        .select('name')
-        .eq('id', materialId)
-        .single();
+      const { data: materialData } = hasValidMaterial
+        ? await supabase.from('materials').select('name').eq('id', materialId).maybeSingle()
+        : { data: null };
       
       const materialName = materialData?.name || 'PLA';
       const density = densities[materialName] || 1.24; // g/cm³
@@ -445,7 +469,7 @@ export const analyzeSTLFile = async (
       const sizeCategory = volumeCm3 < 10 ? 'small' : volumeCm3 > 100 ? 'large' : 'medium';
       
       // PRIMERO: Buscar calibraciones reales que coincidan
-      const { data: realCalibrations } = await supabase
+      const { data: realCalibrations } = (!hasValidMaterial || !useCalibrationAdjustments) ? { data: null } : await supabase
         .from('calibration_materials')
         .select(`
           *,
@@ -469,26 +493,30 @@ export const analyzeSTLFile = async (
           const geometryMatch = test.geometry_classification === classification.type;
           const sizeCategoryMatch = test.size_category === sizeCategory;
           const supportsMatch = test.supports_enabled === supportsRequired;
+          // La altura de capa cambia mucho el tiempo: solo comparar calibraciones de altura similar
+          const calLayer = Number(cal.layer_height);
+          const layerMatch = !calLayer || Math.abs(calLayer - layerHeight) <= 0.021;
           
           // Calcular volumen de la calibración
-          const calVolume = cal.calculated_volume ? cal.calculated_volume / 1000 : 0; // mm³ a cm³
+          // calculated_volume se guarda en cm³ (ver CalibrationSettings / seed-calibrations)
+          const calVolume = Number(cal.calculated_volume) || 0;
           const volumeDiff = calVolume > 0 ? Math.abs(volumeCm3 - calVolume) / calVolume : 999;
           const volumeSimilar = volumeDiff < 0.3; // ±30%
           
-          return geometryMatch && sizeCategoryMatch && supportsMatch && volumeSimilar;
+          return geometryMatch && sizeCategoryMatch && supportsMatch && layerMatch && volumeSimilar;
         });
         
         if (matchingCalibrations.length > 0) {
           // Usar la calibración más cercana en volumen
           calibrationData = matchingCalibrations.sort((a: any, b: any) => {
-            const volA = (a.calculated_volume || 0) / 1000;
-            const volB = (b.calculated_volume || 0) / 1000;
+            const volA = Number(a.calculated_volume) || 0;
+            const volB = Number(b.calculated_volume) || 0;
             const diffA = Math.abs(volumeCm3 - volA);
             const diffB = Math.abs(volumeCm3 - volB);
             return diffA - diffB;
           })[0];
           
-          const calVolume = (calibrationData.calculated_volume || 0) / 1000;
+          const calVolume = Number(calibrationData.calculated_volume) || 0;
           volumeRatio = volumeCm3 / calVolume;
           useRealCalibration = true;
           
@@ -512,7 +540,7 @@ export const analyzeSTLFile = async (
       let materialCalibrationFactor = 1.0;
       let calibrationConfidence = 'NONE';
       
-      if (!useRealCalibration) {
+      if (!useRealCalibration && hasValidMaterial && useCalibrationAdjustments) {
         const { data: profileData } = await supabase.rpc('find_best_calibration_profile', {
           p_material_id: materialId,
           p_geometry_class: classification.type,
@@ -533,6 +561,11 @@ export const analyzeSTLFile = async (
             factorMaterial: materialCalibrationFactor.toFixed(3) + 'x',
             método: '📊 TEÓRICO + AJUSTES'
           });
+        } else if (globalTimeFactor !== 1 || globalMaterialFactor !== 1) {
+          timeCalibrationFactor = globalTimeFactor;
+          materialCalibrationFactor = globalMaterialFactor;
+          calibrationConfidence = 'GLOBAL';
+          logger.log('🌐 Usando factores globales de calibración', { globalTimeFactor, globalMaterialFactor });
         } else {
           logger.log('⚠️ Sin calibraciones - usando cálculo teórico puro');
         }
@@ -999,7 +1032,7 @@ export const analyzeSTLFile = async (
           .from('colors')
           .select('hex_code')
           .eq('id', colorId)
-          .single();
+          .maybeSingle();
         
         if (colorData?.hex_code) {
           previewColor = colorData.hex_code;
@@ -1048,7 +1081,7 @@ export const analyzeSTLFile = async (
         estimatedTime,
         estimatedTotal,
         breakdown: {
-          materialCost,
+          materialCost: materialCost * quantity,
           electricityCost: electricityCostFixed + (electricityCostPerUnit * quantity),
           machineCost: machineCostPerUnit * quantity,
           errorMarginCost,
@@ -1058,7 +1091,12 @@ export const analyzeSTLFile = async (
         },
         preview,
         filePath,
-        stlData: arrayBuffer // Incluir ArrayBuffer para visor 3D
+        stlData: arrayBuffer, // Incluir ArrayBuffer para visor 3D
+        energyKwh: heatingTime * heatingConsumptionKw + estimatedTime * powerConsumptionKw * quantity,
+        filamentMeters: ((weight * quantity) / density) / (Math.PI * 0.0875 * 0.0875) / 100,
+        totalWeight: weight * quantity,
+        totalTime: estimatedTime * quantity,
+        supportsIncluded: supportsRequired,
       };
       
     } catch (error) {
@@ -1391,6 +1429,22 @@ function findOptimalOrientationAdvanced(geometry: THREE.BufferGeometry): {
 }
 
 /**
+ * Valida que la geometría tenga triángulos y coordenadas finitas
+ */
+function validateGeometry(geometry: THREE.BufferGeometry): void {
+  const position = geometry.attributes.position;
+  if (!position || position.count < 3) {
+    throw new Error('El archivo STL no contiene triángulos');
+  }
+  const arr = position.array as ArrayLike<number>;
+  for (let i = 0; i < arr.length; i++) {
+    if (!Number.isFinite(arr[i])) {
+      throw new Error('El archivo STL contiene coordenadas inválidas (NaN/Infinity)');
+    }
+  }
+}
+
+/**
  * Parser STL manual (funciona con binario y ASCII)
  */
 function parseSTL(arrayBuffer: ArrayBuffer): THREE.BufferGeometry {
@@ -1413,7 +1467,10 @@ function parseSTL(arrayBuffer: ArrayBuffer): THREE.BufferGeometry {
       // Validar que el tamaño del archivo sea correcto para el número de caras
       const expectedSize = 84 + (faces * 50); // Header (84) + faces * (12 normal + 36 vertices + 2 attr)
       
-      if (arrayBuffer.byteLength < expectedSize) {
+      const headerText = new TextDecoder().decode(new Uint8Array(arrayBuffer, 0, 5)).toLowerCase();
+      const looksAscii = headerText === 'solid' && arrayBuffer.byteLength !== expectedSize &&
+        new TextDecoder().decode(new Uint8Array(arrayBuffer, 0, Math.min(1024, arrayBuffer.byteLength))).includes('facet');
+      if (arrayBuffer.byteLength < expectedSize || looksAscii) {
         logger.warn('Tamaño de archivo inconsistente, intentando parsear como ASCII...');
         return parseSTLAscii(arrayBuffer);
       }
@@ -1524,6 +1581,7 @@ export async function detectSupportsNeeded(
 }> {
   try {
     const response = await fetch(fileURL);
+    if (!response.ok) throw new Error(`HTTP ${response.status}`);
     const arrayBuffer = await response.arrayBuffer();
     const geometry = parseSTL(arrayBuffer);
     
@@ -1613,58 +1671,60 @@ function analyzeOverhangs(geometry: THREE.BufferGeometry): {
     geometry.computeVertexNormals();
   }
   
-  let overhangAreaMm2 = 0;
-  let totalAreaMm2 = 0;
-  let minZ = Infinity;
-  let maxZ = -Infinity;
-  
-  // Umbral de ángulo: desde constantes (estándar de industria)
-  // Piezas con voladizos mayores a este ángulo desde horizontal necesitan soportes
-  const overhangThreshold = Math.cos(SUPPORT_CONSTANTS.MAX_OVERHANG_ANGLE * Math.PI / 180);
-  
-  // Analizar ÁREA (no volumen) de caras con voladizo
-  for (let i = 0; i < position.count; i += 3) {
-    const p1 = new THREE.Vector3().fromBufferAttribute(position, i);
-    const p2 = new THREE.Vector3().fromBufferAttribute(position, i + 1);
-    const p3 = new THREE.Vector3().fromBufferAttribute(position, i + 2);
-    
-    // Calcular área del triángulo
-    const edge1 = new THREE.Vector3().subVectors(p2, p1);
-    const edge2 = new THREE.Vector3().subVectors(p3, p1);
-    const cross = new THREE.Vector3().crossVectors(edge1, edge2);
-    const triangleArea = cross.length() / 2;
-    totalAreaMm2 += triangleArea;
-    
-    // Actualizar bounds
-    minZ = Math.min(minZ, p1.z, p2.z, p3.z);
-    maxZ = Math.max(maxZ, p1.z, p2.z, p3.z);
-    
-    // Obtener normal del triángulo
-    const n = cross.normalize();
-    
-    // Verificar si es un voladizo (normal apunta abajo o en ángulo crítico)
-    // n.z < 0.707 significa ángulo > 45° respecto a horizontal
-    // n.z > -0.1 evita contar caras del fondo
-    if (n.z < overhangThreshold && n.z > -0.1) {
-      overhangAreaMm2 += triangleArea;
-    }
-  }
-  
-  // Calcular altura promedio de soportes
   geometry.computeBoundingBox();
   const bbox = geometry.boundingBox!;
+  const bedZ = bbox.min.z;
   const pieceHeight = bbox.max.z - bbox.min.z;
-  
-  // Altura promedio de soporte: configurado en constantes
-  // (los soportes no van desde el suelo, sino desde la base hasta el voladizo)
-  const averageSupportHeight = pieceHeight * SUPPORT_CONSTANTS.AVERAGE_SUPPORT_HEIGHT_RATIO;
-  
-  // Volumen de soporte = área con voladizo × altura promedio × densidad de estructura
-  // Densidad configurada en constantes (típico para estructuras ligeras grid o tree)
-  const estimatedSupportVolume = (overhangAreaMm2 * averageSupportHeight * SUPPORT_CONSTANTS.SUPPORT_DENSITY) / 1000; // Convertir mm³ a cm³
-  
+  // Las caras a menos de 0.3 mm de la cama apoyan directamente: no necesitan soporte
+  const bedTolerance = 0.3;
+
+  let overhangAreaMm2 = 0;
+  let totalAreaMm2 = 0;
+  let supportVolumeMm3 = 0;
+
+  // Una cara necesita soporte si mira hacia ABAJO con un ángulo mayor que el límite
+  // respecto a la vertical. Con 45°: normal.z < -cos(45°) ≈ -0.707.
+  // (Antes se contaban paredes verticales y caras inclinadas hacia arriba, lo que
+  //  marcaba casi cualquier pieza como "con soportes".)
+  const overhangThreshold = -Math.cos(SUPPORT_CONSTANTS.MAX_OVERHANG_ANGLE * Math.PI / 180);
+
+  const p1 = new THREE.Vector3();
+  const p2 = new THREE.Vector3();
+  const p3 = new THREE.Vector3();
+  const edge1 = new THREE.Vector3();
+  const edge2 = new THREE.Vector3();
+  const cross = new THREE.Vector3();
+
+  for (let i = 0; i < position.count; i += 3) {
+    p1.fromBufferAttribute(position, i);
+    p2.fromBufferAttribute(position, i + 1);
+    p3.fromBufferAttribute(position, i + 2);
+
+    edge1.subVectors(p2, p1);
+    edge2.subVectors(p3, p1);
+    cross.crossVectors(edge1, edge2);
+    const triangleArea = cross.length() / 2;
+    if (triangleArea === 0) continue;
+    totalAreaMm2 += triangleArea;
+
+    const nz = cross.z / (triangleArea * 2);
+    const triMinZ = Math.min(p1.z, p2.z, p3.z);
+
+    if (nz < overhangThreshold && triMinZ - bedZ > bedTolerance) {
+      overhangAreaMm2 += triangleArea;
+      // Volumen de soporte: área proyectada × altura real hasta la cama
+      const projectedArea = triangleArea * Math.abs(nz);
+      const avgHeight = (p1.z + p2.z + p3.z) / 3 - bedZ;
+      supportVolumeMm3 += projectedArea * avgHeight;
+    }
+  }
+
+  const averageSupportHeight = overhangAreaMm2 > 0 ? supportVolumeMm3 / overhangAreaMm2 : 0;
+  // Volumen de soporte = Σ(área proyectada × altura) × densidad de estructura
+  const estimatedSupportVolume = (supportVolumeMm3 * SUPPORT_CONSTANTS.SUPPORT_DENSITY) / 1000; // mm³ → cm³
+
   const overhangPercentage = totalAreaMm2 > 0 ? (overhangAreaMm2 / totalAreaMm2) * 100 : 0;
-  const hasOverhangs = overhangPercentage > 5; // Umbral: 5% del área
+  const hasOverhangs = overhangPercentage > 2; // Umbral: 2% del área (solo caras realmente colgantes)
   
   logger.log('🛠️ ANÁLISIS DE SOPORTES DETALLADO:', {
     areaTotal: totalAreaMm2.toFixed(0) + 'mm²',
@@ -1673,7 +1733,7 @@ function analyzeOverhangs(geometry: THREE.BufferGeometry): {
     alturaPieza: pieceHeight.toFixed(1) + 'mm',
     alturaPromedioSoportes: averageSupportHeight.toFixed(1) + 'mm',
     volumenSoportes: estimatedSupportVolume.toFixed(2) + 'cm³',
-    metodo: `área × altura(${(SUPPORT_CONSTANTS.AVERAGE_SUPPORT_HEIGHT_RATIO * 100).toFixed(0)}%) × densidad(${(SUPPORT_CONSTANTS.SUPPORT_DENSITY * 100).toFixed(0)}%)`,
+    metodo: `Σ área proyectada × altura real × densidad(${(SUPPORT_CONSTANTS.SUPPORT_DENSITY * 100).toFixed(0)}%)`,
     umbralAngulo: SUPPORT_CONSTANTS.MAX_OVERHANG_ANGLE + '°'
   });
   

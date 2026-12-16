@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { getAdminIds } from "@/lib/notificationUtils";
 import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
@@ -80,10 +81,7 @@ export function SendAdminMessage() {
       }
 
       // Get all admin users
-      const { data: adminRoles } = await supabase
-        .from("user_roles")
-        .select("user_id")
-        .eq("role", "admin");
+      const adminRoles = (await getAdminIds()).map((user_id) => ({ user_id }));
 
       if (!adminRoles || adminRoles.length === 0) {
         toast.error("No hay administradores disponibles");

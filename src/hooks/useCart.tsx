@@ -29,6 +29,8 @@ export interface CartItem {
   colorName?: string | null;
   customText?: string;
   isGiftCard?: boolean;
+  isLithophane?: boolean;
+  lithophanyOrderId?: string;
   tax_enabled?: boolean;
   giftCardCode?: string;
   giftCardRecipient?: string;

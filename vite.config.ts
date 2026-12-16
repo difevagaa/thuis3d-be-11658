@@ -30,7 +30,7 @@ export default defineConfig(({ mode }) => ({
           ],
           'vendor-3d': ['three'],
           'vendor-charts': ['recharts'],
-          'vendor-forms': ['react-hook-form', '@hookform/resolvers', 'zod'],
+          'vendor-forms': ['zod'],
           'vendor-supabase': ['@supabase/supabase-js'],
           'vendor-i18n': ['i18next', 'react-i18next', 'i18next-browser-languagedetector'],
         },

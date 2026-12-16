@@ -198,22 +198,35 @@ export const createOrderItems = async (items: OrderItemData[]) => {
 /**
  * Updates gift card balance after use
  */
-export const updateGiftCardBalance = async (
-  giftCardId: string,
-  newBalance: number
-) => {
+/**
+ * Canjea saldo de una tarjeta regalo en el servidor (atómico, sin poder manipular el saldo).
+ * Si el saldo cubre todo el pedido, el servidor lo marca como pagado.
+ */
+export const redeemGiftCard = async (
+  code: string,
+  amount: number,
+  orderId: string
+): Promise<{ redeemed: number; balance: number; order_paid: boolean } | null> => {
   try {
-    const { error } = await supabase
-      .from("gift_cards")
-      .update({ current_balance: newBalance })
-      .eq("id", giftCardId);
-
+    const { data, error } = await supabase.rpc("redeem_gift_card" as never, {
+      p_code: code,
+      p_amount: Number(amount.toFixed(2)),
+      p_order_id: orderId,
+    } as never);
     if (error) throw error;
-    return true;
+    return data as unknown as { redeemed: number; balance: number; order_paid: boolean };
   } catch (error) {
-    logger.error("Error updating gift card balance:", error);
-    return false;
+    logger.error("Error redeeming gift card:", error);
+    return null;
   }
+};
+
+/** Busca una tarjeta regalo activa por código (función segura del servidor) */
+export const findGiftCardByCode = async (code: string) => {
+  const { data, error } = await supabase.rpc("get_gift_card_by_code" as never, { p_code: code } as never);
+  if (error) throw error;
+  const rows = (data as unknown as { id: string; code: string; current_balance: number; expires_at: string | null; is_active: boolean }[]) || [];
+  return rows[0] || null;
 };
 
 /**
@@ -229,7 +242,8 @@ export const convertCartToOrderItems = (
 
   cartItems.forEach(item => {
     // For special items (gift cards), product_id can be null
-    const productId = item.isGiftCard ? null : (item.productId || item.id || null);
+    // Tarjetas regalo y litofanías no son productos del catálogo: product_id = null
+    const productId = item.isGiftCard || item.isLithophane ? null : (item.productId || item.id || null);
     
     // Create a unique key based on product, material, color, and customizations
     const customizationsKey = JSON.stringify(item.colorSelections || []);
@@ -379,5 +393,28 @@ export const updateInvoiceStatusOnOrderPaid = async (orderId: string): Promise<v
     }
   } catch (error) {
     logger.error('Error updating invoice status:', error);
+  }
+};
+
+/**
+ * Vincula las litofanías del carrito con el pedido creado,
+ * para que el admin vea el STL desde el pedido. No bloquea el pago si falla.
+ */
+export const linkLithophanyOrders = async (cartItems: CartItem[], orderId: string) => {
+  // Registrar el uso del cupón (si lo hay) en el servidor
+  try {
+    const saved = sessionStorage.getItem("applied_coupon");
+    const coupon = saved ? JSON.parse(saved) : null;
+    if (coupon?.code) await supabase.rpc("increment_coupon_use" as never, { p_code: coupon.code } as never);
+  } catch (error) {
+    logger.error("Error registering coupon use:", error);
+  }
+  const ids = cartItems.filter((i) => i.isLithophane && i.lithophanyOrderId).map((i) => i.lithophanyOrderId as string);
+  if (ids.length === 0) return;
+  try {
+    const { error } = await supabase.from("lithophany_orders").update({ order_id: orderId }).in("id", ids);
+    if (error) throw error;
+  } catch (error) {
+    logger.error("Error linking lithophany orders:", error);
   }
 };

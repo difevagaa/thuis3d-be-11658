@@ -8,7 +8,7 @@ import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import { logger } from "@/lib/logger";
 import { handleSupabaseError } from "@/lib/errorHandler";
-import { createOrder, createOrderItems, convertCartToOrderItems, generateOrderNotes } from "@/lib/paymentUtils";
+import { createOrder, createOrderItems, convertCartToOrderItems, linkLithophanyOrders, generateOrderNotes } from "@/lib/paymentUtils";
 
 export default function PaymentInstructions() {
   const location = useLocation();
@@ -76,6 +76,7 @@ export default function PaymentInstructions() {
       // Create order items using utility functions
       const orderItemsData = convertCartToOrderItems(cartItems, order.id);
       const insertedItems = await createOrderItems(orderItemsData);
+      await linkLithophanyOrders(cartItems, order.id);
 
       if (!insertedItems || insertedItems.length === 0) {
         throw new Error(t('payment:messages.errorCreatingOrderItems'));

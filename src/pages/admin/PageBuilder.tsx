@@ -52,7 +52,6 @@ import {
 } from "lucide-react";
 import { PageBuilderSidebar } from "@/components/page-builder/PageBuilderSidebar";
 import { PageBuilderCanvas } from "@/components/page-builder/PageBuilderCanvas";
-import { PageBuilderSettings } from "@/components/page-builder/PageBuilderSettings";
 import { SectionEditor } from "@/components/page-builder/SectionEditor";
 import { PageBuilderHelp } from "@/components/page-builder/PageBuilderHelp";
 import { FooterEditor } from "@/components/page-builder/FooterEditor";

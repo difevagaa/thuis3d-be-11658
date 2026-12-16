@@ -120,6 +120,15 @@ const Quotes = () => {
     };
   }, [getAvailableCountries]);
 
+  // El perfil guarda el código de país (p.ej. "BE"); el selector y las zonas usan el nombre
+  useEffect(() => {
+    if (!country || availableCountries.length === 0) return;
+    const byCode = availableCountries.find((c) => c.country_code === country);
+    if (byCode && byCode.country_name !== country) {
+      setCountry(byCode.country_name);
+    }
+  }, [country, availableCountries]);
+
   // Prefetch lazy components
   useEffect(() => {
     import('@/components/RandomModelPreview');
@@ -383,7 +392,8 @@ const Quotes = () => {
             email: customerEmail,
             phone: phone,
             postal_code: postalCode,
-            country: country,
+            // Guardar siempre el código de país en el perfil (como en ShippingInfo)
+            country: availableCountries.find((c) => c.country_name === country)?.country_code || country,
             address: address,
             city: city,
             updated_at: new Date().toISOString()
@@ -903,6 +913,27 @@ const Quotes = () => {
                         <Package className="h-5 w-5 mx-auto mb-2 text-muted-foreground" />
                         <p className="text-xs text-muted-foreground">{t('quantity')}</p>
                         <p className="text-lg font-bold">{quantity} {quantity > 1 ? t('units') : t('unit')}</p>
+                      </div>
+                    </div>
+
+                    {/* Consumos estimados */}
+                    <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
+                      <div className="bg-background/80 p-3 rounded-lg text-center">
+                        <p className="text-xs text-muted-foreground">{t('estimatedWeight', 'Material')}</p>
+                        <p className="font-bold">{(analysisResult.totalWeight ?? analysisResult.weight).toFixed(0)} g</p>
+                        {analysisResult.filamentMeters != null && <p className="text-xs text-muted-foreground">{analysisResult.filamentMeters.toFixed(1)} m</p>}
+                      </div>
+                      <div className="bg-background/80 p-3 rounded-lg text-center">
+                        <p className="text-xs text-muted-foreground">{t('estimatedPrintTime', 'Tiempo de impresión')}</p>
+                        <p className="font-bold">{Math.floor(analysisResult.totalTime ?? analysisResult.estimatedTime)} h {Math.round(((analysisResult.totalTime ?? analysisResult.estimatedTime) % 1) * 60)} min</p>
+                      </div>
+                      <div className="bg-background/80 p-3 rounded-lg text-center">
+                        <p className="text-xs text-muted-foreground">{t('energyUse', 'Consumo eléctrico')}</p>
+                        <p className="font-bold">{(analysisResult.energyKwh ?? 0).toFixed(2)} kWh</p>
+                      </div>
+                      <div className="bg-background/80 p-3 rounded-lg text-center">
+                        <p className="text-xs text-muted-foreground">{t('supports', 'Soportes')}</p>
+                        <p className="font-bold">{analysisResult.supportsIncluded ? t('yes', 'Sí') : t('no', 'No')}</p>
                       </div>
                     </div>
 

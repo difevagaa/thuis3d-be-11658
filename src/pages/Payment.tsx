@@ -12,10 +12,12 @@ import { logger } from "@/lib/logger";
 import { 
   createOrder, 
   createOrderItems, 
-  convertCartToOrderItems, 
+  convertCartToOrderItems,
+  linkLithophanyOrders, 
   calculateOrderTotals,
   generateOrderNotes,
-  updateGiftCardBalance,
+  redeemGiftCard,
+  findGiftCardByCode,
   getOrCreateOrderNumber,
   generateOrderNumber
 } from "@/lib/paymentUtils";
@@ -166,7 +168,8 @@ export default function Payment() {
           shippingInfo.country || 'BE',
           shippingInfo.postal_code || '',
           cartTotal,
-          productIds
+          productIds,
+          cartItems.some(item => item.isLithophane)
         );
         
         logger.info('Shipping calculated:', shippingResult);
@@ -281,13 +284,9 @@ export default function Payment() {
     
     setGiftCardLoading(true);
     try {
-      const { data, error } = await supabase
-        .from("gift_cards")
-        .select("*")
-        .eq("code", giftCardCode.toUpperCase())
-        .eq("is_active", true)
-        .is("deleted_at", null)
-        .maybeSingle();
+      let data: Awaited<ReturnType<typeof findGiftCardByCode>> = null;
+      let error: unknown = null;
+      try { data = await findGiftCardByCode(giftCardCode); } catch (e) { error = e; }
 
       if (error) {
         handleSupabaseError(error, {
@@ -374,7 +373,7 @@ export default function Payment() {
           user_id: user.id,
           order_number: orderNumber,
           status: "pending",
-          payment_status: "paid",
+          payment_status: "pending", // el servidor lo marca pagado al canjear la tarjeta
           payment_method: "gift_card",
           subtotal: subtotal,
           shipping: shippingCost,
@@ -391,15 +390,14 @@ export default function Payment() {
 
       const orderItems = convertCartToOrderItems(cartItems, order.id);
       const insertedItems = await createOrderItems(orderItems);
+      await linkLithophanyOrders(cartItems, order.id);
       
       if (insertedItems.length === 0) {
         throw new Error('Error creating order items');
       }
 
-      await updateGiftCardBalance(
-        appliedGiftCard.id,
-        appliedGiftCard.current_balance - giftCardAmount
-      );
+      const redemption = await redeemGiftCard(appliedGiftCard.code, giftCardAmount, order.id);
+      if (!redemption) throw new Error('Gift card redemption failed');
 
       localStorage.removeItem("cart");
       sessionStorage.removeItem("applied_gift_card");
@@ -713,16 +711,14 @@ export default function Payment() {
 
         // Update gift card balance if used
         if (giftCardData && giftCardDiscount > 0) {
-          await updateGiftCardBalance(
-            giftCardData.id,
-            giftCardData.current_balance - giftCardDiscount
-          );
+          await redeemGiftCard(giftCardData.code, giftCardDiscount, order.id);
           sessionStorage.removeItem("applied_gift_card");
         }
 
         // Create order items using utility function
         const orderItemsData = convertCartToOrderItems(cartItems, order.id);
         const insertedItems = await createOrderItems(orderItemsData);
+        await linkLithophanyOrders(cartItems, order.id);
         
         if (!insertedItems || insertedItems.length === 0) {
           logger.error('Failed to create order items');

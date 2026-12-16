@@ -94,10 +94,7 @@ export const notifyAdminsWithBroadcast = async (
 
     // Get admin user IDs to broadcast to their channels
     try {
-      const { data: adminRoles } = await supabase
-        .from('user_roles')
-        .select('user_id')
-        .eq('role', 'admin');
+      const adminRoles = (await getAdminIds()).map((user_id) => ({ user_id }));
 
       if (adminRoles && adminRoles.length > 0) {
         // Broadcast to each admin's channel
@@ -149,4 +146,14 @@ export const triggerNotificationRefresh = async (userId: string): Promise<void> 
   } catch (error) {
     logger.debug('Notification refresh broadcast skipped:', error);
   }
+};
+
+/** IDs de los administradores (función segura: los clientes no pueden leer user_roles) */
+export const getAdminIds = async (): Promise<string[]> => {
+  const { data, error } = await supabase.rpc("get_admin_ids" as never);
+  if (error) {
+    logger.error("Error loading admin ids:", error);
+    return [];
+  }
+  return ((data as unknown as string[]) || []).filter(Boolean);
 };

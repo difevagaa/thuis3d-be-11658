@@ -12,6 +12,7 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from 
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { Skeleton } from "@/components/ui/skeleton";
 import { toast } from "sonner";
+import { LithophanePricingSettings } from "@/components/admin/LithophanePricingSettings";
 import { format } from "date-fns";
 import { 
   Box, 
@@ -166,6 +167,8 @@ const LithophanyAdmin = () => {
           {orders.length} {language === 'es' ? 'pedidos' : 'orders'}
         </Badge>
       </div>
+
+      <LithophanePricingSettings />
 
       {/* Filters */}
       <Card>

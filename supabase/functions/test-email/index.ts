@@ -1,4 +1,5 @@
 import { serve } from "https://deno.land/std@0.190.0/http/server.ts";
+import { getCaller, unauthorized } from "../_shared/security.ts";
 
 const corsHeaders = {
   'Access-Control-Allow-Origin': '*',
@@ -16,6 +17,8 @@ const handler = async (req: Request): Promise<Response> => {
   }
 
   try {
+    const caller = await getCaller(req);
+    if (!caller || !caller.isAdmin) return unauthorized(corsHeaders);
     const { to, test_type }: TestEmailRequest = await req.json();
 
     console.log('Testing email sending to:', to, 'Type:', test_type);

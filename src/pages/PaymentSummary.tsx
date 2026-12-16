@@ -12,7 +12,8 @@ import { Separator } from "@/components/ui/separator";
 import { Tag, Gift } from "lucide-react";
 import { logger } from "@/lib/logger";
 import { handleSupabaseError } from "@/lib/errorHandler";
-import { triggerNotificationRefresh } from "@/lib/notificationUtils";
+import { triggerNotificationRefresh, getAdminIds } from "@/lib/notificationUtils";
+import { redeemGiftCard, linkLithophanyOrders } from "@/lib/paymentUtils";
 
 interface CartItem {
   id: string;
@@ -26,6 +27,8 @@ interface CartItem {
   colorName?: string | null;
   customText?: string;
   isGiftCard?: boolean;
+  isLithophane?: boolean;
+  lithophanyOrderId?: string;
   tax_enabled?: boolean;
 }
 
@@ -137,7 +140,8 @@ export default function PaymentSummary() {
             shippingData.country || 'BE',
             shippingData.postal_code || '',
             subtotal,
-            productIds
+            productIds,
+            parsedCart.some(item => item.isLithophane)
           );
 
           setShippingCost(shipping.cost);
@@ -269,7 +273,7 @@ export default function PaymentSummary() {
             discount: discount + giftCardAmount,
             total: 0, // Total pagado es 0 porque la tarjeta lo cubre todo
             payment_method: "gift_card",
-            payment_status: "paid", // CRITICAL: Mark as PAID automatically
+            payment_status: "pending", // el servidor lo marca pagado al canjear la tarjeta
             shipping_address: JSON.stringify(shippingInfo),
             billing_address: JSON.stringify(shippingInfo),
             notes: orderNotes.length > 0 ? orderNotes.join('\n\n') : null
@@ -279,19 +283,11 @@ export default function PaymentSummary() {
 
         if (orderError) throw orderError;
 
-        // Actualizar balance de tarjeta de regalo
-        const newBalance = appliedGiftCard.current_balance - giftCardAmount;
-        const { error: giftCardError } = await supabase
-          .from("gift_cards")
-          .update({ current_balance: newBalance })
-          .eq("id", appliedGiftCard.id);
-
-        if (giftCardError) throw giftCardError;
 
         // Crear items del pedido
         const orderItemsData = cartItems.map(item => ({
           order_id: order.id,
-          product_id: item.isGiftCard ? null : (item.productId || null),
+          product_id: item.isGiftCard || item.isLithophane ? null : (item.productId || null),
           product_name: item.name,
           quantity: item.quantity,
           unit_price: item.price,
@@ -307,13 +303,8 @@ export default function PaymentSummary() {
 
         if (itemsError) throw itemsError;
 
-        // Actualizar el uso del cupón si se aplicó
-        if (appliedCoupon) {
-          await supabase
-            .from("coupons")
-            .update({ times_used: (appliedCoupon.times_used || 0) + 1 })
-            .eq("id", appliedCoupon.id);
-        }
+        // Vincular litofanías y registrar el uso del cupón (en el servidor)
+        await linkLithophanyOrders(cartItems as never, order.id);
 
         // Crear factura automáticamente
         try {
@@ -329,7 +320,7 @@ export default function PaymentSummary() {
             discount: discount + giftCardAmount,
             total: 0,
             payment_method: "gift_card",
-            payment_status: "paid", // CRITICAL: Invoice also marked as PAID
+            payment_status: "pending", // se actualiza a pagado en el servidor
             issue_date: new Date().toISOString(),
             due_date: new Date(Date.now() + 30 * 24 * 60 * 60 * 1000).toISOString(),
             notes: invoiceNote
@@ -338,6 +329,10 @@ export default function PaymentSummary() {
           logger.error('Error creating invoice:', invoiceError);
           // No lanzar error, continuar con el flujo
         }
+
+        // Canjear la tarjeta regalo en el servidor (descuenta saldo y marca el pedido pagado)
+        const redemption = await redeemGiftCard(appliedGiftCard.code, giftCardAmount, order.id);
+        if (!redemption) throw new Error(t('cart:giftCard.invalid'));
 
         // Enviar correo de confirmación al cliente
         try {
@@ -395,10 +390,7 @@ export default function PaymentSummary() {
 
         // Enviar notificaciones in-app a todos los administradores
         try {
-          const { data: adminRoles } = await supabase
-            .from('user_roles')
-            .select('user_id')
-            .eq('role', 'admin');
+          const adminRoles = (await getAdminIds()).map((user_id) => ({ user_id }));
           
           const adminProfiles = adminRoles?.map(r => ({ id: r.user_id })) || [];
 
