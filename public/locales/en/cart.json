@@ -19,7 +19,7 @@
     "subtotal": "Subtotal",
     "discount": "Discount",
     "giftCard": "Gift Card",
-    "tax": "VAT (21%)",
+    "tax": "VAT",
     "total": "Total",
     "shipping": "Shipping"
   },
@@ -33,7 +33,7 @@
     "invalid": "Invalid or expired coupon",
     "expired": "This coupon has expired",
     "unavailable": "This coupon is no longer available",
-    "minPurchase": "Minimum purchase of €{amount} required"
+    "minPurchase": "Minimum purchase of €{{amount}} required"
   },
   "giftCard": {
     "title": "Gift Card",
@@ -41,12 +41,12 @@
     "apply": "Apply",
     "remove": "Remove",
     "balance": "Balance",
-    "applied": "Card applied. Balance: €{balance}",
+    "applied": "Card applied. Balance: €{{balance}}",
     "removed": "Gift card removed",
     "invalid": "Invalid card code",
     "expired": "This card has expired",
     "noBalance": "This card has no available balance",
-    "redeemed": "You have applied a gift card for €{amount}"
+    "redeemed": "You have applied a gift card for €{{amount}}"
   },
   "checkout": "Proceed to Checkout",
   "continueShopping": "Continue shopping",
@@ -54,5 +54,6 @@
   "loginRequired": "You must log in to continue with the purchase",
   "upsell": {
     "title": "You may also like"
-  }
+  },
+  "freeShipping": "Free shipping"
 }

@@ -19,7 +19,7 @@
     "subtotal": "Subtotal",
     "discount": "Descuento",
     "giftCard": "Tarjeta Regalo",
-    "tax": "IVA (21%)",
+    "tax": "IVA",
     "total": "Total",
     "shipping": "Envío"
   },
@@ -33,7 +33,7 @@
     "invalid": "Cupón inválido o expirado",
     "expired": "Este cupón ha expirado",
     "unavailable": "Este cupón ya no está disponible",
-    "minPurchase": "Compra mínima de €{amount} requerida"
+    "minPurchase": "Compra mínima de €{{amount}} requerida"
   },
   "giftCard": {
     "title": "Tarjeta de Regalo",
@@ -41,12 +41,12 @@
     "apply": "Aplicar",
     "remove": "Remover",
     "balance": "Saldo",
-    "applied": "Tarjeta aplicada. Saldo: €{balance}",
+    "applied": "Tarjeta aplicada. Saldo: €{{balance}}",
     "removed": "Tarjeta de regalo removida",
     "invalid": "Código de tarjeta inválido",
     "expired": "Esta tarjeta ha expirado",
     "noBalance": "Esta tarjeta no tiene saldo disponible",
-    "redeemed": "Has aplicado una tarjeta regalo por €{amount}"
+    "redeemed": "Has aplicado una tarjeta regalo por €{{amount}}"
   },
   "checkout": "Proceder al Pago",
   "continueShopping": "Continuar comprando",
@@ -54,5 +54,6 @@
   "loginRequired": "Debes iniciar sesión para continuar con la compra",
   "upsell": {
     "title": "También te puede interesar"
-  }
+  },
+  "freeShipping": "Envío gratis"
 }

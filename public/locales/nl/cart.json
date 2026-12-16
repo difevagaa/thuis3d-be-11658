@@ -19,7 +19,7 @@
     "subtotal": "Subtotaal",
     "discount": "Korting",
     "giftCard": "Cadeaukaart",
-    "tax": "BTW (21%)",
+    "tax": "BTW",
     "total": "Totaal",
     "shipping": "Verzending"
   },
@@ -33,7 +33,7 @@
     "invalid": "Ongeldige of verlopen kortingscode",
     "expired": "Deze kortingscode is verlopen",
     "unavailable": "Deze kortingscode is niet meer beschikbaar",
-    "minPurchase": "Minimale aankoop van €{amount} vereist"
+    "minPurchase": "Minimale aankoop van €{{amount}} vereist"
   },
   "giftCard": {
     "title": "Cadeaukaart",
@@ -41,12 +41,12 @@
     "apply": "Toepassen",
     "remove": "Verwijderen",
     "balance": "Saldo",
-    "applied": "Kaart toegepast. Saldo: €{balance}",
+    "applied": "Kaart toegepast. Saldo: €{{balance}}",
     "removed": "Cadeaukaart verwijderd",
     "invalid": "Ongeldige kaartcode",
     "expired": "Deze kaart is verlopen",
     "noBalance": "Deze kaart heeft geen beschikbaar saldo",
-    "redeemed": "U heeft een cadeaukaart toegepast voor €{amount}"
+    "redeemed": "U heeft een cadeaukaart toegepast voor €{{amount}}"
   },
   "checkout": "Doorgaan naar Betalen",
   "continueShopping": "Verder winkelen",
@@ -54,5 +54,6 @@
   "loginRequired": "U moet inloggen om verder te gaan met de aankoop",
   "upsell": {
     "title": "Misschien vindt u dit ook leuk"
-  }
+  },
+  "freeShipping": "Gratis verzending"
 }

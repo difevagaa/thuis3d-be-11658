@@ -352,6 +352,7 @@ export default function Payment() {
 
   const processGiftCardOnlyPayment = async () => {
     setProcessing(true);
+    let createdOrderId: string | null = null;
     try {
       const { data: { user } } = await supabase.auth.getUser();
       if (!user) {
@@ -387,6 +388,7 @@ export default function Payment() {
         .single();
 
       if (orderError) throw orderError;
+      createdOrderId = order.id;
 
       const orderItems = convertCartToOrderItems(cartItems, order.id);
       const insertedItems = await createOrderItems(orderItems);
@@ -411,7 +413,11 @@ export default function Payment() {
       navigate("/mi-cuenta", { state: { activeTab: 'orders' } });
     } catch (error) {
       logger.error("Error processing gift card payment:", error);
-      toast.error(t('payment:messages.error'));
+      // No dejar pedidos a medias si la tarjeta no se pudo canjear
+      if (createdOrderId) {
+        await (supabase.rpc as any)("cancel_own_pending_order", { p_order_id: createdOrderId });
+      }
+      toast.error(t('payment:messages.error', 'No se pudo completar el pedido. No se ha cobrado nada; inténtalo de nuevo.'));
     } finally {
       setProcessing(false);
     }
