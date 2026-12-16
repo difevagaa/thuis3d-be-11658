@@ -35,10 +35,9 @@ jobs:
             echo "ok=true" >> "$GITHUB_OUTPUT"
           fi
 
-      - uses: supabase/setup-cli@v1
+      - name: Install Supabase CLI
         if: steps.check.outputs.ok == 'true'
-        with:
-          version: latest
+        run: npm install -g supabase@latest && supabase --version
 
       - name: Link project
         if: steps.check.outputs.ok == 'true'
