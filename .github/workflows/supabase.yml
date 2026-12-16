@@ -42,7 +42,7 @@ jobs:
 
       - name: Link project
         if: steps.check.outputs.ok == 'true'
-        run: supabase link --project-ref "$PROJECT_REF" --password "$SUPABASE_DB_PASSWORD"
+        run: supabase link --project-ref "$PROJECT_REF"
 
       - name: Point database email triggers to this project
         if: steps.check.outputs.ok == 'true'
@@ -66,7 +66,7 @@ jobs:
 
       - name: Apply database migrations
         if: steps.check.outputs.ok == 'true'
-        run: supabase db push --password "$SUPABASE_DB_PASSWORD" --include-all
+        run: supabase db push --remote --password "$SUPABASE_DB_PASSWORD" --include-all --yes
 
       - name: Deploy Edge Functions
         if: steps.check.outputs.ok == 'true'

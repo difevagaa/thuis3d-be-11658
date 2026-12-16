@@ -1,4 +1,4 @@
-# Proyecto Supabase de Thuis3D (instalado por GitHub Actions: .github/workflows/supabase.yml)
+# Proyecto Supabase de Thuis3D (lo instala GitHub Actions: .github/workflows/supabase.yml)
 project_id = "fejdelxnmuwsebkzlqci"
 
 [functions.generate-sitemap]
