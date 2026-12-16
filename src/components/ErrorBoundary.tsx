@@ -23,6 +23,14 @@ export class ErrorBoundary extends Component<Props, State> {
 
   public componentDidCatch(error: Error, errorInfo: ErrorInfo) {
     console.error('Error boundary caught an error:', error, errorInfo);
+    // Versión nueva publicada mientras la pestaña estaba abierta → recargar una vez
+    if (/dynamically imported module|Importing a module script failed|Loading chunk/i.test(String(error?.message))) {
+      const key = "thuis3d:chunk-reload";
+      if (Date.now() - Number(sessionStorage.getItem(key) || 0) > 30_000) {
+        sessionStorage.setItem(key, String(Date.now()));
+        window.location.reload();
+      }
+    }
   }
 
   private handleReload = () => {
