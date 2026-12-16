@@ -17,6 +17,7 @@ import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/component
 import { useAutoSEO } from "@/hooks/useAutoSEO";
 import { extractKeywords } from "@/lib/seoUtils";
 import { logger } from "@/lib/logger";
+import { withBase } from "@/lib/basePath";
 
 // Interface for individual SEO check result
 interface SEOCheck {
@@ -1009,7 +1010,7 @@ export default function SEOManager() {
 
       // Check robots.txt accessibility
       try {
-        const robotsResponse = await fetch('/robots.txt');
+        const robotsResponse = await fetch(withBase('/robots.txt'));
         if (robotsResponse.ok) {
           successes.push("✅ Archivo robots.txt accesible");
         } else {
@@ -1023,7 +1024,7 @@ export default function SEOManager() {
 
       // Check sitemap accessibility
       try {
-        const sitemapResponse = await fetch('/sitemap.xml');
+        const sitemapResponse = await fetch(withBase('/sitemap.xml'));
         if (sitemapResponse.ok) {
           successes.push("✅ Sitemap XML accesible en /sitemap.xml");
         } else {

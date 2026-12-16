@@ -9,6 +9,7 @@ import { AdvancedCarousel } from "./AdvancedCarousel";
 import { useTranslation } from "react-i18next";
 import { useTranslatedContent } from "@/hooks/useTranslatedContent";
 import { normalizeCarouselSettings, toAdvancedCarouselSettings } from "@/lib/carouselSettingsNormalizer";
+import { withBase } from "@/lib/basePath";
 // Utility function to generate comprehensive inline styles from section styles
 const generateSectionStyles = (styles: Record<string, any> | undefined): CSSProperties => {
   if (!styles) return {};
@@ -164,7 +165,7 @@ const safeNavigate = (url: string) => {
   if (sanitizedUrl.startsWith('/')) {
     // Validate it's a clean relative URL
     if (/^\/[a-zA-Z0-9\-_\/]*(\?[a-zA-Z0-9=&\-_]*)?$/.test(sanitizedUrl)) {
-      window.location.href = sanitizedUrl;
+      window.location.href = withBase(sanitizedUrl);
     }
     return;
   }
@@ -1171,7 +1172,7 @@ function ProductCardCompact({
 
   return (
     <a
-      href={`/producto/${product.id}`}
+      href={withBase(`/producto/${product.id}`)}
       className="block h-full bg-card border border-border/50 rounded-lg overflow-hidden hover:border-primary/30 hover:shadow-lg transition-all duration-200 group"
     >
       {/* Image Container */}
@@ -1594,7 +1595,7 @@ function ProductCard({ product, imageHeight = 200, titleSize = 14, priceSize = 1
   
   return (
     <a 
-      href={`/producto/${product.id}`}
+      href={withBase(`/producto/${product.id}`)}
       className="block group bg-card rounded-lg overflow-hidden shadow-sm hover:shadow-lg transition-all duration-300 hover:-translate-y-1"
     >
       <div 

@@ -1,6 +1,7 @@
 import { Link, useLocation } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { ChevronRight, Home } from "lucide-react";
+import { absoluteUrl } from "@/lib/basePath";
 
 interface BreadcrumbItem {
   label: string;
@@ -50,7 +51,7 @@ export function Breadcrumbs({ items }: BreadcrumbsProps) {
             "@type": "ListItem",
             "position": index + 1,
             "name": item.label,
-            "item": item.href ? `${window.location.origin}${item.href}` : undefined,
+            "item": item.href ? absoluteUrl(item.href) : undefined,
           })),
         })
       }} />

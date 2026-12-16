@@ -13,6 +13,7 @@ import { toast } from "sonner";
 import { UserPlus, Pencil, Trash2, Lock, Unlock, Key, Eye, Clock, MapPin, Activity } from "lucide-react";
 import { formatDistanceToNow } from "date-fns";
 import { es } from "date-fns/locale";
+import { absoluteUrl } from "@/lib/basePath";
 
 export default function Users() {
   const [users, setUsers] = useState<any[]>([]);
@@ -306,7 +307,7 @@ export default function Users() {
       }
 
       const { error } = await supabase.auth.resetPasswordForEmail(email, {
-        redirectTo: `${window.location.origin}/auth?reset=true`,
+        redirectTo: absoluteUrl("/auth?reset=true"),
       });
 
       if (error) throw error;

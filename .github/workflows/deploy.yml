@@ -40,14 +40,17 @@ jobs:
       - name: Install dependencies
         run: npm ci
 
+      # Sin dominio propio la web se publica en https://<usuario>.github.io/<repositorio>/
+      # Cuando tengas dominio: Settings → Secrets and variables → Actions → Variables
+      # crea CUSTOM_DOMAIN = thuis3d.be (y configúralo en Settings → Pages)
       - name: Build
         run: npm run build
+        env:
+          BASE_PATH: ${{ vars.CUSTOM_DOMAIN != '' && '/' || format('/{0}/', github.event.repository.name) }}
 
-      - name: Copy CNAME to dist
-        run: |
-          if [ -f CNAME ]; then
-            cp CNAME dist/
-          fi
+      - name: Add CNAME (only with custom domain)
+        if: ${{ vars.CUSTOM_DOMAIN != '' }}
+        run: echo "${{ vars.CUSTOM_DOMAIN }}" > dist/CNAME
 
       - name: Copy 404.html for SPA routing
         run: |

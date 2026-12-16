@@ -223,6 +223,7 @@
         var redirect = sessionStorage.getItem('redirect');
         if (redirect) {
           sessionStorage.removeItem('redirect');
+          // El 404.html guarda la ruta completa (incluida la base de GitHub Pages)
           var path = redirect.charAt(0) === '/' ? redirect : '/' + redirect;
           window.history.replaceState(null, null, path);
         }

@@ -13,6 +13,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { toast } from "sonner";
 import { sendGiftCardActivationNotification, updateInvoiceStatusOnOrderPaid } from '@/lib/paymentUtils';
 import { Package, Truck, CheckCircle, XCircle, Clock, AlertCircle, ExternalLink, Copy, Search, Filter, RefreshCw } from "lucide-react";
+import { withBase } from "@/lib/basePath";
 
 // Popular carriers with tracking URL templates
 const CARRIERS = [
@@ -382,7 +383,7 @@ export default function OrdersEnhanced() {
 
       {/* Actions and Filters */}
       <div className="flex flex-col md:flex-row gap-4 mb-6">
-        <Button onClick={() => window.location.href = "/admin/pedidos/crear"} className="w-full md:w-auto">
+        <Button onClick={() => window.location.href = withBase("/admin/pedidos/crear")} className="w-full md:w-auto">
           ➕ Crear Pedido Manual
         </Button>
         
@@ -480,7 +481,7 @@ export default function OrdersEnhanced() {
                   <TableRow 
                     key={order.id}
                     className="cursor-pointer hover:bg-muted/50 transition-colors"
-                    onClick={() => window.location.href = `/admin/pedidos/${order.id}`}
+                    onClick={() => window.location.href = withBase(`/admin/pedidos/${order.id}`)}
                   >
                     <TableCell className="font-mono font-semibold">{order.order_number}</TableCell>
                     <TableCell>
@@ -549,7 +550,7 @@ export default function OrdersEnhanced() {
               <div
                 key={order.id}
                 className="bg-card border rounded-lg p-4 shadow-sm cursor-pointer active:bg-muted/50"
-                onClick={() => window.location.href = `/admin/pedidos/${order.id}`}
+                onClick={() => window.location.href = withBase(`/admin/pedidos/${order.id}`)}
               >
                 <div className="flex justify-between items-start mb-3">
                   <div>

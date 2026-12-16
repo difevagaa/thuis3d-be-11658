@@ -12,6 +12,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
 import { z } from "zod";
 import { Globe } from "lucide-react";
+import { absoluteUrl } from "@/lib/basePath";
 
 const Auth = () => {
   const navigate = useNavigate();
@@ -76,7 +77,7 @@ const Auth = () => {
             subscribed_newsletter: subscribeNewsletter,
             preferred_language: preferredLanguage,
           },
-          emailRedirectTo: `${window.location.origin}/`,
+          emailRedirectTo: absoluteUrl("/"),
         },
       });
 
@@ -151,7 +152,7 @@ const Auth = () => {
       }
 
       const { error } = await supabase.auth.resetPasswordForEmail(resetEmail, {
-        redirectTo: `${window.location.origin}/auth?reset=true`,
+        redirectTo: absoluteUrl("/auth?reset=true"),
       });
 
       if (error) throw error;

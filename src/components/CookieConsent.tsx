@@ -3,6 +3,7 @@ import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { X } from "lucide-react";
 import { Trans, useTranslation } from "react-i18next";
+import { withBase } from "@/lib/basePath";
 
 export default function CookieConsent() {
   const { t } = useTranslation(["common"]);
@@ -37,7 +38,7 @@ export default function CookieConsent() {
               <Trans
                 ns="common"
                 i18nKey="cookieConsent.description"
-                components={[<a key="cookies" href="/legal/cookies" className="underline" />]}
+                components={[<a key="cookies" href={withBase("/legal/cookies")} className="underline" />]}
               />
             </p>
             <div className="flex gap-3">
