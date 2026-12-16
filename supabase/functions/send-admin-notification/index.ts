@@ -53,7 +53,7 @@ const handler = async (req: Request): Promise<Response> => {
     const { data: adminRoles, error: rolesError } = await supabase
       .from('user_roles')
       .select('user_id')
-      .eq('role', 'admin');
+      .in('role', ['admin', 'superadmin']);
 
     if (rolesError || !adminRoles || adminRoles.length === 0) {
       console.warn('No admin users found');
@@ -63,7 +63,7 @@ const handler = async (req: Request): Promise<Response> => {
       );
     }
 
-    const adminIds = adminRoles.map(r => r.user_id);
+    const adminIds = [...new Set(adminRoles.map(r => r.user_id))];
 
     // Get admin profiles
     const { data: adminUsers, error: adminError } = await supabase

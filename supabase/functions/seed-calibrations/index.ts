@@ -231,7 +231,7 @@ Deno.serve(async (req) => {
     const { data: adminData, error: adminError } = await supabase
       .from('user_roles')
       .select('user_id')
-      .eq('role', 'admin')
+      .in('role', ['admin', 'superadmin'])
       .limit(1)
       .single();
 

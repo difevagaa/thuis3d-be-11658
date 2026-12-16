@@ -65,11 +65,11 @@ const handler = async (req: Request): Promise<Response> => {
     const { data: adminRoles, error: rolesError } = await supabase
       .from('user_roles')
       .select('user_id')
-      .eq('role', 'admin');
+      .in('role', ['admin', 'superadmin']);
 
     if (rolesError) throw rolesError;
 
-    const adminIds = adminRoles?.map(r => r.user_id) || [];
+    const adminIds = [...new Set(adminRoles?.map(r => r.user_id) || [])];
 
     // Get admin profiles with emails
     const { data: adminProfiles, error: profilesError } = await supabase
