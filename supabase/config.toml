@@ -24,9 +24,6 @@ verify_jwt = false
 [functions.create-gift-card]
 verify_jwt = false
 
-[functions.ai-chat]
-verify_jwt = false
-
 [functions.send-notification-email]
 verify_jwt = false
 
