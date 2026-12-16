@@ -152,6 +152,15 @@ export default function Users() {
         return;
       }
 
+      // Evitar quedarse sin acceso: nadie se quita a sí mismo el rol de administrador
+      const { data: { user: me } } = await supabase.auth.getUser();
+      const isAdminRole = (r: string) => r === "admin" || r === "superadmin";
+      if (me?.id === selectedUser.id && !isAdminRole(selectedRole)
+          && selectedUser.user_roles?.some((r: any) => isAdminRole(r.role))) {
+        toast.error("No puedes quitarte tu propio rol de administrador. Pídeselo a otro administrador.");
+        return;
+      }
+
       // Delete ALL existing roles (user can only have one role)
       const { error: deleteError } = await supabase
         .from("user_roles")

@@ -53,21 +53,13 @@ export default function TaxConfiguration() {
         return;
       }
 
-      // Update tax_enabled
-      const { error: enabledError } = await supabase
-        .from("site_settings")
-        .update({ setting_value: taxEnabled.toString() })
-        .eq("setting_key", "tax_enabled");
-
-      if (enabledError) throw enabledError;
-
-      // Update tax_rate
-      const { error: rateError } = await supabase
-        .from("site_settings")
-        .update({ setting_value: taxRate })
-        .eq("setting_key", "tax_rate");
-
-      if (rateError) throw rateError;
+      // upsert: crea los ajustes si aún no existen (antes no se guardaba nada en una base nueva)
+      const now = new Date().toISOString();
+      const { error } = await supabase.from("site_settings").upsert([
+        { setting_key: "tax_enabled", setting_value: taxEnabled.toString(), setting_group: "tax", updated_at: now },
+        { setting_key: "tax_rate", setting_value: String(rate), setting_group: "tax", updated_at: now },
+      ], { onConflict: "setting_key" });
+      if (error) throw error;
 
       toast.success("Configuración de IVA guardada exitosamente");
     } catch (error) {

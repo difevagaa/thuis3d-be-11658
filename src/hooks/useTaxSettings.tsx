@@ -33,7 +33,7 @@ export const useTaxSettings = () => {
         if (setting.setting_key === "tax_enabled") {
           settings.enabled = setting.setting_value === "true";
         } else if (setting.setting_key === "tax_rate") {
-          settings.rate = parseFloat(setting.setting_value) || 21;
+          settings.rate = (Number.isFinite(parseFloat(setting.setting_value)) ? parseFloat(setting.setting_value) : 21);
         }
       });
 

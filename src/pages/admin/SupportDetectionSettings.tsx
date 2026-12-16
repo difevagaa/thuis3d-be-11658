@@ -42,10 +42,18 @@ export default function SupportDetectionSettings() {
         .from('support_detection_settings')
         .select('*')
         .limit(1)
-        .single();
+        .maybeSingle();
 
       if (error) throw error;
-      setConfig(data as SupportDetectionConfig);
+      if (data) {
+        setConfig(data as SupportDetectionConfig);
+      } else {
+        // Base de datos nueva: crear la configuración con los valores recomendados
+        const { data: created, error: insertError } = await supabase
+          .from('support_detection_settings').insert({}).select('*').single();
+        if (insertError) throw insertError;
+        setConfig(created as SupportDetectionConfig);
+      }
     } catch (error) {
       console.error('Error loading config:', error);
       toast.error('Error al cargar la configuración');
