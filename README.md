@@ -44,7 +44,7 @@ VITE_SUPABASE_PROJECT_ID=...
 ```sh
 npm i -g supabase
 supabase login
-supabase link --project-ref ljygreayxxpsdmncwzia
+supabase link --project-ref fejdelxnmuwsebkzlqci
 supabase db push                 # aplica migraciones pendientes
 supabase functions deploy        # despliega todas las Edge Functions
 ```
