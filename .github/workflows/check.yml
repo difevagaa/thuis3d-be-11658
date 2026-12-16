@@ -1,0 +1,38 @@
+# Revisión automática del código: tipos de la base de datos real + comprobación TypeScript.
+# No bloquea la publicación; sirve para detectar errores antes de que lleguen a la web.
+name: Revisión de código
+
+on:
+  push:
+    branches: ["main"]
+    paths: ["src/**", "supabase/migrations/**", ".github/workflows/check.yml"]
+  workflow_dispatch:
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+          cache: 'npm'
+      - run: npm ci
+
+      - name: Tipos de la base de datos real
+        env:
+          SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
+          PROJECT_REF: ${{ secrets.SUPABASE_PROJECT_REF }}
+        if: ${{ env.SUPABASE_ACCESS_TOKEN != '' }}
+        run: |
+          npx --yes supabase@latest gen types typescript --project-id "$PROJECT_REF" --schema public > /tmp/types.ts
+          if ! diff -q /tmp/types.ts src/integrations/supabase/types.ts >/dev/null; then
+            echo "::warning::types.ts no coincide con la base de datos"
+            echo "=====TYPES_BEGIN====="; cat /tmp/types.ts; echo "=====TYPES_END====="
+          fi
+
+      - name: Comprobación TypeScript
+        run: |
+          npx tsc --noEmit -p tsconfig.app.json > /tmp/tsc.txt 2>&1 || true
+          echo "Errores: $(grep -c 'error TS' /tmp/tsc.txt || true)"
+          echo "=====TSC_BEGIN====="; cat /tmp/tsc.txt; echo "=====TSC_END====="

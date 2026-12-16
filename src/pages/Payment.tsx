@@ -372,7 +372,6 @@ export default function Payment() {
         .insert([{
           user_id: user.id,
           order_number: orderNumber,
-          status: "pending",
           payment_status: "pending", // el servidor lo marca pagado al canjear la tarjeta
           payment_method: "gift_card",
           subtotal: subtotal,
@@ -380,7 +379,8 @@ export default function Payment() {
           tax: tax,
           discount: giftCardAmount,
           total: total,
-          shipping_info: shippingInfo,
+          shipping_address: JSON.stringify(shippingInfo),
+          billing_address: JSON.stringify(shippingInfo),
           notes: `Order fully paid with gift card: ${appliedGiftCard.code} (-€${giftCardAmount.toFixed(2)})`
         }])
         .select()

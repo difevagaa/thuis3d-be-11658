@@ -202,21 +202,22 @@ export default function CreateQuote() {
           user_id: isNewClient ? null : quoteData.user_id,
           customer_name: quoteData.customer_name,
           customer_email: quoteData.customer_email,
-          customer_phone: quoteData.customer_phone || null,
+          phone: quoteData.customer_phone || null,
           address: quoteData.address || null,
           city: quoteData.city || null,
           postal_code: quoteData.postal_code || null,
           country: quoteData.country,
           quote_type: quoteData.quote_type,
-          description: quoteData.description,
+          description: quoteData.additional_notes
+            ? `${quoteData.description}\n\n${quoteData.additional_notes}`
+            : quoteData.description,
           estimated_price: parseFloat(quoteData.estimated_price),
           quantity: quoteData.quantity,
           status_id: quoteData.status_id,
           material_id: quoteData.material_id || null,
           color_id: quoteData.color_id || null,
-          tax_enabled: quoteData.tax_enabled,
-          additional_notes: quoteData.additional_notes || null
-        } as any)
+          tax_enabled: quoteData.tax_enabled
+        })
         .select()
         .single();
 
