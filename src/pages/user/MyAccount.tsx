@@ -37,7 +37,10 @@ export default function MyAccount() {
   const [myRedemptions, setMyRedemptions] = useState<any[]>([]);
   const [myCoupons, setMyCoupons] = useState<any[]>([]);
   const [replyStates, setReplyStates] = useState<{[key: string]: { show: boolean; text: string; attachments: File[] }}>({});
-  const [activeTab, setActiveTab] = useState("profile");
+  // Abrir la pestaña pedida (p. ej. "orders" tras una compra)
+  const [activeTab, setActiveTab] = useState<string>(
+    ((location.state as { activeTab?: string } | null)?.activeTab) || new URLSearchParams(location.search).get("tab") || "profile"
+  );
   const [showCouponNotification, setShowCouponNotification] = useState(false);
   const [newCouponNotification, setNewCouponNotification] = useState<any>(null);
 

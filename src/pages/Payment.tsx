@@ -398,6 +398,25 @@ export default function Payment() {
         throw new Error('Error creating order items');
       }
 
+      // Factura del pedido (se marca pagada automáticamente al canjear la tarjeta)
+      const { error: invoiceError } = await supabase.from("invoices").insert({
+        invoice_number: order.order_number,
+        user_id: user.id,
+        order_id: order.id,
+        subtotal,
+        tax,
+        shipping: shippingCost,
+        discount: giftCardAmount,
+        total: 0,
+        payment_method: "gift_card",
+        payment_status: "pending",
+        gift_card_code: appliedGiftCard.code,
+        gift_card_amount: giftCardAmount,
+        issue_date: new Date().toISOString(),
+        notes: `Pedido ${order.order_number} pagado con tarjeta regalo`
+      });
+      if (invoiceError) logger.error("Error creating invoice:", invoiceError);
+
       const redemption = await redeemGiftCard(appliedGiftCard.code, giftCardAmount, order.id);
       if (!redemption) throw new Error('Gift card redemption failed');
 
