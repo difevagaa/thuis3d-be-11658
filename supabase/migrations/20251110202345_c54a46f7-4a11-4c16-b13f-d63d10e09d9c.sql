@@ -7,7 +7,7 @@
 -- ============================================================================
 
 -- 1. ELIMINAR BUCKETS EXISTENTES (si los hay, para empezar limpio)
-DELETE FROM storage.buckets WHERE id IN ('quote-files', 'message-attachments', 'product-images', 'product-videos');
+-- (Supabase ya no permite borrar buckets por SQL; se omiten)
 
 -- 2. CREAR BUCKETS CON CONFIGURACIÓN CORRECTA
 INSERT INTO storage.buckets (id, name, public, file_size_limit, allowed_mime_types)

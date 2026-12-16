@@ -16,4 +16,4 @@ CREATE INDEX IF NOT EXISTS idx_orders_tracking_number ON public.orders(tracking_
 CREATE INDEX IF NOT EXISTS idx_orders_shipped_at ON public.orders(shipped_at);
 
 -- Enable realtime for orders if not already
-ALTER PUBLICATION supabase_realtime ADD TABLE public.orders;
+DO $$ BEGIN IF NOT EXISTS (SELECT 1 FROM pg_publication_tables WHERE pubname='supabase_realtime' AND schemaname||'.'||tablename='public.orders') THEN ALTER PUBLICATION supabase_realtime ADD TABLE public.orders; END IF; END $$;

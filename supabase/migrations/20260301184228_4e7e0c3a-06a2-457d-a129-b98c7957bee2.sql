@@ -98,6 +98,6 @@ CREATE TRIGGER update_inventory_items_updated_at
   EXECUTE FUNCTION public.update_updated_at_column();
 
 -- Enable realtime
-ALTER PUBLICATION supabase_realtime ADD TABLE public.inventory_items;
-ALTER PUBLICATION supabase_realtime ADD TABLE public.inventory_movements;
-ALTER PUBLICATION supabase_realtime ADD TABLE public.inventory_production_logs;
+DO $$ BEGIN IF NOT EXISTS (SELECT 1 FROM pg_publication_tables WHERE pubname='supabase_realtime' AND schemaname||'.'||tablename='public.inventory_items') THEN ALTER PUBLICATION supabase_realtime ADD TABLE public.inventory_items; END IF; END $$;
+DO $$ BEGIN IF NOT EXISTS (SELECT 1 FROM pg_publication_tables WHERE pubname='supabase_realtime' AND schemaname||'.'||tablename='public.inventory_movements') THEN ALTER PUBLICATION supabase_realtime ADD TABLE public.inventory_movements; END IF; END $$;
+DO $$ BEGIN IF NOT EXISTS (SELECT 1 FROM pg_publication_tables WHERE pubname='supabase_realtime' AND schemaname||'.'||tablename='public.inventory_production_logs') THEN ALTER PUBLICATION supabase_realtime ADD TABLE public.inventory_production_logs; END IF; END $$;
