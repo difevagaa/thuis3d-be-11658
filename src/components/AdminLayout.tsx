@@ -1,8 +1,9 @@
 import { ReactNode, useEffect, useState, useCallback, useRef } from "react";
-import { useNavigate } from "react-router-dom";
+import { useNavigate, useLocation } from "react-router-dom";
 import { supabase } from "@/integrations/supabase/client";
 import { SidebarProvider, SidebarTrigger, useSidebar } from "@/components/ui/sidebar";
 import { AdminSidebar } from "./AdminSidebar";
+import { AdminAccessContext, canAccessAdminPath, type AdminAccess } from "@/lib/adminAccess";
 import AdminNotificationBell from "./AdminNotificationBell";
 import { toast } from "sonner";
 import { logger } from "@/lib/logger";
@@ -206,106 +207,99 @@ function AdminLayoutContent({ children }: { children: ReactNode }) {
   );
 }
 
+// ---------------------------------------------------------------------------
+// Control de acceso al panel
+//  · admin / superadmin → acceso total
+//  · roles personalizados → solo las páginas /admin/... marcadas en "Roles y permisos"
+//  · el rol "client" (todos los clientes) NO da acceso al panel
+// Se guarda en memoria 2 minutos para no consultar la base de datos en cada página.
+// ---------------------------------------------------------------------------
+let accessCache: { userId: string; at: number; access: AdminAccess | null } | null = null;
+supabase.auth.onAuthStateChange(() => { accessCache = null; });
+
+async function loadAdminAccess(userId: string): Promise<AdminAccess | null> {
+  if (accessCache && accessCache.userId === userId && Date.now() - accessCache.at < 120_000) return accessCache.access;
+  const { data: rolesData, error } = await supabase.from("user_roles").select("role").eq("user_id", userId);
+  if (error) throw error;
+  const roles = (rolesData || []).map((r) => String(r.role || "").trim().toLowerCase()).filter(Boolean);
+  let access: AdminAccess | null = null;
+  if (roles.includes("admin") || roles.includes("superadmin")) {
+    access = { full: true, pages: [] };
+  } else {
+    const custom = roles.filter((r) => r !== "client");
+    if (custom.length) {
+      const { data } = await supabase.from("custom_roles").select("allowed_pages").in("name", custom);
+      const pages = Array.from(new Set((data || []).flatMap((r) => (r.allowed_pages as string[] | null) || [])))
+        .filter((p) => p.startsWith("/admin"));
+      if (pages.length) access = { full: false, pages };
+    }
+  }
+  accessCache = { userId, at: Date.now(), access };
+  return access;
+}
+
 export const AdminLayout = ({ children }: AdminLayoutProps) => {
   const navigate = useNavigate();
-  const [loading, setLoading] = useState(true);
-  const [hasAdminAccess, setHasAdminAccess] = useState(false);
-
-  const checkAdminAccess = useCallback(async () => {
-    // Set a timeout to prevent infinite loading (increase to avoid false "logout" on slow networks)
-    const timeoutId = setTimeout(() => {
-      if (loading) {
-        logger.error("Admin access check timed out");
-        toast.error("La verificación está tardando demasiado. Intenta recargar.");
-        // Do not force sign-out; just redirect to login if session is missing.
-        navigate("/auth");
-      }
-    }, 30000); // 30 seconds
-
-    try {
-      const { data: { user } } = await supabase.auth.getUser();
-      if (!user) {
-        clearTimeout(timeoutId);
-        toast.error("Debes iniciar sesión");
-        navigate("/auth");
-        return;
-      }
-
-      // Load all roles for this user
-      const { data: rolesData, error: rolesError } = await supabase
-        .from("user_roles")
-        .select("role")
-        .eq("user_id", user.id);
-
-      if (rolesError) throw rolesError;
-
-      const roles = (rolesData || [])
-        .map(r => String(r.role || "").trim().toLowerCase())
-        .filter(Boolean);
-
-      const isSuperAdmin = roles.includes("superadmin");
-      const isAdmin = roles.includes("admin");
-
-      if (isSuperAdmin || isAdmin) {
-        clearTimeout(timeoutId);
-        setHasAdminAccess(true);
-        setLoading(false);
-        return;
-      }
-
-      // Allow access if user has any role that exists in custom_roles
-      if (roles.length === 0) {
-        clearTimeout(timeoutId);
-        toast.error("No tienes permisos de administrador");
-        navigate("/");
-        return;
-      }
-
-      const { data: customRoles, error: customError } = await supabase
-        .from("custom_roles")
-        .select("name")
-        .in("name", roles);
-
-      if (customError) throw customError;
-
-      const hasCustomAdminRole = (customRoles || []).length > 0;
-      if (!hasCustomAdminRole) {
-        clearTimeout(timeoutId);
-        toast.error("No tienes permisos de administrador");
-        navigate("/");
-        return;
-      }
-
-      clearTimeout(timeoutId);
-      setHasAdminAccess(true);
-      setLoading(false);
-    } catch (error: unknown) {
-      clearTimeout(timeoutId);
-      logger.error("Error checking admin access:", { error });
-      toast.error("Error al verificar permisos. Intenta iniciar sesión nuevamente.");
-      navigate("/auth");
-    }
-  }, [navigate, loading]);
+  const location = useLocation();
+  const [access, setAccess] = useState<AdminAccess | null>(
+    accessCache && Date.now() - accessCache.at < 120_000 ? accessCache.access : null
+  );
+  const [checking, setChecking] = useState(!access);
 
   useEffect(() => {
-    checkAdminAccess();
-  }, [checkAdminAccess]);
+    let cancelled = false;
+    (async () => {
+      try {
+        const { data: { session } } = await supabase.auth.getSession();
+        if (!session?.user) {
+          toast.error("Debes iniciar sesión");
+          navigate("/auth", { replace: true });
+          return;
+        }
+        const a = await loadAdminAccess(session.user.id);
+        if (cancelled) return;
+        if (!a) {
+          toast.error("No tienes permisos de administrador");
+          navigate("/", { replace: true });
+          return;
+        }
+        setAccess(a);
+      } catch (error: unknown) {
+        logger.error("Error checking admin access:", { error });
+        if (!cancelled) {
+          toast.error("No se pudieron comprobar los permisos. Revisa tu conexión y recarga.");
+        }
+      } finally {
+        if (!cancelled) setChecking(false);
+      }
+    })();
+    return () => { cancelled = true; };
+  }, [navigate]);
 
-  if (loading) {
+  // Página no permitida para este rol → a la primera página permitida
+  const allowed = access ? canAccessAdminPath(access, location.pathname) : false;
+  useEffect(() => {
+    if (access && !allowed) {
+      toast.error("Tu rol no tiene acceso a esta sección");
+      navigate(access.pages[0] || "/", { replace: true });
+    }
+  }, [access, allowed, navigate]);
+
+  if (checking && !access) {
     return (
       <div className="flex items-center justify-center min-h-screen">
-        <div className="text-center">Verificando permisos...</div>
+        <div className="h-8 w-8 animate-spin rounded-full border-2 border-muted border-t-primary" aria-label="Verificando permisos" />
       </div>
     );
   }
 
-  if (!hasAdminAccess) {
-    return null;
-  }
+  if (!access || !allowed) return null;
 
   return (
-    <SidebarProvider>
-      <AdminLayoutContent>{children}</AdminLayoutContent>
-    </SidebarProvider>
+    <AdminAccessContext.Provider value={access}>
+      <SidebarProvider>
+        <AdminLayoutContent>{children}</AdminLayoutContent>
+      </SidebarProvider>
+    </AdminAccessContext.Provider>
   );
 };

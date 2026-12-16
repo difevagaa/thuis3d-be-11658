@@ -2072,11 +2072,11 @@ function NewsletterSection({ section }: { section: SectionData }) {
     setSubmitting(true);
 
     try {
-      // TODO: Integrate with newsletter service or backend
-      // Example: await supabase.functions.invoke('subscribe-newsletter', { body: { email } });
-
-      // Simulate submission for now
-      await new Promise(resolve => setTimeout(resolve, 1000));
+      const clean = email.trim().toLowerCase();
+      if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(clean)) throw new Error('invalid email');
+      const { error } = await supabase.from('email_subscribers').insert({ email: clean });
+      // 23505 = ya estaba suscrito: lo tratamos como éxito
+      if (error && error.code !== '23505') throw error;
 
       toast.success(t("pageBuilder:newsletter.success"));
       setEmail('');

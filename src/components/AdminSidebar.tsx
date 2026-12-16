@@ -43,6 +43,7 @@ import {
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
 import { adminMenuItems } from "@/constants/adminMenu";
+import { useAdminAccess, canAccessAdminPath } from "@/lib/adminAccess";
 import { ScrollArea } from "@/components/ui/scroll-area";
 
 interface MenuItem {
@@ -249,6 +250,7 @@ function AdminMenuSection({
 }
 
 export function AdminSidebar() {
+  const access = useAdminAccess();
   const { setOpen, isMobile, setOpenMobile } = useSidebar();
   
   const handleNavigate = () => {
@@ -265,6 +267,11 @@ export function AdminSidebar() {
     }
   };
   
+  // Solo las secciones que el rol del usuario puede abrir
+  const visibleSections = menuItems
+    .map((section) => ({ ...section, items: section.items.filter((item) => canAccessAdminPath(access, item.url)) }))
+    .filter((section) => section.items.length > 0);
+
   return (
     <Sidebar className="w-56 border-r-0 bg-transparent">
       <SidebarContent className="flex flex-col h-full bg-sidebar/80 backdrop-blur-xl">
@@ -295,7 +302,7 @@ export function AdminSidebar() {
         {/* Menu Sections */}
         <ScrollArea className="flex-1 px-2 py-2">
           <div className="space-y-1.5">
-            {menuItems.map((section, idx) => (
+            {visibleSections.map((section, idx) => (
               <AdminMenuSection 
                 key={idx} 
                 section={section}

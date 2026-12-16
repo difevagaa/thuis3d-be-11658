@@ -257,7 +257,7 @@ export const FooterConfigurable = () => {
       const { data: existing } = await supabase
         .from("email_subscribers")
         .select("id, status")
-        .eq("email", email)
+        .eq("email", email.trim().toLowerCase())
         .maybeSingle();
       
       if (existing) {
@@ -276,13 +276,14 @@ export const FooterConfigurable = () => {
         const { error } = await supabase
           .from("email_subscribers")
           .insert({
-            email,
+            email: email.trim().toLowerCase(),
             status: "subscribed",
             subscribed_at: new Date().toISOString()
           });
         
-        if (error) throw error;
-        i18nToast.success("success.subscribed");
+        if (error && error.code === "23505") i18nToast.info("info.alreadySubscribed");
+        else if (error) throw error;
+        else i18nToast.success("success.subscribed");
       }
       setEmail("");
     } catch (error: any) {
