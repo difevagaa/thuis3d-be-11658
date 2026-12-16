@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useMemo, useRef } from 'react';
 import { supabase } from '@/integrations/supabase/client';
 import { logger } from '@/lib/logger';
 
@@ -501,11 +501,19 @@ export const useShippingCalculator = () => {
     }
   };
 
+  // Funciones estables entre renders: si cambiaran en cada render, las páginas que las usan
+  // en un useEffect (envío, resumen de pago, presupuestos) se recargaban sin parar.
+  const impl = useRef({ calculateShipping, calculateShippingByPostalCode, getAvailableCountries });
+  impl.current = { calculateShipping, calculateShippingByPostalCode, getAvailableCountries };
+  const stable = useMemo(() => ({
+    calculateShipping: ((...args: Parameters<typeof calculateShipping>) => impl.current.calculateShipping(...args)) as typeof calculateShipping,
+    calculateShippingByPostalCode: ((...args: Parameters<typeof calculateShippingByPostalCode>) => impl.current.calculateShippingByPostalCode(...args)) as typeof calculateShippingByPostalCode,
+    getAvailableCountries: (() => impl.current.getAvailableCountries()) as typeof getAvailableCountries,
+  }), []);
+
   return {
     settings,
     loading,
-    calculateShipping,
-    calculateShippingByPostalCode,
-    getAvailableCountries
+    ...stable
   };
 };

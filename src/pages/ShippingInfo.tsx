@@ -36,15 +36,13 @@ export default function ShippingInfo() {
     return country?.country_name || code;
   };
 
-  const loadAvailableCountries = useCallback(async () => {
-    const countries = await getAvailableCountries();
-    setAvailableCountries(countries);
-  }, [getAvailableCountries]);
-
+  // Cargar perfil y países UNA sola vez. (Antes se recargaban en cada render y borraban lo
+  // que el cliente escribía: era imposible completar el formulario de envío.)
   useEffect(() => {
     loadUserShippingData();
-    loadAvailableCountries();
-  }, [loadAvailableCountries]);
+    getAvailableCountries().then(setAvailableCountries);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   // El perfil puede guardar el país por nombre ("Bélgica", "Belgium"...): convertirlo al código
   useEffect(() => {
@@ -295,7 +293,9 @@ export default function ShippingInfo() {
                 }}
               >
                 <SelectTrigger>
-                  <SelectValue placeholder={t('shipping:form.countryPlaceholder')} />
+                  <SelectValue placeholder={t('shipping:form.countryPlaceholder')}>
+                    {formData.country ? getCountryName(formData.country) : undefined}
+                  </SelectValue>
                 </SelectTrigger>
                 <SelectContent>
                   {availableCountries.map((country) => (

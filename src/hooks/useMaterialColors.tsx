@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useMemo, useRef } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { logger } from "@/lib/logger";
 
@@ -101,12 +101,19 @@ export function useMaterialColors() {
     }
   };
 
+  // Funciones estables entre renders (evita bucles en los useEffect de las páginas)
+  const impl = useRef({ filterColorsByMaterial, loadData });
+  impl.current = { filterColorsByMaterial, loadData };
+  const stable = useMemo(() => ({
+    filterColorsByMaterial: ((...a: Parameters<typeof filterColorsByMaterial>) => impl.current.filterColorsByMaterial(...a)) as typeof filterColorsByMaterial,
+    reloadData: (() => impl.current.loadData()) as typeof loadData,
+  }), []);
+
   return {
     materials,
     allColors,
     availableColors,
     loading,
-    filterColorsByMaterial,
-    reloadData: loadData
+    ...stable
   };
 }
