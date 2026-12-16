@@ -1,378 +1,254 @@
-import { useState, useEffect } from "react";
-import { useNavigate } from "react-router-dom";
+import { useState, useEffect, useMemo, useRef, useCallback } from "react";
 import { useTranslation } from "react-i18next";
-import { Card, CardContent } from "@/components/ui/card";
+import { Link } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Slider } from "@/components/ui/slider";
-import { Label } from "@/components/ui/label";
 import { Input } from "@/components/ui/input";
-import { Filter, Layers, Box, Euro, ArrowUpDown, Package, Search, X, SlidersHorizontal } from "lucide-react";
+import { Search, X, SlidersHorizontal, Package, Hash } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
 import { ProductCard } from "@/components/ProductCard";
-import { useResponsiveSafe } from "@/contexts/ResponsiveContext";
-import {
-  Sheet,
-  SheetContent,
-  SheetHeader,
-  SheetTitle,
-  SheetTrigger,
-} from "@/components/ui/sheet";
+import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
+import SEOHead from "@/components/SEOHead";
+import { cn } from "@/lib/utils";
+
+type Row = Record<string, any>;
 
 const Products = () => {
-  const { t } = useTranslation('products');
-  const { isMobile, isTablet, itemsPerRow } = useResponsiveSafe();
-  const [products, setProducts] = useState<any[]>([]);
-  const [filteredProducts, setFilteredProducts] = useState<any[]>([]);
-  const [categories, setCategories] = useState<any[]>([]);
-  const [materials, setMaterials] = useState<any[]>([]);
-  const [selectedCategory, setSelectedCategory] = useState<string>("all");
-  const [selectedMaterial, setSelectedMaterial] = useState<string>("all");
-  const [priceRange, setPriceRange] = useState([0, 1000]);
+  const { t } = useTranslation("products");
+  const [products, setProducts] = useState<Row[]>([]);
+  const [categories, setCategories] = useState<Row[]>([]);
+  const [materials, setMaterials] = useState<Row[]>([]);
+  const [category, setCategory] = useState("all");
+  const [material, setMaterial] = useState("all");
+  const [maxPrice, setMaxPrice] = useState(0);
+  const [priceRange, setPriceRange] = useState<number[]>([0, 0]);
   const [sortBy, setSortBy] = useState("newest");
-  const [productCodeSearch, setProductCodeSearch] = useState<string>("");
-  const [searchedByCode, setSearchedByCode] = useState<boolean>(false);
+  const [query, setQuery] = useState("");
+  const [code, setCode] = useState("");
+  const [codeMode, setCodeMode] = useState(false);
   const [filterOpen, setFilterOpen] = useState(false);
   const [loading, setLoading] = useState(true);
-  
-  const showMobileFilters = isMobile || isTablet;
+  const [failed, setFailed] = useState(false);
+  const reloadTimer = useRef<number>();
 
-  useEffect(() => {
-    loadData();
-
-    const productsChannel = supabase
-      .channel('products-list-changes')
-      .on('postgres_changes', {
-        event: '*',
-        schema: 'public',
-        table: 'products'
-      }, loadData)
-      .on('postgres_changes', {
-        event: '*',
-        schema: 'public',
-        table: 'product_images'
-      }, loadData)
-      .subscribe();
-
-    return () => {
-      supabase.removeChannel(productsChannel);
-    };
-  }, []);
-
-  useEffect(() => {
-    filterAndSortProducts();
-  }, [products, selectedCategory, selectedMaterial, priceRange, sortBy, searchedByCode]);
-
-  const loadData = async () => {
+  const loadData = useCallback(async () => {
     try {
-      setLoading(true);
-      const { data: productsData, error: productsError } = await supabase
-        .from("products")
-        .select("*, product_roles(role), product_images(image_url, display_order)")
-        .is("deleted_at", null);
-      
-      if (productsError) throw productsError;
-
-      const [categoriesRes, materialsRes] = await Promise.all([
-        supabase.from("categories").select("*").is("deleted_at", null),
-        supabase.from("materials").select("*").is("deleted_at", null)
+      setFailed(false);
+      const { data: { user } } = await supabase.auth.getUser();
+      const [p, c, m, r] = await Promise.all([
+        supabase.from("products").select("*, product_roles(role), product_images(image_url, display_order)").is("deleted_at", null),
+        supabase.from("categories").select("id, name").is("deleted_at", null).order("name"),
+        supabase.from("materials").select("id, name").is("deleted_at", null).order("name"),
+        user ? supabase.from("user_roles").select("role").eq("user_id", user.id) : Promise.resolve({ data: [] as Row[] }),
       ]);
-      
-      setProducts(productsData || []);
-      setCategories(categoriesRes.data || []);
-      setMaterials(materialsRes.data || []);
-    } catch (error) {
-      toast.error(t('errors.loadData', 'Error loading data'));
+      if (p.error) throw p.error;
+      // Productos con roles asignados solo los ven usuarios con ese rol
+      const mine = new Set((r.data || []).map((x: Row) => String(x.role).toLowerCase()));
+      const list = (p.data || []).filter((x: Row) => {
+        const roles = (x.product_roles || []).map((y: Row) => String(y.role || "").toLowerCase()).filter(Boolean);
+        return roles.length === 0 || roles.some((y: string) => mine.has(y));
+      });
+      setProducts(list);
+      setCategories(c.data || []);
+      setMaterials(m.data || []);
+      const top = Math.max(10, Math.ceil(Math.max(0, ...list.map((x) => Number(x.price) || 0)) / 10) * 10);
+      setMaxPrice(top);
+      setPriceRange((r) => (r[1] === 0 || r[1] > top ? [0, top] : r));
+    } catch {
+      setFailed(true);
     } finally {
       setLoading(false);
     }
-  };
+  }, []);
 
-  const searchByProductCode = async () => {
-    const code = productCodeSearch.trim().toUpperCase();
-    
-    if (!code) {
-      toast.error(t('errors.enterCode', 'Please enter a product code'));
-      return;
-    }
-
-    try {
-      const { data: productData, error } = await supabase
-        .from("products")
-        .select("*, product_roles(role), product_images(image_url, display_order)")
-        .eq("product_code", code)
-        .is("deleted_at", null)
-        .single();
-
-      if (error || !productData) {
-        toast.error(t('errors.notFoundByCode', 'No product found with that code'));
-        return;
-      }
-      
-      setProducts([productData]);
-      setSearchedByCode(true);
-      toast.success(t('searchByCode.found', 'Product found: {{name}}', { name: productData.name }));
-    } catch (error) {
-      toast.error(t('errors.searchError', 'Error searching for product'));
-    }
-  };
-
-  const clearCodeSearch = () => {
-    setProductCodeSearch("");
-    setSearchedByCode(false);
+  useEffect(() => {
     loadData();
-    toast.info(t('searchByCode.cleared', 'Code search cleared'));
+    // Recarga en vivo, agrupada para no parpadear con muchas ediciones seguidas
+    const schedule = () => { window.clearTimeout(reloadTimer.current); reloadTimer.current = window.setTimeout(loadData, 800); };
+    const ch = supabase.channel("products-list")
+      .on("postgres_changes", { event: "*", schema: "public", table: "products" }, schedule)
+      .on("postgres_changes", { event: "*", schema: "public", table: "product_images" }, schedule)
+      .subscribe();
+    return () => { window.clearTimeout(reloadTimer.current); supabase.removeChannel(ch); };
+  }, [loadData]);
+
+  const searchByCode = async () => {
+    const c = code.trim().toUpperCase();
+    if (!c) return toast.error(t("errors.enterCode", "Voer een productcode in"));
+    const { data } = await supabase.from("products")
+      .select("*, product_images(image_url, display_order)")
+      .eq("product_code", c).is("deleted_at", null).maybeSingle();
+    if (!data) return toast.error(t("errors.notFoundByCode", "Geen product gevonden met die code"));
+    setProducts([data]);
+    setCodeMode(true);
   };
 
-  const filterAndSortProducts = () => {
-    let filtered = [...products];
+  const clearCode = () => { setCode(""); setCodeMode(false); setLoading(true); loadData(); };
 
-    if (selectedCategory !== "all") {
-      filtered = filtered.filter(p => p.category_id === selectedCategory);
-    }
+  const visible = useMemo(() => {
+    const q = query.trim().toLowerCase();
+    const list = products.filter((p) => {
+      if (codeMode) return true;
+      if (category !== "all" && p.category_id !== category) return false;
+      if (material !== "all" && p.material_id !== material) return false;
+      const price = Number(p.price) || 0;
+      if (priceRange[1] > 0 && (price < priceRange[0] || price > priceRange[1])) return false;
+      if (q && !`${p.name ?? ""} ${p.description ?? ""} ${p.product_code ?? ""}`.toLowerCase().includes(q)) return false;
+      return true;
+    });
+    const by = {
+      "price-asc": (a: Row, b: Row) => a.price - b.price,
+      "price-desc": (a: Row, b: Row) => b.price - a.price,
+      name: (a: Row, b: Row) => String(a.name).localeCompare(String(b.name)),
+      newest: (a: Row, b: Row) => +new Date(b.created_at) - +new Date(a.created_at),
+    }[sortBy] || (() => 0);
+    return [...list].sort(by);
+  }, [products, category, material, priceRange, query, sortBy, codeMode]);
 
-    if (selectedMaterial !== "all") {
-      filtered = filtered.filter(p => p.material_id === selectedMaterial);
-    }
+  const activeFilters = (category !== "all" ? 1 : 0) + (material !== "all" ? 1 : 0) + (priceRange[1] && (priceRange[0] > 0 || priceRange[1] < maxPrice) ? 1 : 0);
+  const reset = () => { setCategory("all"); setMaterial("all"); setPriceRange([0, maxPrice]); setQuery(""); };
 
-    filtered = filtered.filter(p => p.price >= priceRange[0] && p.price <= priceRange[1]);
-
-    switch (sortBy) {
-      case "price-asc":
-        filtered.sort((a, b) => a.price - b.price);
-        break;
-      case "price-desc":
-        filtered.sort((a, b) => b.price - a.price);
-        break;
-      case "newest":
-        filtered.sort((a, b) => new Date(b.created_at).getTime() - new Date(a.created_at).getTime());
-        break;
-    }
-
-    setFilteredProducts(filtered);
-  };
-
-  const resetFilters = () => {
-    setSelectedCategory("all");
-    setSelectedMaterial("all");
-    setPriceRange([0, 1000]);
-    setSortBy("newest");
-  };
-
-  const FilterContent = () => (
-    <div className="space-y-4">
-      <div>
-        <div className="flex items-center gap-2 mb-2">
-          <Layers className="h-4 w-4 text-muted-foreground" />
-          <Label className="text-sm">{t('filters.category')}</Label>
-        </div>
-        <Select value={selectedCategory} onValueChange={setSelectedCategory}>
-          <SelectTrigger className="h-10 text-sm">
-            <SelectValue />
-          </SelectTrigger>
+  // JSX (no componente interno): así el slider y los selects no se reinician al usarlos
+  const filters = (
+    <div className="space-y-6">
+      <div className="space-y-2">
+        <p className="text-sm font-medium">{t("filters.material")}</p>
+        <Select value={material} onValueChange={setMaterial}>
+          <SelectTrigger className="h-11 rounded-xl"><SelectValue /></SelectTrigger>
           <SelectContent>
-            <SelectItem value="all" className="text-sm">{t('filters.all')}</SelectItem>
-            {categories.map(cat => (
-              <SelectItem key={cat.id} value={cat.id} className="text-sm">{cat.name}</SelectItem>
-            ))}
+            <SelectItem value="all">{t("filters.all")}</SelectItem>
+            {materials.map((m) => <SelectItem key={m.id} value={m.id}>{m.name}</SelectItem>)}
           </SelectContent>
         </Select>
       </div>
-
-      <div>
-        <div className="flex items-center gap-2 mb-2">
-          <Box className="h-4 w-4 text-muted-foreground" />
-          <Label className="text-sm">{t('filters.material')}</Label>
+      {maxPrice > 0 && (
+        <div className="space-y-3">
+          <p className="text-sm font-medium">{t("filters.priceRange")}: €{priceRange[0]} – €{priceRange[1]}</p>
+          <Slider min={0} max={maxPrice} step={maxPrice > 200 ? 10 : 1} value={priceRange} onValueChange={setPriceRange} />
         </div>
-        <Select value={selectedMaterial} onValueChange={setSelectedMaterial}>
-          <SelectTrigger className="h-10 text-sm">
-            <SelectValue />
-          </SelectTrigger>
-          <SelectContent>
-            <SelectItem value="all" className="text-sm">{t('filters.all')}</SelectItem>
-            {materials.map(mat => (
-              <SelectItem key={mat.id} value={mat.id} className="text-sm">{mat.name}</SelectItem>
-            ))}
-          </SelectContent>
-        </Select>
-      </div>
-
-      <div>
-        <div className="flex items-center gap-2 mb-2">
-          <Euro className="h-4 w-4 text-muted-foreground" />
-          <Label className="text-sm">{t('filters.priceRange')}: €{priceRange[0]} - €{priceRange[1]}</Label>
-        </div>
-        <Slider
-          min={0}
-          max={1000}
-          step={10}
-          value={priceRange}
-          onValueChange={setPriceRange}
-          className="mt-2"
-        />
-      </div>
-
-      <Button variant="outline" onClick={resetFilters} className="w-full">
-        {t('filters.reset', 'Restablecer filtros')}
-      </Button>
+      )}
+      <Button variant="outline" onClick={reset} className="w-full rounded-full">{t("filters.reset", "Filters wissen")}</Button>
     </div>
   );
 
-  return (
-    <div className="w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4 md:py-6 lg:py-8">
-      {/* Header - Compact on mobile */}
-      <div className="flex items-center gap-2 mb-4">
-        <Package className="h-5 w-5 md:h-6 md:w-6 text-primary flex-shrink-0" />
-        <h1 className="text-lg md:text-2xl lg:text-3xl font-bold">{t('title')}</h1>
-      </div>
+  const sortSelect = (
+    <Select value={sortBy} onValueChange={setSortBy}>
+      <SelectTrigger className="h-10 w-[180px] rounded-full text-sm"><SelectValue /></SelectTrigger>
+      <SelectContent>
+        <SelectItem value="newest">{t("sort.newest")}</SelectItem>
+        <SelectItem value="price-asc">{t("sort.priceAsc")}</SelectItem>
+        <SelectItem value="price-desc">{t("sort.priceDesc")}</SelectItem>
+        <SelectItem value="name">{t("sort.name", "Naam A–Z")}</SelectItem>
+      </SelectContent>
+    </Select>
+  );
 
-      {/* Search by Code - Compact */}
-      <Card className="mb-3 bg-primary/5 border-primary/20">
-        <CardContent className="p-2.5 md:p-4">
-          <div className="flex flex-col sm:flex-row gap-2">
-            <div className="flex-1 flex gap-2">
-              <Input
-                placeholder={t('searchByCode.placeholder')}
-                value={productCodeSearch}
-                onChange={(e) => setProductCodeSearch(e.target.value.toUpperCase())}
-                onKeyDown={(e) => e.key === 'Enter' && searchByProductCode()}
-                className="flex-1 uppercase font-mono h-9 text-sm"
-                disabled={searchedByCode}
-              />
-              {searchedByCode ? (
-                <Button 
-                  onClick={clearCodeSearch}
-                  variant="destructive"
-                  size="sm"
-                  className="h-9 px-3"
-                >
-                  <X className="h-4 w-4" />
-                </Button>
-              ) : (
-                <Button 
-                  onClick={searchByProductCode}
-                  size="sm"
-                  className="h-9 px-3"
-                >
-                  <Search className="h-4 w-4" />
-                </Button>
-              )}
+  return (
+    <div className="w-full">
+      <SEOHead title={t("title")} description="Ontdek onze 3D-geprinte producten: decoratie, praktische onderdelen en gepersonaliseerde cadeaus." keywords={["3D-geprinte producten", "3D print webshop", "gepersonaliseerde cadeaus"]} />
+
+      {/* Cabecera */}
+      <section className="bg-[#f5f5f7] dark:bg-muted/30">
+        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 pt-12 pb-8 md:pt-16">
+          <h1 className="text-4xl md:text-5xl font-semibold tracking-tight">{t("title")}</h1>
+          <p className="mt-3 max-w-2xl text-lg text-muted-foreground">
+            {t("subtitle", "Kant-en-klare ontwerpen, met zorg geprint. Iets anders nodig? Vraag een offerte op maat aan.")}
+          </p>
+
+          <div className="mt-6 flex flex-col gap-3 sm:flex-row">
+            <div className="relative flex-1">
+              <Search className="absolute left-4 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
+              <Input value={query} onChange={(e) => setQuery(e.target.value)} placeholder={t("searchPlaceholder", "Zoek een product…")}
+                className="h-12 rounded-full bg-background pl-11 text-base" disabled={codeMode} aria-label={t("searchPlaceholder", "Zoek een product")} />
+            </div>
+            <div className="flex gap-2">
+              <div className="relative">
+                <Hash className="absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
+                <Input value={code} onChange={(e) => setCode(e.target.value.toUpperCase())} onKeyDown={(e) => e.key === "Enter" && searchByCode()}
+                  placeholder={t("searchByCode.placeholder")} className="h-12 w-40 rounded-full bg-background pl-9 font-mono uppercase" disabled={codeMode}
+                  aria-label={t("searchByCode.title")} />
+              </div>
+              {codeMode
+                ? <Button onClick={clearCode} variant="secondary" className="h-12 rounded-full px-5"><X className="mr-1 h-4 w-4" />{t("searchByCode.clear")}</Button>
+                : <Button onClick={searchByCode} className="h-12 rounded-full px-5">{t("searchByCode.search")}</Button>}
             </div>
           </div>
-        </CardContent>
-      </Card>
-      
-      {/* Mobile/Tablet: Filter button + Sort + Count */}
-      {showMobileFilters && (
-        <div className="flex items-center justify-between gap-2 mb-3">
-          <Sheet open={filterOpen} onOpenChange={setFilterOpen}>
-            <SheetTrigger asChild>
-              <Button variant="outline" size="sm" className="h-9 gap-1.5">
-                <SlidersHorizontal className="h-4 w-4" />
-                <span className="text-xs">{t('filters.title')}</span>
-              </Button>
-            </SheetTrigger>
-            <SheetContent side="left" className="w-[280px]">
-              <SheetHeader>
-                <SheetTitle className="flex items-center gap-2">
-                  <Filter className="h-5 w-5" />
-                  {t('filters.title')}
-                </SheetTitle>
-              </SheetHeader>
-              <div className="mt-4">
-                <FilterContent />
-              </div>
-            </SheetContent>
-          </Sheet>
 
-          <div className="flex items-center gap-2">
-            <span className="text-xs text-muted-foreground whitespace-nowrap">
-              {filteredProducts.length} {t('productsFound')}
-            </span>
-            <Select value={sortBy} onValueChange={setSortBy}>
-              <SelectTrigger className="w-[100px] h-9 text-xs">
-                <ArrowUpDown className="h-3 w-3 mr-1" />
-                <SelectValue />
-              </SelectTrigger>
-              <SelectContent>
-                <SelectItem value="newest" className="text-xs">{t('sort.newest')}</SelectItem>
-                <SelectItem value="price-asc" className="text-xs">{t('sort.priceAsc')}</SelectItem>
-                <SelectItem value="price-desc" className="text-xs">{t('sort.priceDesc')}</SelectItem>
-              </SelectContent>
-            </Select>
-          </div>
-        </div>
-      )}
-
-      {/* Desktop Layout */}
-      <div className="flex flex-col lg:flex-row gap-4 md:gap-6">
-        {/* Desktop Filters Sidebar */}
-        {!showMobileFilters && (
-          <aside className="w-full lg:w-56 xl:w-64 space-y-4">
-            <Card>
-              <CardContent className="p-4 space-y-4">
-                <div className="flex items-center gap-2 pb-2 border-b">
-                  <Filter className="h-4 w-4 text-primary" />
-                  <h3 className="font-semibold text-sm">{t('filters.title')}</h3>
-                </div>
-                <FilterContent />
-              </CardContent>
-            </Card>
-          </aside>
-        )}
-
-        {/* Products Grid */}
-        <div className="flex-1">
-          {/* Desktop: Count + Sort */}
-          {!showMobileFilters && (
-            <div className="flex justify-between items-center mb-4">
-              <p className="text-muted-foreground text-sm flex items-center gap-1">
-                <Package className="h-4 w-4" />
-                {filteredProducts.length} {t('productsFound')}
-              </p>
-              <div className="flex items-center gap-2">
-                <ArrowUpDown className="h-4 w-4 text-muted-foreground" />
-                <Select value={sortBy} onValueChange={setSortBy}>
-                  <SelectTrigger className="w-48 h-10 text-sm">
-                    <SelectValue />
-                  </SelectTrigger>
-                  <SelectContent>
-                    <SelectItem value="newest" className="text-sm">{t('sort.newest')}</SelectItem>
-                    <SelectItem value="price-asc" className="text-sm">{t('sort.priceAsc')}</SelectItem>
-                    <SelectItem value="price-desc" className="text-sm">{t('sort.priceDesc')}</SelectItem>
-                  </SelectContent>
-                </Select>
-              </div>
+          {/* Categorías como pastillas */}
+          {categories.length > 0 && !codeMode && (
+            <div className="mt-6 -mx-4 flex gap-2 overflow-x-auto px-4 pb-1 [scrollbar-width:none]">
+              {[{ id: "all", name: t("filters.all") }, ...categories].map((c) => (
+                <button key={c.id} onClick={() => setCategory(c.id)}
+                  className={cn("whitespace-nowrap rounded-full border px-4 py-2 text-sm transition-colors",
+                    category === c.id ? "border-foreground bg-foreground text-background" : "border-border bg-background hover:border-foreground/40")}>
+                  {c.name}
+                </button>
+              ))}
             </div>
           )}
+        </div>
+      </section>
 
-          {/* Products Grid - 2 columns mobile, 3-4 desktop */}
-          {loading ? (
-            <div className="flex justify-center items-center py-12">
-              <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-primary"></div>
-            </div>
-          ) : (
-            <>
-              <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-3 xl:grid-cols-4 gap-2 sm:gap-3 md:gap-4">
-                {filteredProducts.map((product) => {
-                  const firstImage = product.product_images?.find((img: any) => img.display_order === 0)?.image_url 
-                    || product.product_images?.[0]?.image_url;
-                  
-                  return (
-                    <ProductCard key={product.id} product={product} firstImage={firstImage} />
-                  );
+      <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 py-8">
+        <div className="mb-6 flex items-center justify-between gap-3">
+          <div className="flex items-center gap-2">
+            <Sheet open={filterOpen} onOpenChange={setFilterOpen}>
+              <SheetTrigger asChild>
+                <Button variant="outline" className="h-10 rounded-full lg:hidden" disabled={codeMode}>
+                  <SlidersHorizontal className="mr-2 h-4 w-4" />{t("filters.title")}{activeFilters > 0 && ` (${activeFilters})`}
+                </Button>
+              </SheetTrigger>
+              <SheetContent side="left" className="w-[300px]">
+                <SheetHeader><SheetTitle>{t("filters.title")}</SheetTitle></SheetHeader>
+                <div className="mt-6">{filters}</div>
+              </SheetContent>
+            </Sheet>
+            <p className="text-sm text-muted-foreground" aria-live="polite">{visible.length} {t("productsFound")}</p>
+          </div>
+          {sortSelect}
+        </div>
+
+        <div className="flex gap-8">
+          <aside className="hidden w-60 shrink-0 lg:block">
+            <div className="sticky top-24 rounded-2xl border bg-card p-5">{filters}</div>
+          </aside>
+
+          <div className="min-w-0 flex-1">
+            {loading ? (
+              <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 md:gap-5 xl:grid-cols-4">
+                {Array.from({ length: 8 }).map((_, i) => (
+                  <div key={i} className="animate-pulse overflow-hidden rounded-2xl border">
+                    <div className="aspect-square bg-muted" />
+                    <div className="space-y-2 p-3"><div className="h-3 w-3/4 rounded bg-muted" /><div className="h-3 w-1/3 rounded bg-muted" /></div>
+                  </div>
+                ))}
+              </div>
+            ) : failed ? (
+              <div className="rounded-2xl border p-10 text-center">
+                <p className="font-medium">{t("errors.loadData", "De producten konden niet worden geladen.")}</p>
+                <Button className="mt-4 rounded-full" onClick={() => { setLoading(true); loadData(); }}>{t("retry", "Opnieuw proberen")}</Button>
+              </div>
+            ) : visible.length === 0 ? (
+              <div className="rounded-2xl border p-10 text-center">
+                <Package className="mx-auto mb-3 h-10 w-10 text-muted-foreground/50" />
+                <p className="font-medium">{t("noProducts")}</p>
+                <div className="mt-4 flex flex-wrap justify-center gap-2">
+                  {(activeFilters > 0 || query) && <Button variant="outline" className="rounded-full" onClick={reset}>{t("filters.reset", "Filters wissen")}</Button>}
+                  <Button asChild className="rounded-full"><Link to="/cotizaciones">{t("requestQuote")}</Link></Button>
+                </div>
+              </div>
+            ) : (
+              <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 md:gap-5 xl:grid-cols-4">
+                {visible.map((p) => {
+                  const imgs = (p.product_images || []) as Row[];
+                  const first = imgs.find((i) => i.display_order === 0)?.image_url || imgs[0]?.image_url;
+                  return <ProductCard key={p.id} product={p as never} firstImage={first} />;
                 })}
               </div>
-
-              {filteredProducts.length === 0 && (
-                <div className="text-center text-muted-foreground py-12">
-                  <Package className="h-12 w-12 mx-auto mb-3 opacity-50" />
-                  <p className="text-sm">{t('noProducts')}</p>
-                </div>
-              )}
-            </>
-          )}
+            )}
+          </div>
         </div>
       </div>
     </div>

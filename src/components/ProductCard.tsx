@@ -26,15 +26,15 @@ export function ProductCard({ product, firstImage }: ProductCardProps) {
 
   return (
     <Link to={`/producto/${product.id}`} className="block group">
-      <Card className="h-full overflow-hidden border border-border/40 bg-card transition-all duration-300 hover:shadow-[var(--shadow-strong)] hover:-translate-y-1 hover:border-primary/30">
+      <Card className="h-full overflow-hidden rounded-2xl border border-border/50 bg-card shadow-none transition-all duration-300 hover:shadow-xl hover:shadow-black/5 hover:-translate-y-0.5">
         <CardContent className="p-0">
           {/* Image Container - Square aspect ratio */}
-          <div className="aspect-square overflow-hidden relative bg-muted/20">
+          <div className="aspect-square overflow-hidden relative bg-[#f5f5f7] dark:bg-muted/30">
             {firstImage ? (
               <img 
                 src={firstImage} 
                 alt={content.name} 
-                className="absolute inset-0 w-full h-full object-contain transition-transform duration-500 group-hover:scale-110" 
+                className="absolute inset-0 w-full h-full object-contain transition-transform duration-500 group-hover:scale-105" 
                 loading="lazy"
               />
             ) : (
@@ -68,9 +68,9 @@ export function ProductCard({ product, firstImage }: ProductCardProps) {
           </div>
           
           {/* Product Info */}
-          <div className="p-2.5 md:p-3 space-y-1.5 min-w-0">
+          <div className="p-3 md:p-4 space-y-1.5 min-w-0">
             {/* Product Name - 2 lines max */}
-            <h3 className="font-medium text-[11px] md:text-sm leading-snug line-clamp-2 text-foreground group-hover:text-primary transition-colors duration-200">
+            <h3 className="font-medium text-[13px] md:text-[15px] leading-snug line-clamp-2 text-foreground">
               {content.name}
             </h3>
 
@@ -82,12 +82,11 @@ export function ProductCard({ product, firstImage }: ProductCardProps) {
             )}
 
             {/* Price */}
-            <div className="flex items-baseline gap-0.5 pt-0.5 min-w-0">
-              <span className="text-[10px] md:text-xs text-primary/70 font-medium">€</span>
-              <span className="text-primary font-bold text-base md:text-lg leading-none truncate">
-                {typeof product.price === 'number' ? product.price.toFixed(2) : product.price}
-              </span>
-            </div>
+            <p className="pt-0.5 text-sm md:text-base font-semibold text-foreground">
+              {Number(product.price) > 0
+                ? new Intl.NumberFormat("nl-BE", { style: "currency", currency: "EUR" }).format(Number(product.price))
+                : t("priceOnRequest", "Prijs op aanvraag")}
+            </p>
           </div>
         </CardContent>
       </Card>

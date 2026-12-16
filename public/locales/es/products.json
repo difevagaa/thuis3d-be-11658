@@ -13,16 +13,18 @@
     "category": "Categoría",
     "material": "Material",
     "priceRange": "Rango de Precio",
-    "all": "Todas"
+    "all": "Todas",
+    "reset": "Quitar filtros"
   },
   "sort": {
     "newest": "Más Recientes",
     "priceAsc": "Precio: Menor a Mayor",
-    "priceDesc": "Precio: Mayor a Menor"
+    "priceDesc": "Precio: Mayor a Menor",
+    "name": "Nombre A–Z"
   },
   "productsFound": "productos encontrados",
   "viewDetails": "Ver Detalles",
-  "freeShipping": "🎉 ¡Envío GRATIS!",
+  "freeShipping": "Envío gratis",
   "noProducts": "No se encontraron productos con estos filtros",
   "loading": "Cargando producto...",
   "code": "Código",
@@ -143,5 +145,9 @@
   "firstPurchase": {
     "title": "¡Bienvenido! 🎉",
     "description": "Usa este código en tu primera compra para obtener un descuento especial."
-  }
+  },
+  "subtitle": "Diseños listos, impresos con cuidado. ¿Necesitas otra cosa? Pide un presupuesto a medida.",
+  "searchPlaceholder": "Busca un producto…",
+  "retry": "Reintentar",
+  "priceOnRequest": "Precio a consultar"
 }

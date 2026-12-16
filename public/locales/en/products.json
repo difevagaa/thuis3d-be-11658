@@ -13,16 +13,18 @@
     "category": "Category",
     "material": "Material",
     "priceRange": "Price Range",
-    "all": "All"
+    "all": "All",
+    "reset": "Clear filters"
   },
   "sort": {
     "newest": "Most Recent",
     "priceAsc": "Price: Low to High",
-    "priceDesc": "Price: High to Low"
+    "priceDesc": "Price: High to Low",
+    "name": "Name A–Z"
   },
   "productsFound": "products found",
   "viewDetails": "View Details",
-  "freeShipping": "🎉 FREE Shipping!",
+  "freeShipping": "Free shipping",
   "noProducts": "No products found with these filters",
   "loading": "Loading product...",
   "code": "Code",
@@ -143,5 +145,9 @@
   "firstPurchase": {
     "title": "Welcome! 🎉",
     "description": "Use this code on your first purchase for a special discount."
-  }
+  },
+  "subtitle": "Ready-made designs, printed with care. Need something else? Request a custom quote.",
+  "searchPlaceholder": "Search a product…",
+  "retry": "Try again",
+  "priceOnRequest": "Price on request"
 }
