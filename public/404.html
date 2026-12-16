@@ -15,7 +15,9 @@
         var base = /\.github\.io$/.test(l.hostname) ? '/' + l.pathname.split('/')[1] + '/' : '/';
         // Guardar la ruta completa y volver a index.html, que la restaura
         sessionStorage.setItem('redirect', l.pathname + l.search + l.hash);
-        l.replace(l.protocol + '//' + l.host + base);
+        // Se usa index.html explícito: evita redirecciones antiguas (301) que el navegador
+        // pudo guardar cuando el sitio tenía otro dominio
+        l.replace(l.protocol + '//' + l.host + base + 'index.html');
       })();
     </script>
   </head>

@@ -223,6 +223,9 @@
           // El 404.html guarda la ruta completa (incluida la base de GitHub Pages)
           var path = redirect.charAt(0) === '/' ? redirect : '/' + redirect;
           window.history.replaceState(null, null, path);
+        } else if (/\/index\.html$/.test(location.pathname)) {
+          // .../index.html → ... (la web usa rutas limpias)
+          window.history.replaceState(null, null, location.pathname.replace(/index\.html$/, '') + location.search + location.hash);
         }
       })();
     </script>
