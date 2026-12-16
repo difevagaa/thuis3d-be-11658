@@ -1,3 +1,7 @@
+-- Extensiones necesarias para tareas programadas y llamadas HTTP (Supabase)
+DO $$ BEGIN CREATE EXTENSION IF NOT EXISTS pg_cron WITH SCHEMA pg_catalog; EXCEPTION WHEN OTHERS THEN RAISE NOTICE 'pg_cron: %', SQLERRM; END $$;
+DO $$ BEGIN CREATE EXTENSION IF NOT EXISTS pg_net WITH SCHEMA extensions; EXCEPTION WHEN OTHERS THEN RAISE NOTICE 'pg_net: %', SQLERRM; END $$;
+
 -- =============================================
 -- SISTEMA DE RESERVA TEMPORAL DE STOCK
 -- =============================================
