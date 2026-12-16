@@ -8,7 +8,7 @@ name: Deploy Supabase
 on:
   push:
     branches: ["main"]
-    paths: ["supabase/**"]
+    paths: ["supabase/**", ".github/workflows/supabase.yml"]
   workflow_dispatch:
 
 concurrency:
