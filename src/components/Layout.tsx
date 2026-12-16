@@ -343,7 +343,7 @@ export const Layout = ({ children }: LayoutProps) => {
       </header>
 
       {/* Main Content */}
-      <main className={`flex-1 w-full ${isMobile || isTablet ? 'pb-20' : 'pb-0'}`}>
+      <main className="flex-1 w-full">
         {children}
       </main>
 
@@ -387,8 +387,10 @@ export const Layout = ({ children }: LayoutProps) => {
         </nav>
       )}
 
-      {/* Footer - Hidden on mobile for cleaner look */}
-      {!isMobile && !isTablet && <FooterConfigurable />}
+      {/* Pie de página en todos los dispositivos (enlaces legales obligatorios); en móvil deja sitio a la barra inferior */}
+      <div className={isMobile || isTablet ? "pb-20" : undefined}>
+        <FooterConfigurable />
+      </div>
     </div>
   );
 };

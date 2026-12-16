@@ -23,7 +23,7 @@ export default function Materials() {
   return (
     <div className="bg-background">
       <SEOHead title={`${t("materials")} – Thuis3D`} description={t("materialsTitle")} />
-      <Section className="bg-[#f5f5f7] !pb-12">
+      <Section className="bg-surface !pb-12">
         <div className="grid items-center gap-10 md:grid-cols-2">
           <Reveal>
             <Eyebrow>{t("materials")}</Eyebrow>
@@ -38,7 +38,7 @@ export default function Materials() {
         {/* Tabla en escritorio */}
         <div className="hidden overflow-hidden rounded-3xl border md:block">
           <table className="w-full text-left text-sm">
-            <thead className="bg-[#f5f5f7] text-xs uppercase tracking-wide text-muted-foreground">
+            <thead className="bg-surface text-xs uppercase tracking-wide text-muted-foreground">
               <tr>
                 <th className="p-4">{t("materials")}</th>
                 {metrics.map(([k]) => <th key={k} className="p-4">{t(k)}</th>)}
@@ -63,7 +63,7 @@ export default function Materials() {
         {/* Tarjetas en móvil */}
         <div className="grid gap-4 md:hidden">
           {MATERIALS.map((m) => (
-            <div key={m.name} className="rounded-3xl bg-[#f5f5f7] p-6">
+            <div key={m.name} className="rounded-3xl bg-surface p-6">
               <h2 className="text-xl font-semibold">{m.name}</h2>
               <div className="mt-4 space-y-2">
                 {metrics.map(([k]) => <div key={k} className="flex items-center justify-between text-sm"><span>{t(k)}</span><Dots value={m[k]} /></div>)}

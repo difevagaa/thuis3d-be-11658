@@ -14,7 +14,7 @@ export function ServicesIndex() {
   return (
     <div className="bg-background">
       <SEOHead title={`${t("services")} – Thuis3D`} description={t("servicesText")} />
-      <Section className="bg-[#f5f5f7] !pb-14">
+      <Section className="bg-surface !pb-14">
         <Reveal className="max-w-3xl">
           <Eyebrow>{t("services")}</Eyebrow>
           <h1 className="text-balance text-5xl font-bold tracking-tight md:text-6xl">{t("servicesTitle")}</h1>
@@ -25,7 +25,7 @@ export function ServicesIndex() {
         <div className="grid gap-6 md:grid-cols-2">
           {SERVICES.map((s, i) => (
             <Reveal key={s.slug} delay={(i % 2) * 80}>
-              <Link to={`/diensten/${s.slug}`} className="group block overflow-hidden rounded-3xl bg-[#f5f5f7] transition hover:shadow-[0_20px_50px_-20px_rgba(0,0,0,0.25)]">
+              <Link to={`/diensten/${s.slug}`} className="group block overflow-hidden rounded-3xl bg-surface transition hover:shadow-[0_20px_50px_-20px_rgba(0,0,0,0.25)]">
                 <SiteImage name={s.image} alt={tr(s.title, lang)} icon={s.icon} className="aspect-[16/9] w-full" />
                 <div className="p-7">
                   <h2 className="text-2xl font-semibold tracking-tight">{tr(s.title, lang)}</h2>
@@ -65,7 +65,7 @@ export function ServiceDetail() {
   return (
     <div className="bg-background">
       <SEOHead title={`${tr(s.title, lang)} – Thuis3D Sint-Niklaas`} description={tr(s.short, lang)} />
-      <Section className="bg-[#f5f5f7] !pb-12 !pt-12">
+      <Section className="bg-surface !pb-12 !pt-12">
         <Link to="/diensten" className="mb-8 inline-flex items-center gap-1 text-sm font-medium text-primary"><ChevronLeft className="h-4 w-4" />{t("services")}</Link>
         <div className="grid items-center gap-10 md:grid-cols-2">
           <Reveal>
@@ -82,15 +82,15 @@ export function ServiceDetail() {
 
       <Section>
         <div className="grid gap-6 md:grid-cols-3">
-          <Reveal className="rounded-3xl bg-[#f5f5f7] p-7">
+          <Reveal className="rounded-3xl bg-surface p-7">
             <h2 className="mb-4 text-xl font-semibold">{t("applications")}</h2>
             <List items={s.applications.map((a) => tr(a, lang))} icon="check" />
           </Reveal>
-          <Reveal delay={80} className="rounded-3xl bg-[#f5f5f7] p-7">
+          <Reveal delay={80} className="rounded-3xl bg-surface p-7">
             <h2 className="mb-4 text-xl font-semibold">{t("advantages")}</h2>
             <List items={s.advantages.map((a) => tr(a, lang))} icon="check" />
           </Reveal>
-          <Reveal delay={160} className="rounded-3xl bg-[#f5f5f7] p-7">
+          <Reveal delay={160} className="rounded-3xl bg-surface p-7">
             <h2 className="mb-4 text-xl font-semibold">{t("limitations")}</h2>
             <List items={s.limitations.map((a) => tr(a, lang))} icon="info" />
           </Reveal>
@@ -104,7 +104,7 @@ export function ServiceDetail() {
         )}
       </Section>
 
-      <Section className="bg-[#f5f5f7]">
+      <Section className="bg-surface">
         <Headline className="mb-10">{t("howToOrder")}</Headline>
         <ol className="grid gap-5 md:grid-cols-4">
           {PROCESS.map((p, i) => (

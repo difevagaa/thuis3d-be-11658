@@ -67,7 +67,7 @@ export default function Contact() {
   return (
     <div className="bg-background">
       <SEOHead title={`${T.title} – Thuis3D Sint-Niklaas`} description={T.text} />
-      <Section className="bg-[#f5f5f7]">
+      <Section className="bg-surface">
         <div className="grid gap-12 md:grid-cols-5">
           <Reveal className="md:col-span-2">
             <Eyebrow>Thuis3D</Eyebrow>

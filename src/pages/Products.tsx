@@ -150,7 +150,7 @@ const Products = () => {
       <SEOHead title={t("title")} description="Ontdek onze 3D-geprinte producten: decoratie, praktische onderdelen en gepersonaliseerde cadeaus." keywords={["3D-geprinte producten", "3D print webshop", "gepersonaliseerde cadeaus"]} />
 
       {/* Cabecera */}
-      <section className="bg-[#f5f5f7] dark:bg-muted/30">
+      <section className="bg-surface">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 pt-12 pb-8 md:pt-16">
           <h1 className="text-4xl md:text-5xl font-semibold tracking-tight">{t("title")}</h1>
           <p className="mt-3 max-w-2xl text-lg text-muted-foreground">

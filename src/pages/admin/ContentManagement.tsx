@@ -1,204 +1,106 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import { Link } from "react-router-dom";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { Badge } from "@/components/ui/badge";
-import { 
-  LayoutGrid, 
-  ImageIcon, 
-  Link2, 
-  Layers, 
-  CreditCard, 
-  Award,
-  Home,
-  Settings2
-} from "lucide-react";
-import HomepageBanners from "./content/HomepageBanners";
+import { Button } from "@/components/ui/button";
+import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
+import { Label } from "@/components/ui/label";
+import { Home, Link2, Settings2, LayoutTemplate, ExternalLink, Loader2 } from "lucide-react";
+import { supabase } from "@/integrations/supabase/client";
+import { toast } from "sonner";
 import FooterLinks from "./content/FooterLinks";
-import HomepageSections from "./content/HomepageSections";
-import HomepageQuickAccessCards from "./content/HomepageQuickAccessCards";
-import HomepageFeatures from "./content/HomepageFeatures";
 
+type HomeLayout = "design" | "builder";
+
+/**
+ * Contenido del sitio.
+ * - Portada: elegir entre el diseño Thuis3D (textos en src/content/siteContent.ts, datos de
+ *   empresa desde el Personalizador) o una portada hecha con el Constructor de páginas.
+ * - Pie de página: enlaces del footer.
+ * (Las antiguas pestañas de banners/tarjetas/características se eliminaron: la web no las mostraba.)
+ */
 export default function ContentManagement() {
-  const [activeTab, setActiveTab] = useState("sections");
+  const [layout, setLayout] = useState<HomeLayout>("design");
+  const [loading, setLoading] = useState(true);
+  const [saving, setSaving] = useState(false);
 
-  const tabItems = [
-    {
-      id: "sections",
-      label: "Secciones",
-      icon: LayoutGrid,
-      description: "Gestiona las secciones de la página de inicio",
-      badge: null
-    },
-    {
-      id: "cards",
-      label: "Tarjetas",
-      icon: CreditCard,
-      description: "Tarjetas de acceso rápido y características",
-      badge: "2 tipos"
-    },
-    {
-      id: "banners",
-      label: "Banners",
-      icon: ImageIcon,
-      description: "Banners y sliders del hero",
-      badge: null
-    },
-    {
-      id: "footer",
-      label: "Footer",
-      icon: Link2,
-      description: "Enlaces del pie de página",
-      badge: null
-    }
-  ];
+  useEffect(() => {
+    supabase.from("site_settings").select("setting_value").eq("setting_key", "home_layout").maybeSingle()
+      .then(({ data }) => { if (data?.setting_value === "builder") setLayout("builder"); setLoading(false); });
+  }, []);
+
+  const save = async (value: HomeLayout) => {
+    setSaving(true);
+    const { error } = await supabase.from("site_settings").upsert(
+      { setting_key: "home_layout", setting_value: value, setting_group: "content", updated_at: new Date().toISOString() },
+      { onConflict: "setting_key" }
+    );
+    setSaving(false);
+    if (error) return toast.error("No se pudo guardar: " + error.message);
+    setLayout(value);
+    toast.success(value === "design" ? "Portada: diseño Thuis3D" : "Portada: Constructor de páginas");
+  };
 
   return (
     <div className="container mx-auto p-4 md:p-6 space-y-6">
-      {/* Header Section */}
-      <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
-        <div className="space-y-1">
-          <div className="flex items-center gap-2">
-            <Settings2 className="h-8 w-8 text-primary" />
-            <h1 className="text-2xl md:text-3xl font-bold">Gestión de Contenido</h1>
-          </div>
-          <p className="text-muted-foreground">
-            Personaliza el contenido de tu sitio web de forma sencilla
-          </p>
+      <div className="flex items-center gap-2">
+        <Settings2 className="h-8 w-8 text-primary" />
+        <div>
+          <h1 className="text-2xl md:text-3xl font-bold">Contenido del sitio</h1>
+          <p className="text-muted-foreground">Portada y pie de página</p>
         </div>
-        <Badge variant="outline" className="w-fit flex items-center gap-2">
-          <Home className="h-4 w-4" />
-          Página Principal
-        </Badge>
       </div>
 
-      {/* Main Content */}
-      <Tabs value={activeTab} onValueChange={setActiveTab} className="w-full">
-        {/* Modern Tab Navigation */}
-        <div className="border rounded-lg p-1 bg-muted/30 mb-6">
-          <TabsList className="grid w-full grid-cols-2 md:grid-cols-4 gap-1 bg-transparent h-auto">
-            {tabItems.map((tab) => {
-              const Icon = tab.icon;
-              return (
-                <TabsTrigger
-                  key={tab.id}
-                  value={tab.id}
-                  className="flex flex-col md:flex-row items-center gap-2 py-3 px-4 data-[state=active]:bg-background data-[state=active]:shadow-sm rounded-md"
-                >
-                  <Icon className="h-5 w-5" />
-                  <span className="text-sm font-medium">{tab.label}</span>
-                  {tab.badge && (
-                    <Badge variant="secondary" className="ml-1 text-xs hidden md:inline-flex">
-                      {tab.badge}
-                    </Badge>
-                  )}
-                </TabsTrigger>
-              );
-            })}
-          </TabsList>
-        </div>
-        
-        {/* Sections Tab */}
-        <TabsContent value="sections" className="space-y-4">
-          <Card className="border-none shadow-sm">
-            <CardHeader className="pb-3">
-              <div className="flex items-center gap-2">
-                <Layers className="h-5 w-5 text-primary" />
-                <CardTitle className="text-lg">Secciones de la Página</CardTitle>
-              </div>
-              <CardDescription>
-                Configura títulos, subtítulos y orden de las secciones principales
-              </CardDescription>
+      <Tabs defaultValue="home">
+        <TabsList>
+          <TabsTrigger value="home" className="gap-2"><Home className="h-4 w-4" />Portada</TabsTrigger>
+          <TabsTrigger value="footer" className="gap-2"><Link2 className="h-4 w-4" />Pie de página</TabsTrigger>
+        </TabsList>
+
+        <TabsContent value="home" className="mt-4">
+          <Card>
+            <CardHeader>
+              <CardTitle>¿Qué portada se muestra?</CardTitle>
+              <CardDescription>El cambio se aplica al instante en la web.</CardDescription>
             </CardHeader>
-            <CardContent>
-              <HomepageSections />
+            <CardContent className="space-y-4">
+              {loading ? <Loader2 className="h-5 w-5 animate-spin" /> : (
+                <RadioGroup value={layout} onValueChange={(v) => save(v as HomeLayout)} disabled={saving} className="space-y-3">
+                  <Label htmlFor="l-design" className="flex cursor-pointer gap-3 rounded-xl border p-4 has-[:checked]:border-primary">
+                    <RadioGroupItem id="l-design" value="design" className="mt-1" />
+                    <div>
+                      <p className="font-semibold">Diseño Thuis3D (recomendado)</p>
+                      <p className="text-sm text-muted-foreground">
+                        Portada estilo Apple con servicios, litofanías, materiales y preguntas frecuentes. Muestra los
+                        productos marcados como <b>Destacado</b> y los datos de empresa del <b>Personalizador</b>.
+                      </p>
+                    </div>
+                  </Label>
+                  <Label htmlFor="l-builder" className="flex cursor-pointer gap-3 rounded-xl border p-4 has-[:checked]:border-primary">
+                    <RadioGroupItem id="l-builder" value="builder" className="mt-1" />
+                    <div>
+                      <p className="font-semibold">Constructor de páginas</p>
+                      <p className="text-sm text-muted-foreground">Portada hecha a mano con las secciones de la página «home» del Constructor.</p>
+                    </div>
+                  </Label>
+                </RadioGroup>
+              )}
+              <div className="flex flex-wrap gap-2 pt-2">
+                <Button asChild variant="outline"><Link to="/admin/page-builder"><LayoutTemplate className="mr-2 h-4 w-4" />Abrir Constructor de páginas</Link></Button>
+                <Button asChild variant="outline"><Link to="/admin/personalizador">Datos de empresa y colores</Link></Button>
+                <Button asChild variant="ghost"><a href={import.meta.env.BASE_URL} target="_blank" rel="noreferrer"><ExternalLink className="mr-2 h-4 w-4" />Ver la portada</a></Button>
+              </div>
             </CardContent>
           </Card>
         </TabsContent>
-        
-        {/* Cards Tab - Unified View for Quick Access and Features */}
-        <TabsContent value="cards" className="space-y-6">
-          {/* Sub-tabs for card types */}
-          <Tabs defaultValue="quick-access" className="w-full">
-            <TabsList className="grid w-full grid-cols-2 mb-4">
-              <TabsTrigger value="quick-access" className="flex items-center gap-2">
-                <CreditCard className="h-4 w-4" />
-                Tarjetas de Acceso Rápido
-              </TabsTrigger>
-              <TabsTrigger value="features" className="flex items-center gap-2">
-                <Award className="h-4 w-4" />
-                ¿Por Qué Elegirnos?
-              </TabsTrigger>
-            </TabsList>
-            
-            <TabsContent value="quick-access">
-              <Card className="border-none shadow-sm">
-                <CardHeader className="pb-3">
-                  <div className="flex items-center gap-2">
-                    <CreditCard className="h-5 w-5 text-primary" />
-                    <CardTitle className="text-lg">Tarjetas de Acceso Rápido</CardTitle>
-                  </div>
-                  <CardDescription>
-                    Tarjetas con enlaces directos a las secciones más importantes (catálogo, presupuestos, etc.)
-                  </CardDescription>
-                </CardHeader>
-                <CardContent>
-                  <HomepageQuickAccessCards />
-                </CardContent>
-              </Card>
-            </TabsContent>
-            
-            <TabsContent value="features">
-              <Card className="border-none shadow-sm">
-                <CardHeader className="pb-3">
-                  <div className="flex items-center gap-2">
-                    <Award className="h-5 w-5 text-primary" />
-                    <CardTitle className="text-lg">Características "¿Por Qué Elegirnos?"</CardTitle>
-                  </div>
-                  <CardDescription>
-                    Destaca los beneficios y valores de tu negocio
-                  </CardDescription>
-                </CardHeader>
-                <CardContent>
-                  <HomepageFeatures />
-                </CardContent>
-              </Card>
-            </TabsContent>
-          </Tabs>
-        </TabsContent>
-        
-        {/* Banners Tab */}
-        <TabsContent value="banners" className="space-y-4">
-          <Card className="border-none shadow-sm">
-            <CardHeader className="pb-3">
-              <div className="flex items-center gap-2">
-                <ImageIcon className="h-5 w-5 text-primary" />
-                <CardTitle className="text-lg">Banners Hero</CardTitle>
-              </div>
-              <CardDescription>
-                Gestiona los banners y sliders de la sección principal
-              </CardDescription>
+
+        <TabsContent value="footer" className="mt-4">
+          <Card>
+            <CardHeader>
+              <CardTitle>Enlaces del pie de página</CardTitle>
+              <CardDescription>Se muestran en todas las páginas (también en móvil).</CardDescription>
             </CardHeader>
-            <CardContent>
-              <HomepageBanners />
-            </CardContent>
-          </Card>
-        </TabsContent>
-        
-        {/* Footer Tab */}
-        <TabsContent value="footer" className="space-y-4">
-          <Card className="border-none shadow-sm">
-            <CardHeader className="pb-3">
-              <div className="flex items-center gap-2">
-                <Link2 className="h-5 w-5 text-primary" />
-                <CardTitle className="text-lg">Enlaces del Footer</CardTitle>
-              </div>
-              <CardDescription>
-                Configura los enlaces del pie de página organizados por secciones
-              </CardDescription>
-            </CardHeader>
-            <CardContent>
-              <FooterLinks />
-            </CardContent>
+            <CardContent><FooterLinks /></CardContent>
           </Card>
         </TabsContent>
       </Tabs>

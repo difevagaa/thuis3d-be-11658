@@ -1,3 +1,4 @@
+import { lazy, Suspense } from "react";
 import { Link } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { useQuery } from "@tanstack/react-query";
@@ -16,7 +17,25 @@ interface FeaturedProduct {
   product_images?: { image_url: string; display_order: number | null }[];
 }
 
+// Portada alternativa hecha con el Constructor de páginas (Admin → Contenido → Portada)
+const HomeBuilder = lazy(() => import("@/components/HomeBuilder"));
+
 const Home = () => {
+  const { data: layout } = useQuery({
+    queryKey: ["home-layout"],
+    queryFn: async () => {
+      const { data } = await supabase.from("site_settings").select("setting_value").eq("setting_key", "home_layout").maybeSingle();
+      return (data?.setting_value as string) || "design";
+    },
+    staleTime: 5 * 60 * 1000,
+  });
+  if (layout === "builder") {
+    return <Suspense fallback={<div className="min-h-screen" />}><HomeBuilder /></Suspense>;
+  }
+  return <HomeDesign />;
+};
+
+const HomeDesign = () => {
   const { i18n } = useTranslation();
   const lang = pickLang(i18n.language);
   const t = (k: keyof typeof UI) => tr(UI[k], lang);
@@ -64,13 +83,13 @@ const Home = () => {
       />
 
       {/* HERO */}
-      <section className="relative overflow-hidden bg-[#f5f5f7] px-5 pb-10 pt-16 sm:px-8 md:pt-24">
+      <section className="relative overflow-hidden bg-surface px-5 pb-10 pt-16 sm:px-8 md:pt-24">
         <div className="mx-auto max-w-6xl text-center">
           <Reveal>
             <p className="mb-4 text-sm font-semibold text-primary md:text-base">{t("heroEyebrow")}</p>
             <h1 className="mx-auto max-w-4xl text-balance text-5xl font-bold leading-[1.05] tracking-tight md:text-7xl">
               {heroL1}
-              <span className="block bg-gradient-to-r from-[#0071e3] via-[#5e5ce6] to-[#bf5af2] bg-clip-text text-transparent">{heroL2}</span>
+              <span className="block bg-gradient-to-r from-primary via-[#5e5ce6] to-[#bf5af2] bg-clip-text text-transparent">{heroL2}</span>
             </h1>
             <p className="mx-auto mt-6 max-w-2xl text-lg text-muted-foreground md:text-xl">{t("heroText")}</p>
             <div className="mt-8 flex flex-col items-center justify-center gap-3 sm:flex-row">
@@ -99,7 +118,7 @@ const Home = () => {
         <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
           {SERVICES.map((s, i) => (
             <Reveal key={s.slug} delay={(i % 3) * 80}>
-              <Link to={`/diensten/${s.slug}`} className="group flex h-full flex-col rounded-3xl bg-[#f5f5f7] p-7 transition duration-300 hover:-translate-y-1 hover:bg-white hover:shadow-[0_20px_50px_-20px_rgba(0,0,0,0.25)]">
+              <Link to={`/diensten/${s.slug}`} className="group flex h-full flex-col rounded-3xl bg-surface p-7 transition duration-300 hover:-translate-y-1 hover:bg-white hover:shadow-[0_20px_50px_-20px_rgba(0,0,0,0.25)]">
                 <span className="mb-5 inline-flex h-12 w-12 items-center justify-center rounded-2xl bg-white text-primary shadow-sm group-hover:bg-primary group-hover:text-white">
                   <Icon name={s.icon} className="h-6 w-6" />
                 </span>
@@ -134,7 +153,7 @@ const Home = () => {
 
       {/* PRODUCTOS DESTACADOS (solo si existen) */}
       {products.length > 0 && (
-        <Section className="bg-[#f5f5f7]">
+        <Section className="bg-surface">
           <Reveal className="mb-10 flex flex-wrap items-end justify-between gap-4">
             <Headline>{t("featured")}</Headline>
             <Link to="/productos" className="inline-flex items-center gap-1 font-semibold text-primary">{t("allProducts")}<ChevronRight className="h-4 w-4" /></Link>
@@ -143,8 +162,8 @@ const Home = () => {
             {products.map((p) => {
               const img = [...(p.product_images || [])].sort((a, b) => (a.display_order ?? 0) - (b.display_order ?? 0))[0]?.image_url;
               return (
-                <Link key={p.id} to={`/producto/${p.id}`} className="group overflow-hidden rounded-3xl bg-white transition hover:shadow-[0_20px_50px_-25px_rgba(0,0,0,0.3)]">
-                  <div className="aspect-square overflow-hidden bg-[#fafafa]">
+                <Link key={p.id} to={`/producto/${p.id}`} className="group overflow-hidden rounded-3xl bg-card transition hover:shadow-[0_20px_50px_-25px_rgba(0,0,0,0.3)]">
+                  <div className="aspect-square overflow-hidden bg-surface">
                     {img ? <img src={img} alt={p.name} loading="lazy" className="h-full w-full object-cover transition duration-500 group-hover:scale-105" />
                       : <div className="flex h-full items-center justify-center"><Icon name="Box" className="h-10 w-10 text-slate-300" /></div>}
                   </div>
@@ -174,7 +193,7 @@ const Home = () => {
       </Section>
 
       {/* PROCESO */}
-      <Section className="bg-[#f5f5f7]">
+      <Section className="bg-surface">
         <Reveal className="mb-12"><Headline>{t("processTitle")}</Headline></Reveal>
         <ol className="grid gap-5 md:grid-cols-4">
           {PROCESS.map((p, i) => (
@@ -211,7 +230,7 @@ const Home = () => {
       </Section>
 
       {/* FAQ */}
-      <Section className="bg-[#f5f5f7]">
+      <Section className="bg-surface">
         <Reveal className="mx-auto max-w-3xl">
           <Headline className="mb-8 text-center">{t("faqTitle")}</Headline>
           <Accordion type="single" collapsible className="rounded-3xl bg-white px-6">
@@ -227,11 +246,11 @@ const Home = () => {
 
       {/* CONTACTO */}
       <Section>
-        <Reveal className="rounded-[32px] bg-gradient-to-br from-[#0071e3] to-[#5e5ce6] px-8 py-14 text-center text-white md:px-16">
+        <Reveal className="rounded-[32px] bg-gradient-to-br from-primary to-[#5e5ce6] px-8 py-14 text-center text-white md:px-16">
           <h2 className="text-balance text-4xl font-bold tracking-tight md:text-5xl">{t("contactTitle")}</h2>
           <p className="mx-auto mt-4 max-w-xl text-lg text-white/80">{t("contactText")}</p>
           <div className="mt-8 flex flex-col items-center justify-center gap-3 sm:flex-row">
-            <Link to="/cotizaciones" className="inline-flex items-center gap-2 rounded-full bg-white px-7 py-3.5 font-semibold text-[#0071e3] hover:bg-white/90"><Upload className="h-4 w-4" />{t("ctaQuote")}</Link>
+            <Link to="/cotizaciones" className="inline-flex items-center gap-2 rounded-full bg-white px-7 py-3.5 font-semibold text-primary hover:bg-white/90"><Upload className="h-4 w-4" />{t("ctaQuote")}</Link>
             <Link to="/contact" className="inline-flex items-center gap-2 rounded-full border border-white/40 px-7 py-3.5 font-semibold text-white hover:bg-white/10"><Mail className="h-4 w-4" />{t("contactUs")}</Link>
           </div>
           {(company?.company_phone || company?.legal_email || company?.company_address) && (
