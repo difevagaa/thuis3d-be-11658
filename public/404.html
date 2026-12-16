@@ -17,7 +17,7 @@
         sessionStorage.setItem('redirect', l.pathname + l.search + l.hash);
         // Se usa index.html explícito: evita redirecciones antiguas (301) que el navegador
         // pudo guardar cuando el sitio tenía otro dominio
-        l.replace(l.protocol + '//' + l.host + base + 'index.html');
+        l.replace(l.protocol + '//' + l.host + base + 'index.html?_v=' + Date.now());
       })();
     </script>
   </head>

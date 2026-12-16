@@ -227,6 +227,11 @@
           // .../index.html → ... (la web usa rutas limpias)
           window.history.replaceState(null, null, location.pathname.replace(/index\.html$/, '') + location.search + location.hash);
         }
+        // Quitar el parámetro técnico _v (se usa para saltarse la caché tras publicar)
+        if (/[?&]_v=/.test(location.search)) {
+          var q = location.search.replace(/([?&])_v=[^&]*&?/, '$1').replace(/[?&]$/, '');
+          window.history.replaceState(null, null, location.pathname + q + location.hash);
+        }
       })();
     </script>
 
