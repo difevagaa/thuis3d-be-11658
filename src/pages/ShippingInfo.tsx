@@ -46,6 +46,22 @@ export default function ShippingInfo() {
     loadAvailableCountries();
   }, [loadAvailableCountries]);
 
+  // El perfil puede guardar el país por nombre ("Bélgica", "Belgium"...): convertirlo al código
+  useEffect(() => {
+    if (!availableCountries.length) return;
+    setFormData((prev) => {
+      if (availableCountries.some((c) => c.country_code === prev.country)) return prev;
+      const v = String(prev.country || "").trim().toLowerCase();
+      const aliases: Record<string, string> = { belgium: "BE", "belgië": "BE", belgie: "BE", belgique: "BE", "bélgica": "BE", belgica: "BE",
+        netherlands: "NL", nederland: "NL", "países bajos": "NL", holanda: "NL", france: "FR", francia: "FR", frankrijk: "FR",
+        germany: "DE", deutschland: "DE", alemania: "DE", duitsland: "DE", luxembourg: "LU", luxemburgo: "LU", luxemburg: "LU" };
+      const match = availableCountries.find((c) => c.country_name.toLowerCase() === v || c.country_code.toLowerCase() === v)
+        || availableCountries.find((c) => c.country_code === aliases[v]);
+      const code = match?.country_code || (availableCountries.length === 1 ? availableCountries[0].country_code : "");
+      return { ...prev, country: code, country_name: match?.country_name || "" };
+    });
+  }, [availableCountries, formData.country]);
+
   const loadUserShippingData = async () => {
     try {
       const { data: { user } } = await supabase.auth.getUser();

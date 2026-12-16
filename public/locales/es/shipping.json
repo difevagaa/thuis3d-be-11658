@@ -15,10 +15,10 @@
   "placeholders": {
     "fullName": "Juan Pérez",
     "email": "tu@email.com",
-    "phone": "+34 600 000 000",
+    "phone": "+32 470 12 34 56",
     "address": "Calle, número, piso, puerta",
-    "city": "Madrid",
-    "postalCode": "28001"
+    "city": "Sint-Niklaas",
+    "postalCode": "9100"
   },
   "buttons": {
     "back": "Volver",
