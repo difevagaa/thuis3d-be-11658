@@ -69,4 +69,4 @@ jobs:
 
       - name: Deploy Edge Functions
         if: steps.check.outputs.ok == 'true'
-        run: supabase functions deploy --project-ref "$PROJECT_REF"
+        run: supabase functions deploy --project-ref "$PROJECT_REF" --yes
