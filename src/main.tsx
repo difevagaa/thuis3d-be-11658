@@ -5,6 +5,29 @@ import "./index.css";
 import "./styles/responsive-system.css";
 import "./styles/mobile-app.css";
 import "./i18n/config";
+import i18n from "./i18n/config";
+
+// Idioma real de la página = idioma elegido en la web (evita que el navegador "traduzca" la página)
+const syncHtmlLang = (lng?: string) => { if (lng) document.documentElement.lang = lng; };
+syncHtmlLang(i18n.language);
+i18n.on("languageChanged", syncHtmlLang);
+
+// Protección: si una extensión o el traductor del navegador cambia el texto de la página,
+// React no debe romperse al actualizarla (error típico "removeChild/insertBefore").
+if (typeof Node === "function" && Node.prototype) {
+  const originalRemoveChild = Node.prototype.removeChild;
+  Node.prototype.removeChild = function <T extends Node>(child: T): T {
+    if (child.parentNode !== this) return child;
+    return originalRemoveChild.call(this, child) as T;
+  };
+  const originalInsertBefore = Node.prototype.insertBefore;
+  Node.prototype.insertBefore = function <T extends Node>(newNode: T, referenceNode: Node | null): T {
+    if (referenceNode && referenceNode.parentNode !== this) {
+      return originalInsertBefore.call(this, newNode, null) as T;
+    }
+    return originalInsertBefore.call(this, newNode, referenceNode) as T;
+  };
+}
 
 // Tras publicar una versión nueva, una pestaña abierta puede pedir archivos antiguos que
 // ya no existen. En ese caso se recarga la página una vez para cargar la versión nueva.
